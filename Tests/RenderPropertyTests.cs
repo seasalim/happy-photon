@@ -11,7 +11,6 @@ internal static class RenderPropertyCases
     public const int ContrastDrawCount = 16;
     public const int ContrastMinimum = -100;
     public const int ContrastMaximum = 100;
-    public const int Q16Tolerance = 2;
 
     public static IEnumerable<ushort[]> AchromaticImages()
     {

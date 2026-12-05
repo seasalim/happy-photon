@@ -3,8 +3,9 @@ Wrap an executable in a Windows job; no shell parsing or lock acquisition.
 Example (from PowerShell):
   ./scripts/measure-suite.ps1 -OutputDirectory artifacts/test-profile/short -TrxDirectory artifacts/test-profile/short/trx `
     -Command pwsh -CommandArguments @('-NoProfile','-File','./scripts/verify.ps1','-NoBuild',
-      '-Filter','FullyQualifiedName~ExportProofCaptionTests','-ResultsDirectory','artifacts/test-profile/short/trx')
+      '-SkipPolicy','-Filter','FullyQualifiedName~ExportProofCaptionTests','-ResultsDirectory','artifacts/test-profile/short/trx')
 Full measurements require the caller's measure lease. Filtered validation uses the caller's heavy lease.
+Pass -SkipPolicy: the policy block runs this script's own fixtures, whose synthetic test host would be sampled.
 #>
 [CmdletBinding()]
 param(

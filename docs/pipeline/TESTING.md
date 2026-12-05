@@ -28,14 +28,14 @@ Full-suite timings on this Windows machine (32 logical processors; three-run med
 
 | Process / metric | Processor cap | Wall / value |
 |---|---|---:|
-| Unit host | 5 | 227.38 s |
-| Interop host | 5 | 1.89 s |
-| Headless shard 1 | 2 | 270.34 s |
-| Headless shard 2 | 2 | 273.25 s |
-| Headless shard 3 | 2 | 308.17 s |
-| Headless shard 4 | 2 | 319.10 s |
-| Test phase | 18 total | 331.12 s |
-| Peak 5 s whole-tree CPU (upper bound, maximum of three runs) | ≤ 24 | 21.43 processors |
+| Unit host | 5 | 236.67 s |
+| Interop host | 5 | 1.92 s |
+| Headless shard 1 | 2 | 301.18 s |
+| Headless shard 2 | 2 | 305.24 s |
+| Headless shard 3 | 2 | 313.81 s |
+| Headless shard 4 | 2 | 272.84 s |
+| Test phase | 18 total | 326.03 s |
+| Peak 5 s whole-tree CPU (upper bound, maximum of three runs) | ≤ 24 | 20.40 processors |
 | Test-phase target (reported, not blocking) | — | ≤ 360 s |
 
 Opt-in performance measurements use `HAPPY_PHOTON_FULL_CPU=1` in a fresh process,

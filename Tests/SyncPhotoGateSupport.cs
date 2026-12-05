@@ -1,7 +1,5 @@
 using System.Security.Cryptography;
 using HappyPhoton.Models;
-using HappyPhoton.Services;
-using ImageMagick;
 using Xunit;
 
 namespace HappyPhoton.Tests;
@@ -46,42 +44,5 @@ internal static class SyncPhotoGateSupport
         settings.Geometry = new GeometrySettings { Vertical = 17, Horizontal = -23, Aspect = 11, Distortion = -9 };
 
         return settings;
-    }
-
-    internal static EditSettings ResetPhotoGroups(EditSettings source)
-    {
-        var reset = source.Clone();
-        reset.Crop = null;
-        reset.HorizonRotation = 0;
-        reset.Geometry = null;
-        reset.Locals = null;
-        Assert.Null(reset.Crop);
-        Assert.Equal(0, reset.HorizonRotation);
-        Assert.Null(reset.Geometry);
-        Assert.Null(reset.Locals);
-        Assert.NotNull(source.Crop);
-        Assert.NotNull(source.Geometry);
-        Assert.Equal(8, source.Locals!.Count);
-        Assert.Equal(EditSettingsJson.Serialize(new EditSettings()), EditSettingsJson.Serialize(reset));
-
-        return reset;
-    }
-
-    // Full Q16 RGB arrays in the same finalized sRGB target, before any encoder.
-    internal static long DifferingCodes(MagickImage expected, MagickImage actual)
-    {
-        Assert.Equal(expected.Width, actual.Width);
-        Assert.Equal(expected.Height, actual.Height);
-        var a = RenderPipelineTestSupport.ReadPixels(expected);
-        var b = RenderPipelineTestSupport.ReadPixels(actual);
-        Assert.Equal(a.Length, b.Length);
-        long differing = 0;
-
-        for (var index = 0; index < a.Length; index++)
-        {
-            if (a[index] != b[index]) differing++;
-        }
-
-        return differing;
     }
 }

@@ -14,7 +14,7 @@ public sealed class RestoreShowcaseTests(ITestOutputHelper output)
 {
     [AvaloniaFact]
     public Task StartupErrorRestore_RendersShowcase() =>
-        new DialogChromeStartupBaselineTests(output).CaptureAsync(pointerRecovery: false, run: 1);
+        new DialogChromeStartupBaselineTests(output).CaptureAsync();
 
     [AvaloniaFact]
     public void RestoreChooser_RendersShowcase()

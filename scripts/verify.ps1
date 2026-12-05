@@ -73,6 +73,7 @@ try {
         & (Join-Path $PSScriptRoot "check-test-abort-fixtures.ps1")
         & (Join-Path $PSScriptRoot "check-headless-shards-fixtures.ps1")
         & (Join-Path $PSScriptRoot "check-test-cpu-fixtures.ps1")
+        & (Join-Path $PSScriptRoot "check-test-profile-fixtures.ps1")
         & (Join-Path $PSScriptRoot "check-shared-policy-fixtures.ps1")
         # Needs the pinned formatter tools: scripts/format/install-format-tools.ps1, once per clone.
         & (Join-Path $PSScriptRoot "format/check-adopted.ps1")

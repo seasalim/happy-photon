@@ -12,13 +12,9 @@ internal sealed class Wp3RenderLocals
     private readonly AgxCrossing.Matrix3x3?[]? _colors;
     private readonly int _width;
     private readonly LuminanceRange?[]? _ranges;
-    internal bool HasRange => _ranges != null;
-    internal bool NeedsBasis => HasColor || HasRange;
     private readonly record struct Term(double X, double Y, double Origin, double Gain,
         bool Radial = false, double AcrossX = 0, double AcrossY = 0, double AcrossOrigin = 0,
         double Feather = 0, bool Outside = false);
-
-    internal bool HasColor => _colors != null;
 
     private Wp3RenderLocals(Term[] terms, int width, AgxCrossing.Matrix3x3?[]? colors, LuminanceRange?[]? ranges) =>
         (_terms, _width, _colors, _ranges) = (terms, width, colors, ranges);

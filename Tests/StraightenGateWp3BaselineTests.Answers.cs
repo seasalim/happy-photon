@@ -53,7 +53,7 @@ public sealed partial class StraightenGateWp3BaselineTests
 
         var error = Math.Abs(result.HorizonRotation - target.Value);
 
-        if (gate is "G3" or "G3v")
+        if (gate == "G3")
         {
             Assert.Equal(HorizonDetection.Tier.Lines, diagnostics.Tier);
             Assert.True(error <= .35, $"{name}/{tilt}: {error}");
@@ -61,26 +61,8 @@ public sealed partial class StraightenGateWp3BaselineTests
 
         if (gate != "G3s") return;
 
-        if (name == "skyline")
-        {
-            Assert.Equal(HorizonDetection.Tier.Skyline, diagnostics.Tier);
-            Assert.True(error <= .35, $"Skyline/{tilt}: {error}");
-
-            return;
-        }
-
-        // Baseline-pinned membership for every retained D-8 arm, including the D-9 relabel.
-        var lineStrong = name is "DSCF2263.RAF" or "DSCF8495.JPG";
-        Assert.Equal(!lineStrong, evaluation.FallbackEligible);
-
-        // Owner ruling 2026-10-02: precision arms gate at 0.5 degrees only; no-harm applies to the rest.
-        if (diagnostics.Tier is HorizonDetection.Tier.Lines or HorizonDetection.Tier.Skyline)
-        {
-            Assert.True(error <= .5, $"Precision bound: {name}/{tilt}, {error}");
-
-            return;
-        }
-
-        Assert.True(error <= Math.Abs(target.Value) + NoHarmMargin, $"No-harm bound: {name}/{tilt}, {error}");
+        // G3s is measured only on the synthetic skyline scene.
+        Assert.Equal(HorizonDetection.Tier.Skyline, diagnostics.Tier);
+        Assert.True(error <= .35, $"Skyline/{tilt}: {error}");
     }
 }

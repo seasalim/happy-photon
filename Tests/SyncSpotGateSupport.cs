@@ -61,38 +61,6 @@ internal static class SyncSpotGateSupport
 
         return reset;
     }
-
-    internal static async Task AssertTransfer(CatalogService catalog, ImageFile target,
-        EditSettings before, EditSettings expected)
-    {
-        Assert.Null(before.AppliedPresetId);
-        Assert.Null(expected.AppliedPresetId);
-        var states = (await catalog.LoadImageStatesAsync([target.FilePath]))[target.FilePath];
-        var state = Assert.Single(states, state => state.Version == target.Version);
-        Assert.Equal(EditSettingsJson.Serialize(expected), EditSettingsJson.Serialize(state.EditSettings));
-        var history = await catalog.LoadEditHistoryAsync(target.CatalogId);
-        Assert.Equal(1, history.Position);
-        Assert.Equal(["Original", "Paste settings"], history.Entries.Select(entry => entry.Label));
-        Assert.Equal(EditSettingsJson.Serialize(before), EditSettingsJson.Serialize(history.Entries[0].Settings));
-        Assert.Equal(EditSettingsJson.Serialize(expected), EditSettingsJson.Serialize(history.Entries[1].Settings));
-    }
-
-    internal static double CenterError(IReadOnlyList<Repair> expected, IReadOnlyList<Repair> actual)
-    {
-        Assert.Equal(expected.Count, actual.Count);
-        var maximum = 0d;
-
-        for (var index = 0; index < expected.Count; index++)
-        {
-            var a = expected[index];
-            var b = actual[index];
-            var destination = Math.Sqrt(Math.Pow(a.U - b.U, 2) + Math.Pow(a.V - b.V, 2));
-            var donor = Math.Sqrt(Math.Pow(a.Su - b.Su, 2) + Math.Pow(a.Sv - b.Sv, 2));
-            maximum = Math.Max(maximum, Math.Max(destination, donor) * 16384);
-        }
-
-        return maximum;
-    }
 }
 
 

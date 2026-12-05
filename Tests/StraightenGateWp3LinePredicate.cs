@@ -11,10 +11,6 @@ internal static class StraightenGateWp3LinePredicate
 
     internal const double RelativeEvidence = HorizonDetection.MinimumRelativeEvidence;
 
-    internal const double MaximumSpread = HorizonDetection.MaximumInlierSpread;
-
-    internal const double MaximumRival = HorizonDetection.MaximumCompetitorRatio;
-
     internal const double Agreement = HorizonDetection.AgreementTolerance;
 
     internal const double RivalGap = HorizonDetection.RivalGap;

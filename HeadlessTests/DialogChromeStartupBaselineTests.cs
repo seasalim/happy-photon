@@ -11,7 +11,7 @@ namespace HappyPhoton.Tests;
 
 public sealed class DialogChromeStartupBaselineTests(ITestOutputHelper output)
 {
-    internal async Task CaptureAsync(bool pointerRecovery, int run)
+    internal async Task CaptureAsync()
     {
         using var directory = new TemporaryDirectory();
         using var roots = new StartupEnvironmentRoots(directory.Path);
@@ -23,15 +23,8 @@ public sealed class DialogChromeStartupBaselineTests(ITestOutputHelper output)
         Assert.StartsWith(directory.Path + Path.DirectorySeparatorChar, Path.GetFullPath(service.PointerPath));
         Assert.StartsWith(directory.Path + Path.DirectorySeparatorChar, Path.GetFullPath(migrator.JournalPath));
 
-        if (pointerRecovery)
-        {
-            await File.WriteAllTextAsync(service.PointerPath, "invalid throwaway pointer");
-        }
-        else
-        {
-            Directory.CreateDirectory(roots.Catalog);
-            await File.WriteAllTextAsync(Path.Combine(roots.Catalog, "catalog.db"), "invalid throwaway catalog");
-        }
+        Directory.CreateDirectory(roots.Catalog);
+        await File.WriteAllTextAsync(Path.Combine(roots.Catalog, "catalog.db"), "invalid throwaway catalog");
 
         using var catalog = new CatalogService(roots.Catalog);
         await using var vm = new MainWindowViewModel(catalog);
@@ -40,26 +33,16 @@ public sealed class DialogChromeStartupBaselineTests(ITestOutputHelper output)
         using var scope = TestUiScope.ForMainWindow(window, vm);
         await window.InitializeApplicationAsync(vm, catalog, service,
             migrator, pictures).WaitAsync(TestWaits.Condition);
-        Assert.Equal(pointerRecovery ? StartupGateState.PointerRecovery : StartupGateState.Error, vm.StartupGateState);
+        Assert.Equal(StartupGateState.Error, vm.StartupGateState);
         DialogChromeBaselineTests.SettleTickBeforeLastDrain(window);
         using var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
         Assert.Equal(new PixelSize(1200, 700), frame.PixelSize);
-        var scene = pointerRecovery ? "pointer-recovery" : "catalog-error";
-        var shotPath = ShowcaseTestHelper.SaveShot(frame, $"wp9-startup-{scene}-after-{run}.png");
-        output.WriteLine($"StartupGate run={run}: state={vm.StartupGateState}; pixels={frame.PixelSize}; path={shotPath}; " +
+        var shotPath = ShowcaseTestHelper.SaveShot(frame, "wp9-startup-catalog-error-after-1.png");
+        output.WriteLine($"StartupGate: state={vm.StartupGateState}; pixels={frame.PixelSize}; path={shotPath}; " +
             $"catalogOverride={roots.Catalog}; cacheOverride={roots.Cache}; pointer={service.PointerPath}");
-        Assert.Equal(pointerRecovery, File.Exists(service.PointerPath));
-
-        if (pointerRecovery)
-        {
-            Assert.Equal("invalid throwaway pointer", await File.ReadAllTextAsync(service.PointerPath));
-        }
-        else
-        {
-            Assert.Equal("invalid throwaway catalog",
-                await File.ReadAllTextAsync(Path.Combine(roots.Catalog, "catalog.db")));
-        }
+        Assert.False(File.Exists(service.PointerPath));
+        Assert.Equal("invalid throwaway catalog", await File.ReadAllTextAsync(Path.Combine(roots.Catalog, "catalog.db")));
     }
 
     private sealed class StartupEnvironmentRoots : IDisposable

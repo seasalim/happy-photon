@@ -1,6 +1,4 @@
-using Avalonia;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using HappyPhoton.Models;
 using HappyPhoton.Services;
 using HappyPhoton.ViewModels;
@@ -339,12 +337,6 @@ public sealed class ThumbnailHydrationTests : IDisposable
             hint,
             availability);
     }
-
-    private static WriteableBitmap CreateBitmap() => new(
-        new PixelSize(1, 1),
-        new Vector(96, 96),
-        PixelFormat.Bgra8888,
-        AlphaFormat.Premul);
 
     private static void WriteJpeg(string path) =>
         TestImages.WriteJpeg(path, width: 150, height: 100);
