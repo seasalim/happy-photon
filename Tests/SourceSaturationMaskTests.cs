@@ -151,17 +151,12 @@ public sealed class SourceSaturationMaskTests : IDisposable
         Assert.Null(outcome.Analysis.SourceSaturation);
     }
 
-    private string WriteJpeg(string name, int width, int height)
-    {
-        var path = Path.Combine(_tempDirectory.Path, name);
-        using var image = new MagickImage(
+    private string WriteJpeg(string name, int width, int height) =>
+        TestImages.WriteJpeg(
+            Path.Combine(_tempDirectory.Path, name),
             MagickColors.Black,
             checked((uint)width),
             checked((uint)height));
-        image.Format = MagickFormat.Jpeg;
-        image.Write(path);
-        return path;
-    }
 
     private static MagickImage EncodedImage(
         uint maximum,

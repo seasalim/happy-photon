@@ -16,7 +16,7 @@ public sealed class BeforeAfterDecodeFamilyTests : IDisposable
     {
         using var catalog = new CatalogService(_root.Path);
         await catalog.InitializeAsync();
-        var loader = new CountingLoader();
+        var loader = new SolidBaseLoader(MagickColors.Gray, 64, 48, previewOnly: true);
         await using var vm = new MainWindowViewModel(
             catalog,
             loader,
@@ -43,45 +43,4 @@ public sealed class BeforeAfterDecodeFamilyTests : IDisposable
     }
 
     public void Dispose() => _root.Dispose();
-
-    private sealed class CountingLoader : IBaseImageLoader
-    {
-        private int _loadCount;
-        public int LoadCount => Volatile.Read(ref _loadCount);
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImageLoadOutcome LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return BaseImageLoadOutcome.Loaded(new PreviewBasePair(
-                CreateBase(decode),
-                large: null));
-        }
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        private static BaseImage CreateBase(BaseDecodeSettings decode) =>
-            new(
-                new MagickImage(MagickColors.Gray, 64, 48),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    64,
-                    48));
-    }
 }

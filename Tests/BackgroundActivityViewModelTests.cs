@@ -62,10 +62,10 @@ public sealed class BackgroundActivityViewModelTests : IDisposable
     [Fact]
     public async Task CacheActivityIncludesWriterInHandAfterDequeue()
     {
-        Directory.CreateDirectory(_root);
-        var sourcePath = Path.Combine(_root, "source.jpg");
+        using var fx = new CatalogVmFixture("activity");
+        var sourcePath = fx.Path("source.jpg");
         await File.WriteAllBytesAsync(sourcePath, [1]);
-        using var catalog = new CatalogService(Path.Combine(_root, "catalog"));
+        using var catalog = fx.CreateCatalog("catalog");
         var writerGate = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var cache = new PreviewCacheService(
@@ -121,14 +121,10 @@ public sealed class BackgroundActivityViewModelTests : IDisposable
     [Fact]
     public async Task ProductionExportInitiatorsEachOpenExactlyOneScope()
     {
-        Directory.CreateDirectory(_root);
-        using var catalog = new CatalogService(Path.Combine(_root, "catalog"));
-        await catalog.InitializeAsync();
-        var vm = new MainWindowViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask);
-        vm.ExportSettings.OutputFolder = Path.Combine(_root, "vm-export");
+        using var fx = new CatalogVmFixture("activity");
+        using var catalog = await fx.CreateCatalogAsync("catalog");
+        var vm = fx.CreateQuietViewModel(catalog, new NullBaseLoader());
+        vm.ExportSettings.OutputFolder = fx.Path("vm-export");
 
         var before = vm.ExportActivityScopeStartCount;
         Assert.Equal(

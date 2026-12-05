@@ -19,7 +19,7 @@ public sealed partial class ExportWorkspaceCropTests
         var loader = new RatioBaseLoader();
         var clock = new TestTimeProvider();
         await using var vm = _fixture.CreateViewModel(catalog, loader, _ => Task.CompletedTask, timeProvider: clock);
-        var image = await CreateImageAsync(catalog, "ratio.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "ratio.jpg");
         using (var source = new MagickImage(MagickColors.Gray, 1200, 900)) source.Write(image.FilePath);
 
         image.EditSettings = new EditSettings
@@ -71,6 +71,6 @@ public sealed partial class ExportWorkspaceCropTests
 
         private static BaseImage Create(BaseDecodeSettings decode, uint width, uint height) =>
             new(new MagickImage(MagickColors.Gray, width, height) { ColorSpace = ColorSpace.RGB },
-                new BaseImageInfo(BaseSourceKind.Standard, false, decode, null, null, 6504, 0, false, null, 1, 1200, 900));
+                TestBaseImages.Info(decode, 1200, 900));
     }
 }

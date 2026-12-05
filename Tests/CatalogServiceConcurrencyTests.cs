@@ -6,16 +6,14 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogServiceConcurrencyTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonCatalogConcurrency_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("catalog-concurrency");
 
     [Fact]
     public async Task ConcurrentOperations_OnSharedConnectionRemainConsistent()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var paths = Enumerable.Range(0, 700)
-            .Select(index => Path.Combine(_tempDirectory, $"image-{index}.jpg"))
+            .Select(index => _fx.Path($"image-{index}.jpg"))
             .ToArray();
         var ids = new long[40];
         for (var index = 0; index < ids.Length; index++)
@@ -47,9 +45,8 @@ public sealed class CatalogServiceConcurrencyTests : IDisposable
     [Fact]
     public async Task ConcurrentGetOrCreate_ReturnsOneIdAndPreservesState()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
-        var path = Path.Combine(_tempDirectory, "same.jpg");
+        using var service = await _fx.CreateCatalogAsync();
+        var path = _fx.Path("same.jpg");
 
         var ids = await Task.WhenAll(Enumerable.Range(0, 50)
             .Select(_ => service.GetOrCreateImageAsync(path)));
@@ -65,8 +62,7 @@ public sealed class CatalogServiceConcurrencyTests : IDisposable
     [Fact]
     public async Task FailedCommand_ReleasesConnectionGate()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
         await Assert.ThrowsAnyAsync<Exception>(() => service.GetAppSettingAsync(null!));
         await service.SetAppSettingAsync("healthy", "yes");
@@ -77,25 +73,18 @@ public sealed class CatalogServiceConcurrencyTests : IDisposable
     [Fact]
     public async Task CancelledFolderLoad_DoesNotPoisonLaterOperations()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             service.LoadOrCreateImageStatesAsync(
-                new[] { Path.Combine(_tempDirectory, "cancelled.jpg") },
+                new[] { _fx.Path("cancelled.jpg") },
                 cancellation.Token));
 
-        var id = await service.GetOrCreateImageAsync(Path.Combine(_tempDirectory, "healthy.jpg"));
+        var id = await service.GetOrCreateImageAsync(_fx.Path("healthy.jpg"));
         Assert.True(id > 0);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    public void Dispose() => _fx.Dispose();
 }

@@ -356,17 +356,8 @@ public sealed partial class RawProfileViewModelTests : IDisposable
             menu.Select(option => option.IsDivider ? "<divider>" : option.Label));
     }
 
-    private MainWindowViewModel CreateViewModel(CatalogService catalog)
-    {
-        var vm = _fx.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
-        return vm;
-    }
+    private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
+        _fx.CreateDevelopViewModel(catalog);
 
     private RawProfileOptionViewModel Option(char hashCharacter)
     {

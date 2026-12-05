@@ -7,16 +7,15 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogServiceHistoryTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(), $"happy-photon-history-{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("history");
 
     [Fact]
     public async Task VersionThreeCatalogMigratesAdditively()
     {
-        using (var catalog = new CatalogService(_root))
+        using (var catalog = _fx.CreateCatalog())
             await catalog.InitializeAsync();
         await using (var connection = new SqliteConnection(
-            $"Data Source={Path.Combine(_root, "catalog.db")};Pooling=False"))
+            $"Data Source={_fx.Path("catalog.db")};Pooling=False"))
         {
             await connection.OpenAsync();
             using var command = connection.CreateCommand();
@@ -28,11 +27,11 @@ public sealed class CatalogServiceHistoryTests : IDisposable
             await command.ExecuteNonQueryAsync();
         }
 
-        using (var reopened = new CatalogService(_root))
+        using (var reopened = _fx.CreateCatalog())
             await reopened.InitializeAsync();
 
         await using var inspection = new SqliteConnection(
-            $"Data Source={Path.Combine(_root, "catalog.db")};Pooling=False");
+            $"Data Source={_fx.Path("catalog.db")};Pooling=False");
         await inspection.OpenAsync();
         using var probe = inspection.CreateCommand();
         probe.CommandText = """
@@ -51,9 +50,8 @@ public sealed class CatalogServiceHistoryTests : IDisposable
     [Fact]
     public async Task AppendLoadTruncateAndClearRoundTrip()
     {
-        using var catalog = new CatalogService(_root);
-        await catalog.InitializeAsync();
-        var id = await catalog.GetOrCreateImageAsync(Path.Combine(_root, "photo.jpg"));
+        using var catalog = await _fx.CreateCatalogAsync();
+        var id = await catalog.GetOrCreateImageAsync(_fx.Path("photo.jpg"));
         var original = new EditSettings();
         var first = new EditSettings { Exposure = 1 };
         await catalog.SaveEditSettingsWithHistoryAsync(id, first,
@@ -85,9 +83,8 @@ public sealed class CatalogServiceHistoryTests : IDisposable
     [Fact]
     public async Task EmptyAppendMutationTruncatesAbovePosition()
     {
-        using var catalog = new CatalogService(_root);
-        await catalog.InitializeAsync();
-        var id = await catalog.GetOrCreateImageAsync(Path.Combine(_root, "trim.jpg"));
+        using var catalog = await _fx.CreateCatalogAsync();
+        var id = await catalog.GetOrCreateImageAsync(_fx.Path("trim.jpg"));
         var states = Enumerable.Range(0, 4)
             .Select(index => new CatalogEditHistoryEntry(
                 index,
@@ -109,10 +106,10 @@ public sealed class CatalogServiceHistoryTests : IDisposable
     [Fact]
     public async Task VersionStartsEmptyAndBothDeletePathsRemoveRows()
     {
-        using (var catalog = new CatalogService(_root))
+        using (var catalog = _fx.CreateCatalog())
         {
             await catalog.InitializeAsync();
-            var path = Path.Combine(_root, "photo.jpg");
+            var path = _fx.Path("photo.jpg");
             var primary = await catalog.GetOrCreateImageAsync(path);
             var edited = new EditSettings { Exposure = 1 };
             await catalog.SaveEditSettingsWithHistoryAsync(primary, edited,
@@ -136,7 +133,7 @@ public sealed class CatalogServiceHistoryTests : IDisposable
     private async Task<long> CountRowsAsync(long id)
     {
         await using var connection = new SqliteConnection(
-            $"Data Source={Path.Combine(_root, "catalog.db")};Pooling=False");
+            $"Data Source={_fx.Path("catalog.db")};Pooling=False");
         await connection.OpenAsync();
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM edit_history WHERE image_id = @id;";
@@ -144,8 +141,5 @@ public sealed class CatalogServiceHistoryTests : IDisposable
         return (long)(await command.ExecuteScalarAsync())!;
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
-    }
+    public void Dispose() => _fx.Dispose();
 }

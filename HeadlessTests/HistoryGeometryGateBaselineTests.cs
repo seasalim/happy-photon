@@ -23,7 +23,7 @@ public sealed class HistoryGeometryGateBaselineTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("geometry-gate");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var image = await CreateImageAsync(catalog, "geometry.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "geometry.jpg");
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
@@ -121,7 +121,7 @@ public sealed class HistoryGeometryGateBaselineTests : IDisposable
     {
         var vm = _fixture.CreateViewModel(
             catalog,
-            new TinyBaseLoader(),
+            new SolidBaseLoader(colorSpace: ColorSpace.RGB),
             loadMetadataAsync: _ => Task.CompletedTask,
             availabilityService: new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
@@ -130,56 +130,5 @@ public sealed class HistoryGeometryGateBaselineTests : IDisposable
         return vm;
     }
 
-    private async Task<ImageFile> CreateImageAsync(CatalogService catalog, string name)
-    {
-        var image = new ImageFile(_fixture.Path(name)) { EditSettings = new EditSettings() };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        return image;
-    }
-
     public void Dispose() => _fixture.Dispose();
-
-    private sealed class TinyBaseLoader : IBaseImageLoader
-    {
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImage LoadPreviewBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            Create(decode);
-
-        BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            BaseImageLoadOutcome.Loaded(Create(decode));
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            Create(decode);
-
-        private static BaseImage Create(BaseDecodeSettings decode) =>
-            new(
-                new MagickImage(MagickColors.Gray, 16, 12)
-                {
-                    ColorSpace = ColorSpace.RGB
-                },
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    16,
-                    12));
-    }
 }

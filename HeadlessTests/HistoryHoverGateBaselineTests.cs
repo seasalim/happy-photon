@@ -33,7 +33,7 @@ public sealed class HistoryHoverGateBaselineTests : IDisposable
         var clock = new TestTimeProvider();
         var vm = _fixture.CreateViewModel(
             catalog,
-            new TinyBaseLoader(),
+            new SolidBaseLoader(colorSpace: ColorSpace.RGB),
             loadMetadataAsync: _ => Task.CompletedTask,
             availabilityService: new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
@@ -182,47 +182,4 @@ public sealed class HistoryHoverGateBaselineTests : IDisposable
     }
 
     public void Dispose() => _fixture.Dispose();
-
-    private sealed class TinyBaseLoader : IBaseImageLoader
-    {
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImage LoadPreviewBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            Create(decode);
-
-        BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            BaseImageLoadOutcome.Loaded(Create(decode));
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            Create(decode);
-
-        private static BaseImage Create(BaseDecodeSettings decode) =>
-            new(
-                new MagickImage(MagickColors.Gray, 16, 12)
-                {
-                    ColorSpace = ColorSpace.RGB
-                },
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    16,
-                    12));
-    }
 }

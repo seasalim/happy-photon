@@ -62,13 +62,10 @@ public sealed class ThemeLiveSwitchTests
     [AvaloniaFact]
     public async Task SameWindow_RepaintsCodeBuiltAndRealizedContentWithoutRestart()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        var vm = new MainWindowViewModel(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
-        var image = new ImageFile(Path.Combine(root, "burst.jpg"))
+        using var fx = new CatalogVmFixture("theme");
+        using var catalog = fx.CreateCatalog("catalog");
+        var vm = fx.CreateQuietViewModel(catalog);
+        var image = new ImageFile(fx.Path("burst.jpg"))
         {
             IsSelected = true,
             IsActive = true,
@@ -255,7 +252,6 @@ public sealed class ThemeLiveSwitchTests
             settingsDialog?.Close();
             windowScope.Dispose();
             await vm.DisposeAsync();
-            Directory.Delete(root, recursive: true);
         }
     }
 
@@ -380,9 +376,4 @@ public sealed class ThemeLiveSwitchTests
 
     private static byte Blend(byte foreground, byte background, double opacity) =>
         (byte)Math.Round(foreground * opacity + background * (1 - opacity));
-
-    private static string NewRoot() =>
-        Directory.CreateDirectory(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-theme-{Guid.NewGuid():N}")).FullName;
 }

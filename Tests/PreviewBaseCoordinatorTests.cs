@@ -7,9 +7,7 @@ namespace HappyPhoton.Tests;
 
 public sealed class PreviewBaseCoordinatorTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonBaseCoordinator_{Guid.NewGuid():N}");
+    private readonly TemporaryDirectory _root = new("base-coordinator");
 
     [Fact]
     public async Task SameIdentity_CoalescesDecodeAndLeasesHeldBase()
@@ -334,19 +332,12 @@ public sealed class PreviewBaseCoordinatorTests : IDisposable
 
     private string CreateSource(string name)
     {
-        Directory.CreateDirectory(_tempDirectory);
-        var path = Path.Combine(_tempDirectory, name);
+        var path = Path.Combine(_root.Path, name);
         File.WriteAllBytes(path, []);
         return path;
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    public void Dispose() => _root.Dispose();
 
     private sealed class ControlledLoader : IBaseImageLoader
     {
@@ -417,18 +408,15 @@ public sealed class PreviewBaseCoordinatorTests : IDisposable
                     BaseImageLoadFailure.DecodeFailed);
             }
 
-            var interactive = new BaseImage(
-                new MagickImage(
-                    call == 1 ? MagickColors.Red : MagickColors.Blue,
-                    16,
-                    12),
-                CreateInfo(decode));
+            var interactive = TestBaseImages.Solid(
+                decode,
+                call == 1 ? MagickColors.Red : MagickColors.Blue);
             var large = new BaseImage(
                 new MagickImage(
                     call == 1 ? MagickColors.Red : MagickColors.Blue,
                     32,
                     24),
-                CreateInfo(decode));
+                TestBaseImages.Info(decode, 16, 12));
             if (call == 1)
             {
                 FirstBase = interactive;
@@ -452,21 +440,6 @@ public sealed class PreviewBaseCoordinatorTests : IDisposable
             BaseDecodeSettings decode,
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
-
-        private static BaseImageInfo CreateInfo(BaseDecodeSettings decode) =>
-            new(
-                BaseSourceKind.Standard,
-                false,
-                decode,
-                null,
-                null,
-                6504,
-                0,
-                false,
-                null,
-                1,
-                16,
-                12);
     }
 
 }

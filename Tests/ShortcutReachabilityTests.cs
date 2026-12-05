@@ -16,10 +16,8 @@ public sealed class ShortcutReachabilityTests
     [AvaloniaFact]
     public async Task Claims_ResolveToInteractiveControlsInTheirWorkspaces()
     {
-        using var catalog = new CatalogService(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-reachability-{Guid.NewGuid():N}"));
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("reachability");
+        using var catalog = await fx.CreateCatalogAsync();
         var firstSettings = new EditSettings { Exposure = 1 };
         var firstPath = Path.Combine(catalog.CatalogPath, "first.jpg");
         var firstId = await catalog.GetOrCreateImageAsync(firstPath);
@@ -33,7 +31,7 @@ public sealed class ShortcutReachabilityTests
             ], 1));
         using var source = new ImageMagick.MagickImage(ImageMagick.MagickColors.Gray, 160, 100);
         source.Write(firstPath);
-        await using var vm = new MainWindowViewModel(catalog);
+        await using var vm = fx.CreateViewModel(catalog);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var images = new[]
         {

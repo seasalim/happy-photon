@@ -207,15 +207,12 @@ public sealed partial class LoupePeekTests
     [AvaloniaFact]
     public async Task EscapeAndFullScreen_UseActiveViewerWithoutChangingDocumentState()
     {
-        var root = NewRoot();
+        using var fx = new CatalogVmFixture("loupe");
         var clock = new TestTimeProvider();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var vm = new MainWindowViewModel(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
         using var bitmap = CreateBitmap(2400, 1800);
-        var selected = new ImageFile(Path.Combine(root, "photo.jpg"));
+        var selected = new ImageFile(fx.Path("photo.jpg"));
         vm.SelectedImage = selected;
         vm.IsDevelopMode = true;
         vm.ShowWorkspaceReady(
@@ -300,7 +297,6 @@ public sealed partial class LoupePeekTests
         {
             vm.PreviewImage = null;
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
@@ -447,8 +443,4 @@ public sealed partial class LoupePeekTests
         }
         return BitmapConversionService.ConvertToBitmap(image)!;
     }
-
-    private static string NewRoot() => Directory.CreateDirectory(Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-loupe-{Guid.NewGuid():N}")).FullName;
 }

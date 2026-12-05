@@ -11,14 +11,12 @@ namespace HappyPhoton.Tests;
 // SQLite's own statement trace so production code carries no counter.
 public sealed class AppSettingsLoadQueryCountTests(ITestOutputHelper output) : IDisposable
 {
-    private readonly string _catalogPath =
-        Path.Combine(Path.GetTempPath(), $"happy-photon-settings-count-{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("settings-count");
 
     [Fact]
     public async Task LoadAsync_ReadsAppSettingsAtMostTwice()
     {
-        using var catalog = new CatalogService(_catalogPath);
-        await catalog.InitializeAsync();
+        using var catalog = await _fx.CreateCatalogAsync();
         var service = new AppSettingsService(catalog);
         await service.SaveAsync(SeededSettings());
         await catalog.SetAppSettingAsync("PasteGroups", "{\"Adjustments\":false}");
@@ -47,10 +45,7 @@ public sealed class AppSettingsLoadQueryCountTests(ITestOutputHelper output) : I
         Assert.Equal(1, reads);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_catalogPath)) Directory.Delete(_catalogPath, recursive: true);
-    }
+    public void Dispose() => _fx.Dispose();
 
     private static AppSettings SeededSettings() => new()
     {

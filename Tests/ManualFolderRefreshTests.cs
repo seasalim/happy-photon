@@ -199,15 +199,15 @@ public sealed class ManualFolderRefreshTests
 
     private sealed class RefreshTestContext : IDisposable
     {
-        private readonly string _rootDirectory;
+        private readonly CatalogVmFixture _fx;
 
         private RefreshTestContext(
-            string rootDirectory,
+            CatalogVmFixture fx,
             string photoDirectory,
             CatalogService catalog,
             MainWindowViewModel viewModel)
         {
-            _rootDirectory = rootDirectory;
+            _fx = fx;
             PhotoDirectory = photoDirectory;
             Catalog = catalog;
             ViewModel = viewModel;
@@ -219,22 +219,18 @@ public sealed class ManualFolderRefreshTests
 
         public static RefreshTestContext Create()
         {
-            var root = Path.Combine(
-                Path.GetTempPath(),
-                $"happy-photon-refresh-{Guid.NewGuid():N}");
-            var photos = Path.Combine(root, "photos");
+            var fx = new CatalogVmFixture("refresh");
+            var photos = fx.Path("photos");
             Directory.CreateDirectory(photos);
-            var catalog = new CatalogService(Path.Combine(root, "catalog"));
-            catalog.InitializeAsync().GetAwaiter().GetResult();
+            var catalog = fx.CreateCatalogAsync("catalog").GetAwaiter().GetResult();
             return new RefreshTestContext(
-                root,
+                fx,
                 photos,
                 catalog,
-                new MainWindowViewModel(
+                fx.CreateQuietViewModel(
                     catalog,
                     new NullBaseLoader(),
-                    loadMetadataAsync: _ => Task.CompletedTask,
-                    availabilityService: new TestSourceAvailabilityService(
+                    new TestSourceAvailabilityService(
                         SourceAvailability.RequiresHydration)));
         }
 
@@ -265,10 +261,7 @@ public sealed class ManualFolderRefreshTests
         {
             ViewModel.DisposeAsync().AsTask().GetAwaiter().GetResult();
             Catalog.Dispose();
-            if (Directory.Exists(_rootDirectory))
-            {
-                Directory.Delete(_rootDirectory, recursive: true);
-            }
+            _fx.Dispose();
         }
     }
 }

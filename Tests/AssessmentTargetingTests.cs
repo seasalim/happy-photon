@@ -314,7 +314,7 @@ public sealed partial class AssessmentTargetingTests : IDisposable
         _fx.CreateUniqueCatalogAsync();
 
     private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        _fx.CreateViewModel(catalog, new NullBaseLoader(), _ => Task.CompletedTask);
+        _fx.CreateQuietViewModel(catalog, new NullBaseLoader());
 
     private async Task<ImageFile> CreateImageAsync(
         CatalogService catalog,

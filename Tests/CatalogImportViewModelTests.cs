@@ -147,8 +147,8 @@ public sealed class CatalogImportViewModelTests : IDisposable
         };
 
     private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        _fx.CreateViewModel(catalog,
-            loadMetadataAsync: _ => Task.CompletedTask,
+        _fx.CreateQuietViewModel(
+            catalog,
             availabilityService: new TestSourceAvailabilityService(
                 SourceAvailability.RequiresHydration));
 

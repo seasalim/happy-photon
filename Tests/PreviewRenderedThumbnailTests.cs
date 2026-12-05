@@ -9,9 +9,8 @@ namespace HappyPhoton.Tests;
 public sealed class PreviewRenderedThumbnailTests : IDisposable, IClassFixture<AvaloniaTestFixture>
 {
     private readonly AvaloniaTestFixture _fixture;
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonPreviewRenderedThumb_{Guid.NewGuid():N}");
+    // Created on first use, after the Windows gate, as the root always was.
+    private CatalogVmFixture? _fx;
 
     public PreviewRenderedThumbnailTests(AvaloniaTestFixture fixture) =>
         _fixture = fixture;
@@ -321,12 +320,10 @@ public sealed class PreviewRenderedThumbnailTests : IDisposable, IClassFixture<A
     private async Task<(CatalogService Catalog, ImageFile File)> CreateFileAsync(
         string name)
     {
-        Directory.CreateDirectory(_root);
-        var path = Path.Combine(_root, $"{Guid.NewGuid():N}-{name}");
+        var path = Fx.Path($"{Guid.NewGuid():N}-{name}");
         await File.WriteAllBytesAsync(path, [1]);
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(-2));
-        var catalog = new CatalogService(Path.Combine(_root, Guid.NewGuid().ToString("N")));
-        await catalog.InitializeAsync();
+        var catalog = await Fx.CreateUniqueCatalogAsync();
         var file = new ImageFile(path);
         await file.EnsureCatalogIdAsync(catalog);
         return (catalog, file);
@@ -369,10 +366,9 @@ public sealed class PreviewRenderedThumbnailTests : IDisposable, IClassFixture<A
         return first.Zip(second, (a, b) => Math.Abs(a - b)).Average();
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
-    }
+    private CatalogVmFixture Fx => _fx ??= new("rendered-thumb");
+
+    public void Dispose() => _fx?.Dispose();
 
     private sealed class CountingSolidLoader : IBaseImageLoader
     {

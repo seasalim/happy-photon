@@ -427,17 +427,8 @@ public sealed partial class RawProfileTransitionTests : IDisposable
 
     private MainWindowViewModel CreateViewModel(
         CatalogService catalog,
-        IBaseImageLoader? baseLoader = null)
-    {
-        var viewModel = _fx.CreateViewModel(
-            catalog,
-            baseLoader ?? new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        viewModel.IsDevelopMode = true;
-        return viewModel;
-    }
+        IBaseImageLoader? baseLoader = null) =>
+        _fx.CreateDevelopViewModel(catalog, baseLoader);
 
     private static RawProfileOptionViewModel Option(string location, char hash) =>
         new(new DcpProfileOption(

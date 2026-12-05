@@ -21,7 +21,7 @@ public sealed class WaveformScopeUiTests : IDisposable
     {
         using var catalog = new CatalogService(Path.Combine(_root.Path, "catalog"));
         await catalog.InitializeAsync();
-        var loader = new CountingLoader();
+        var loader = new NullBaseLoader();
         var vm = new MainWindowViewModel(
             catalog,
             loader,
@@ -134,7 +134,7 @@ public sealed class WaveformScopeUiTests : IDisposable
     {
         using var catalog = new CatalogService(Path.Combine(_root.Path, "cloud"));
         await catalog.InitializeAsync();
-        var loader = new CountingLoader();
+        var loader = new NullBaseLoader();
         var vm = new MainWindowViewModel(
             catalog,
             loader,
@@ -162,41 +162,4 @@ public sealed class WaveformScopeUiTests : IDisposable
     }
 
     public void Dispose() => _root.Dispose();
-
-    private sealed class CountingLoader : IBaseImageLoader
-    {
-        private int _loadCount;
-
-        public int LoadCount => Volatile.Read(ref _loadCount);
-        public bool CanLoad(ImageFile file) => true;
-
-        BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return BaseImageLoadOutcome.FromImage(
-                null,
-                BaseImageLoadFailure.DecodeFailed);
-        }
-
-        public BaseImage? LoadPreviewBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return null;
-        }
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return null;
-        }
-    }
 }

@@ -18,7 +18,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task Selection_PersistsResetsAndUndoesAsOneEdit()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         vm.IsDevelopMode = true;
         var image = new ImageFile(_fx.Path("missing.dng"));
         vm.SelectedImage = image;
@@ -56,13 +56,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
             new RawBaseLoader(isAvailable: false),
             new StandardBaseLoader(
                 (_, _) => new MagickImage(MagickColors.Gray, 64, 48)));
-        var vm = _fx.CreateViewModel(
-            catalog,
-            loader,
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fx.CreateDevelopViewModel(catalog, loader);
         var image = new ImageFile(_fx.Path("fallback.dng"))
         {
             EditSettings = new EditSettings
@@ -93,7 +87,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     {
         using var catalog = _fx.CreateCatalog();
         catalog.InitializeAsync().GetAwaiter().GetResult();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         vm.IsDevelopMode = true;
         var image = new ImageFile(_fx.Path("missing.jpg"));
         vm.SelectedImage = image;
@@ -130,7 +124,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task Brightness_GatesByProvisionalAndDecodedSourceRegime()
     {
         using var catalog = _fx.CreateCatalog();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         var raw = new ImageFile(_fx.Path("raw.dng"))
         {
             EditSettings = new EditSettings { Brightness = 37 }
@@ -178,7 +172,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task Selection_ClearsBeforeAfterState()
     {
         using var catalog = _fx.CreateCatalog();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         vm.SelectedImage = new ImageFile(_fx.Path("first.jpg"));
         vm.IsShowingOriginal = true;
 
@@ -193,7 +187,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     {
         using var catalog = _fx.CreateCatalog();
         await catalog.InitializeAsync();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         var image = new ImageFile(_fx.Path("browse.jpg"))
         {
             EditSettings = new EditSettings { Exposure = 1 }
@@ -256,13 +250,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task DevelopHistogramDoesNotScheduleDuplicateRender()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = _fx.CreateViewModel(
-            catalog,
-            CreateSyntheticLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fx.CreateDevelopViewModel(catalog, CreateSyntheticLoader());
         await vm.InitializeAsync();
         var image = new ImageFile(_fx.Path("missing.png"));
         vm.SelectedImage = image;
@@ -283,11 +271,10 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task DevelopToBrowse_ReschedulesHistogramFromThumbnailPixels()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = _fx.CreateViewModel(
+        var vm = _fx.CreateQuietViewModel(
             catalog,
             CreateSyntheticLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally));
         var image = new ImageFile(_fx.Path("histogram.png"));
         using var orange = new MagickImage(MagickColors.Orange, 16, 16);
@@ -321,13 +308,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task DevelopToBrowse_WithoutThumbnailClearsRenderHistogram()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = _fx.CreateViewModel(
-            catalog,
-            CreateSyntheticLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fx.CreateDevelopViewModel(catalog, CreateSyntheticLoader());
         vm.SelectedImage = new ImageFile(_fx.Path("missing.png"));
         await TestWaits.UntilAsync(() => vm.Histogram != null);
 
@@ -341,13 +322,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task PresetHoverAndRestore_ClearBeforeAfterState()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = _fx.CreateViewModel(
-            catalog,
-            CreateSyntheticLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fx.CreateDevelopViewModel(catalog, CreateSyntheticLoader());
         await vm.InitializeAsync();
         vm.SelectedImage = new ImageFile(_fx.Path("missing.png"))
         {
@@ -376,11 +351,10 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
     public async Task SlowInitialPreview_UsesOneStatusActivityUntilFreshTaskSettles()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = _fx.CreateViewModel(
+        var vm = _fx.CreateQuietViewModel(
             catalog,
             CreateSyntheticLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally));
         var sourceStarted = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
@@ -446,9 +420,4 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
         actual.Green.SequenceEqual(expected.Green) &&
         actual.Blue.SequenceEqual(expected.Blue) &&
         actual.Luminance.SequenceEqual(expected.Luminance);
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        _fx.CreateViewModel(
-            catalog,
-            loadMetadataAsync: _ => Task.CompletedTask);
 }

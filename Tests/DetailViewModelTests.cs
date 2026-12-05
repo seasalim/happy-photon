@@ -14,7 +14,7 @@ public sealed class DetailViewModelTests : IDisposable
     public async Task DetailEdits_CanonicalizePersistResetAndUndo()
     {
         using var catalog = await _fx.CreateCatalogAsync("catalog");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         var image = new ImageFile(_fx.Path("photo.dng"));
         vm.SelectedImage = image;
 
@@ -54,7 +54,7 @@ public sealed class DetailViewModelTests : IDisposable
     public async Task RenderReconcile_KeepsUnsavedSharpenWhenCapabilityIsUnchanged()
     {
         using var catalog = _fx.CreateCatalog("sticky");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         var image = new ImageFile(_fx.Path("photo.dng"));
         vm.SelectedImage = image;
         Assert.Equal(25, vm.CaptureSharpen);
@@ -71,7 +71,7 @@ public sealed class DetailViewModelTests : IDisposable
     public async Task SourceDefault_ReconcilesWithoutCreatingAnEdit()
     {
         using var catalog = _fx.CreateCatalog("reconcile");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         var image = new ImageFile(_fx.Path("guard.dng"));
         vm.SelectedImage = image;
 
@@ -81,18 +81,6 @@ public sealed class DetailViewModelTests : IDisposable
         Assert.Equal(0, vm.CaptureSharpen);
         Assert.Null(image.EditSettings.Detail.CaptureSharpen);
         Assert.Equal(0, vm.LuminanceNr);
-    }
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog)
-    {
-        var vm = _fx.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
-        return vm;
     }
 
     public void Dispose() => _fx.Dispose();

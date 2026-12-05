@@ -12,9 +12,7 @@ namespace HappyPhoton.Tests;
 [Collection(AvaloniaTestCollection.Name)]
 public sealed class ThumbnailHydrationTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-thumbnail-hydration-{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("thumbnail-hydration");
 
     [WindowsFact]
     public async Task WarmCache_LoadsWithoutAvailabilityOrSourceRead()
@@ -40,9 +38,8 @@ public sealed class ThumbnailHydrationTests : IDisposable
             SourceAvailability.RequiresHydration);
         await using var context = await CreateContextAsync(availability);
         context.WriteWarmCache();
-        using var catalog = new CatalogService(Path.Combine(_root, "view-model"));
-        await catalog.InitializeAsync();
-        await using var viewModel = new MainWindowViewModel(catalog);
+        using var catalog = await _fx.CreateCatalogAsync("view-model");
+        await using var viewModel = _fx.CreateViewModel(catalog);
         viewModel.Browse.SetImages([context.Image]);
 
         using var result = await context.Service.LoadUneditedThumbnailAsync(
@@ -72,9 +69,8 @@ public sealed class ThumbnailHydrationTests : IDisposable
             availability,
             SourceAvailability.RequiresHydration);
         context.WriteWarmCache();
-        using var catalog = new CatalogService(Path.Combine(_root, "known-cloud-vm"));
-        await catalog.InitializeAsync();
-        await using var viewModel = new MainWindowViewModel(catalog);
+        using var catalog = await _fx.CreateCatalogAsync("known-cloud-vm");
+        await using var viewModel = _fx.CreateViewModel(catalog);
         viewModel.Browse.SetImages([context.Image]);
 
         using var result = await context.Service.LoadUneditedThumbnailAsync(
@@ -179,9 +175,8 @@ public sealed class ThumbnailHydrationTests : IDisposable
     [WindowsFact]
     public void ViewModel_DeferralIsNotAThumbnailFailure()
     {
-        Directory.CreateDirectory(_root);
-        WriteJpeg(Path.Combine(_root, "photo.jpg"));
-        using var catalog = new CatalogService(Path.Combine(_root, "vm-catalog"));
+        WriteJpeg(_fx.Path("photo.jpg"));
+        using var catalog = _fx.CreateCatalog("vm-catalog");
         Complete(catalog.InitializeAsync());
         var availability = new TestSourceAvailabilityService(
             SourceAvailability.RequiresHydration);
@@ -189,7 +184,7 @@ public sealed class ThumbnailHydrationTests : IDisposable
             TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseMetadata = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateViewModel(
             catalog,
             new NullBaseLoader(),
             loadMetadataAsync: async _ =>
@@ -201,7 +196,7 @@ public sealed class ThumbnailHydrationTests : IDisposable
         var disposed = false;
         try
         {
-            Complete(viewModel.LoadFolderAsync(_root));
+            Complete(viewModel.LoadFolderAsync(_fx.Root));
             var image = Assert.Single(viewModel.Browse.AllImages);
             TestWaits.Until(() => image.ThumbnailDeferredForHydration);
 
@@ -245,18 +240,15 @@ public sealed class ThumbnailHydrationTests : IDisposable
     [WindowsFact]
     public async Task LoadedThumbnail_ClearsStaleCloudHintAndFolderCount()
     {
-        Directory.CreateDirectory(_root);
-        var sourcePath = Path.Combine(_root, "stale-hint.jpg");
+        var sourcePath = _fx.Path("stale-hint.jpg");
         WriteJpeg(sourcePath);
-        using var catalog = new CatalogService(Path.Combine(_root, "stale-catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await _fx.CreateCatalogAsync("stale-catalog");
         var availability = new TestSourceAvailabilityService(
             SourceAvailability.AvailableLocally);
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateQuietViewModel(
             catalog,
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: availability);
+            availability);
         var image = new ImageFile(
             sourcePath,
             SourceAvailability.RequiresHydration);
@@ -292,11 +284,10 @@ public sealed class ThumbnailHydrationTests : IDisposable
     [WindowsFact]
     public void AvailabilityTransitionClearsCachedPreview()
     {
-        Directory.CreateDirectory(_root);
-        var sourcePath = Path.Combine(_root, "preview-source.jpg");
+        var sourcePath = _fx.Path("preview-source.jpg");
         WriteJpeg(sourcePath);
         File.SetLastWriteTimeUtc(sourcePath, DateTime.UtcNow.AddMinutes(-2));
-        using var catalog = new CatalogService(Path.Combine(_root, "preview-catalog"));
+        using var catalog = _fx.CreateCatalog("preview-catalog");
         Complete(catalog.InitializeAsync());
         var image = new ImageFile(sourcePath);
         Complete(image.EnsureCatalogIdAsync(catalog));
@@ -304,11 +295,10 @@ public sealed class ThumbnailHydrationTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(cachePath)!);
         WriteJpeg(cachePath);
         File.SetLastWriteTimeUtc(cachePath, DateTime.UtcNow);
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateQuietViewModel(
             catalog,
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            new TestSourceAvailabilityService(
                 SourceAvailability.RequiresHydration));
         try
         {
@@ -340,12 +330,11 @@ public sealed class ThumbnailHydrationTests : IDisposable
         TestSourceAvailabilityService availability,
         SourceAvailability hint = SourceAvailability.Unknown)
     {
-        Directory.CreateDirectory(_root);
-        var sourcePath = Path.Combine(_root, $"{Guid.NewGuid():N}.jpg");
+        var sourcePath = _fx.Path($"{Guid.NewGuid():N}.jpg");
         WriteJpeg(sourcePath);
         File.SetLastWriteTimeUtc(sourcePath, DateTime.UtcNow.AddMinutes(-2));
         return await ThumbnailContext.CreateAsync(
-            Path.Combine(_root, Guid.NewGuid().ToString("N")),
+            _fx.Path(Guid.NewGuid().ToString("N")),
             sourcePath,
             hint,
             availability);
@@ -373,13 +362,7 @@ public sealed class ThumbnailHydrationTests : IDisposable
 
     private static T Complete<T>(Task<T> task) => task.GetAwaiter().GetResult();
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root))
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-    }
+    public void Dispose() => _fx.Dispose();
 
     private sealed class ThumbnailContext : IAsyncDisposable
     {

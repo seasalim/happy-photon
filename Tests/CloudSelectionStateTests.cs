@@ -212,12 +212,8 @@ public sealed class CloudSelectionStateTests : IDisposable
 
     public void Dispose() => _root.Dispose();
 
-    private string WriteJpeg(string name)
-    {
-        var path = Path.Combine(_root.Path, name);
-        TestImages.WriteJpeg(path);
-        return path;
-    }
+    private string WriteJpeg(string name) =>
+        TestImages.WriteJpeg(Path.Combine(_root.Path, name));
 
     private static EditSettings CreateNonDefaultSettings()
     {

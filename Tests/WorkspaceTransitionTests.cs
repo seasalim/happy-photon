@@ -468,17 +468,5 @@ public sealed class WorkspaceTransitionTests : IDisposable
                 Depth = 16,
                 ColorSpace = ColorSpace.RGB
             },
-            new BaseImageInfo(
-                BaseSourceKind.Standard,
-                false,
-                decode,
-                null,
-                null,
-                6504,
-                0,
-                false,
-                null,
-                1,
-                64,
-                48));
+            TestBaseImages.Info(decode, 64, 48));
 }

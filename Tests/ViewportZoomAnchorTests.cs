@@ -10,35 +10,28 @@ namespace HappyPhoton.Tests;
 [Collection(AvaloniaTestCollection.Name)]
 public sealed class ViewportZoomAnchorTests : IAsyncLifetime
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonZoomAnchor_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("zoom-anchor");
     private CatalogService _catalog = null!;
     private ImageFile _image = null!;
 
     public async ValueTask InitializeAsync()
     {
-        Directory.CreateDirectory(_directory);
-        var path = Path.Combine(_directory, "source.jpg");
+        var path = _fx.Path("source.jpg");
         await File.WriteAllBytesAsync(path, [0]);
         _image = new ImageFile(path);
-        _catalog = new CatalogService(_directory);
-        await _catalog.InitializeAsync();
+        _catalog = await _fx.CreateCatalogAsync();
     }
 
     public async ValueTask DisposeAsync()
     {
         _catalog.Dispose();
-        if (Directory.Exists(_directory))
-        {
-            Directory.Delete(_directory, recursive: true);
-        }
+        _fx.Dispose();
     }
 
     private MainWindowViewModel CreateViewModel(
         IBaseImageLoader loader,
         TimeProvider clock) =>
-        new(
+        _fx.CreateViewModel(
             _catalog,
             loader,
             loadMetadataAsync: _ => Task.CompletedTask,

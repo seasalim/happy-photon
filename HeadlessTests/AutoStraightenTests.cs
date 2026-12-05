@@ -214,8 +214,7 @@ public sealed partial class AutoStraightenTests : IDisposable
                 Expected = Math.Clamp(Math.Round(result.HorizonRotation, 2), -5, 5);
             }
 
-            return new BaseImage(pixels, new BaseImageInfo(BaseSourceKind.Standard,
-                false, decode, null, null, 6504, 0, false, null, 1, width, height));
+            return new BaseImage(pixels, TestBaseImages.Info(decode, width, height));
         }
 
         public BaseImageLoadOutcome LoadPreviewBaseWithOutcome(ImageFile file,

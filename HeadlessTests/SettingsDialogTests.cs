@@ -14,11 +14,9 @@ public sealed class SettingsDialogTests
     [AvaloniaFact]
     public async Task DialogAndTitleBarExposeSettingsEntryPoints()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(), $"happy-photon-settings-{Guid.NewGuid():N}");
-        using var catalog = new CatalogService(root);
-        await catalog.InitializeAsync();
-        var vm = new MainWindowViewModel(catalog);
+        using var fx = new CatalogVmFixture("settings");
+        using var catalog = await fx.CreateCatalogAsync();
+        var vm = fx.CreateViewModel(catalog);
         await vm.RestoreXmpSettingsAsync();
         var dialog = new SettingsDialog(vm);
         var titleBar = new HappyPhotonTitleBar { DataContext = vm };
@@ -39,7 +37,6 @@ public sealed class SettingsDialogTests
         titleBar.DataContext = null;
         await vm.DisposeAsync();
         catalog.Dispose();
-        Directory.Delete(root, recursive: true);
     }
 
     [AvaloniaFact]

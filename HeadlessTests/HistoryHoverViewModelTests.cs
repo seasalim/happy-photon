@@ -399,9 +399,7 @@ public sealed class HistoryHoverViewModelTests : IDisposable
             for (var y = 0; y < height; y++)
             for (var x = width / 2; x < width; x++)
                 pixels.SetPixel(x, y, [ushort.MaxValue, ushort.MaxValue, ushort.MaxValue]);
-            return new BaseImage(image, new BaseImageInfo(
-                BaseSourceKind.Standard, false, decode, null, null, 6504, 0,
-                false, null, 1, width, height));
+            return new BaseImage(image, TestBaseImages.Info(decode, width, height));
         }
     }
 }

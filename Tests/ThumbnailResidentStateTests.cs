@@ -10,16 +10,13 @@ namespace HappyPhoton.Tests;
 
 public sealed class ThumbnailResidentStateTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-thumbnail-resident-{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("thumbnail-resident");
 
     [WindowsFact]
     public async Task ResidentBitmap_RecordsUpgradeDeferralWithoutCloudState()
     {
-        using var catalog = new CatalogService(Path.Combine(_root, "upgrade-vm"));
-        await catalog.InitializeAsync();
-        await using var viewModel = new MainWindowViewModel(catalog);
+        using var catalog = await _fx.CreateCatalogAsync("upgrade-vm");
+        await using var viewModel = _fx.CreateViewModel(catalog);
         var image = new ImageFile("resident.jpg")
         {
             Thumbnail = CreateBitmap()
@@ -40,9 +37,8 @@ public sealed class ThumbnailResidentStateTests : IDisposable
     [WindowsFact]
     public async Task ResidentBitmap_KeepsPixelsAndShowsUpgradeFailure()
     {
-        using var catalog = new CatalogService(Path.Combine(_root, "failure-vm"));
-        await catalog.InitializeAsync();
-        await using var viewModel = new MainWindowViewModel(catalog);
+        using var catalog = await _fx.CreateCatalogAsync("failure-vm");
+        await using var viewModel = _fx.CreateViewModel(catalog);
         var image = new ImageFile("resident.jpg")
         {
             Thumbnail = CreateBitmap()
@@ -63,9 +59,8 @@ public sealed class ThumbnailResidentStateTests : IDisposable
     [WindowsFact]
     public async Task DeferredPrefetch_DoesNotEvictLocalResidents()
     {
-        using var catalog = new CatalogService(Path.Combine(_root, "resident-catalog"));
-        await catalog.InitializeAsync();
-        await using var viewModel = new MainWindowViewModel(catalog);
+        using var catalog = await _fx.CreateCatalogAsync("resident-catalog");
+        await using var viewModel = _fx.CreateViewModel(catalog);
         var residents = Enumerable.Range(0, 512)
             .Select(index => new ImageFile($"resident-{index}.jpg")
             {
@@ -91,8 +86,5 @@ public sealed class ThumbnailResidentStateTests : IDisposable
         PixelFormat.Bgra8888,
         AlphaFormat.Premul);
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
-    }
+    public void Dispose() => _fx.Dispose();
 }

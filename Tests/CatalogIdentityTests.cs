@@ -6,13 +6,12 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogIdentityTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonCatalogIdentity_{Guid.NewGuid():N}");
+    private readonly TemporaryDirectory _root = new("catalog-identity");
 
     [Fact]
     public async Task FreshHappyPhotonCatalog_ReopensWithoutLosingState()
     {
-        var catalogPath = Path.Combine(_root, "Happy Photon Catalog");
+        var catalogPath = Path.Combine(_root.Path, "Happy Photon Catalog");
         var photoPath = CreateSourcePhoto();
         long catalogId;
 
@@ -37,8 +36,8 @@ public sealed class CatalogIdentityTests : IDisposable
     [Fact]
     public async Task ClosedPhotoEditCatalog_RenamedToHappyPhoton_PreservesStateAndAssets()
     {
-        var oldCatalogPath = Path.Combine(_root, "PhotoEdit Catalog");
-        var happyPhotonCatalogPath = Path.Combine(_root, "Happy Photon Catalog");
+        var oldCatalogPath = Path.Combine(_root.Path, "PhotoEdit Catalog");
+        var happyPhotonCatalogPath = Path.Combine(_root.Path, "Happy Photon Catalog");
         var photoPath = CreateSourcePhoto();
         long catalogId;
         string presetId;
@@ -118,18 +117,12 @@ public sealed class CatalogIdentityTests : IDisposable
 
     private string CreateSourcePhoto()
     {
-        var photosPath = Path.Combine(_root, "photos");
+        var photosPath = Path.Combine(_root.Path, "photos");
         Directory.CreateDirectory(photosPath);
         var photoPath = Path.GetFullPath(Path.Combine(photosPath, "source.jpg"));
         File.WriteAllBytes(photoPath, [0xff, 0xd8, 0xff, 0xd9]);
         return photoPath;
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root))
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-    }
+    public void Dispose() => _root.Dispose();
 }

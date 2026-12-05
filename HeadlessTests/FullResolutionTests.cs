@@ -357,8 +357,7 @@ public sealed partial class FullResolutionTests
         {
             Interlocked.Increment(ref FullCalls);
             Decode?.Invoke();
-            return _loaded = new BaseImage(new MagickImage(MagickColors.Orange, 400, 200),
-                new(BaseSourceKind.Standard, false, decode, null, null, 6504, 0, false, null, 1, 400, 200));
+            return _loaded = TestBaseImages.Solid(decode, MagickColors.Orange, 400, 200);
         }
     }
 }

@@ -6,19 +6,19 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogSchemaTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonSchema_{Guid.NewGuid():N}");
+    private readonly TemporaryDirectory _root = new("schema");
+    // The move target must not exist before the test moves the catalog onto it.
     private readonly string _movedDirectory = Path.Combine(
         Path.GetTempPath(), $"HappyPhotonSchemaMoved_{Guid.NewGuid():N}");
 
     [Fact]
     public async Task NewCatalog_HasUniqueNoCasePathIndexWithoutRedundantIndexes()
     {
-        using (var service = new CatalogService(_tempDirectory))
+        using (var service = new CatalogService(_root.Path))
         {
             await service.InitializeAsync();
         }
-        var databasePath = Path.Combine(_tempDirectory, "catalog.db");
+        var databasePath = Path.Combine(_root.Path, "catalog.db");
         await using var connection = new SqliteConnection(
             $"Data Source={databasePath};Pooling=False");
         await connection.OpenAsync();
@@ -59,11 +59,11 @@ public sealed class CatalogSchemaTests : IDisposable
     [Fact]
     public async Task Initialize_AcceptsRequiredColumnsWithHarmlessExtras()
     {
-        using (var service = new CatalogService(_tempDirectory))
+        using (var service = new CatalogService(_root.Path))
         {
             await service.InitializeAsync();
         }
-        var databasePath = Path.Combine(_tempDirectory, "catalog.db");
+        var databasePath = Path.Combine(_root.Path, "catalog.db");
         await using (var connection = new SqliteConnection(
             $"Data Source={databasePath};Pooling=False"))
         {
@@ -73,7 +73,7 @@ public sealed class CatalogSchemaTests : IDisposable
             await command.ExecuteNonQueryAsync();
         }
 
-        using var reopened = new CatalogService(_tempDirectory);
+        using var reopened = new CatalogService(_root.Path);
         await reopened.InitializeAsync();
 
         await using var inspection = new SqliteConnection(
@@ -85,8 +85,7 @@ public sealed class CatalogSchemaTests : IDisposable
     [Fact]
     public async Task Initialize_RejectsOldSchemaAndSucceedsAfterDatabaseIsMoved()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        var databasePath = Path.Combine(_tempDirectory, "catalog.db");
+        var databasePath = Path.Combine(_root.Path, "catalog.db");
         await using (var connection = new SqliteConnection(
             $"Data Source={databasePath};Pooling=False"))
         {
@@ -106,27 +105,27 @@ public sealed class CatalogSchemaTests : IDisposable
             await command.ExecuteNonQueryAsync();
         }
 
-        using var service = new CatalogService(_tempDirectory);
+        using var service = new CatalogService(_root.Path);
         var exception = await Assert.ThrowsAsync<CatalogSchemaMismatchException>(
             service.InitializeAsync);
 
         Assert.Contains("edit_settings", exception.Message);
         Assert.Contains("edit_version", exception.Message);
-        Assert.Contains(_tempDirectory, exception.Message);
+        Assert.Contains(_root.Path, exception.Message);
         Assert.Contains("catalog and cache", exception.Message);
         Assert.Contains("retry", exception.Message);
 
         var staleAsset = Path.Combine(
-            _tempDirectory, "assets", "thumbs", "00", "1.jpg");
+            _root.Path, "assets", "thumbs", "00", "1.jpg");
         Directory.CreateDirectory(Path.GetDirectoryName(staleAsset)!);
         await File.WriteAllTextAsync(staleAsset, "old thumbnail");
-        Directory.Move(_tempDirectory, _movedDirectory);
+        Directory.Move(_root.Path, _movedDirectory);
         await service.InitializeAsync();
 
         Assert.True(File.Exists(Path.Combine(_movedDirectory, "catalog.db")));
         Assert.True(File.Exists(Path.Combine(
             _movedDirectory, "assets", "thumbs", "00", "1.jpg")));
-        Assert.True(Directory.Exists(Path.Combine(_tempDirectory, "assets")));
+        Assert.True(Directory.Exists(Path.Combine(_root.Path, "assets")));
         Assert.False(File.Exists(staleAsset));
         await using var replacement = new SqliteConnection(
             $"Data Source={databasePath};Pooling=False");
@@ -165,10 +164,7 @@ public sealed class CatalogSchemaTests : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
+        _root.Dispose();
         if (Directory.Exists(_movedDirectory))
         {
             Directory.Delete(_movedDirectory, recursive: true);

@@ -29,7 +29,7 @@ internal sealed class TipsTestScene : IAsyncDisposable
     public TipsTestScene(int width = 1200, int height = 700, bool applySettings = true)
     {
         Catalog = _files.CreateCatalog();
-        Vm = new MainWindowViewModel(Catalog);
+        Vm = _files.CreateViewModel(Catalog);
         // test-teardown-policy: allow - ForMainWindow owns binding; DisposeAsync releases the scope before the VM.
         Window = new MainWindow { Width = width, Height = height };
         _scope = TestUiScope.ForMainWindow(Window, Vm, afterShow: () =>

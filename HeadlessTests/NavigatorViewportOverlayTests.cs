@@ -212,9 +212,9 @@ public sealed class NavigatorViewportOverlayTests
     [AvaloniaFact]
     public async Task DevelopWheelAndDrag_UpdateNavigatorWithHiddenScrollBars()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var vm = CreateViewModel(catalog);
+        using var fx = new CatalogVmFixture("navigator");
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
         using var bitmap = CreateBitmap(800, 400);
         vm.HasSelectedImage = true;
         vm.PreviewImage = bitmap;
@@ -279,16 +279,15 @@ public sealed class NavigatorViewportOverlayTests
         {
             vm.PreviewImage = null;
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
     [AvaloniaFact]
     public async Task OnlyActiveDevelopPublishesIncludingModeAndFullscreenRoundTrips()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var vm = CreateViewModel(catalog);
+        using var fx = new CatalogVmFixture("navigator");
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
         using var bitmap = CreateBitmap(800, 400);
         vm.HasSelectedImage = true;
         vm.PreviewImage = bitmap;
@@ -376,7 +375,6 @@ public sealed class NavigatorViewportOverlayTests
         {
             vm.PreviewImage = null;
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
@@ -423,14 +421,4 @@ public sealed class NavigatorViewportOverlayTests
             (uint)height);
         return BitmapConversionService.ConvertToBitmap(image)!;
     }
-
-    private static string NewRoot() => Directory.CreateDirectory(Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-navigator-{Guid.NewGuid():N}")).FullName;
-
-    private static MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        new(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
 }

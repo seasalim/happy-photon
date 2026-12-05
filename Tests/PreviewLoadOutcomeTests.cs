@@ -7,15 +7,12 @@ namespace HappyPhoton.Tests;
 
 public sealed class PreviewLoadOutcomeTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-preview-outcome-{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("preview-outcome");
 
     [Fact]
     public async Task CancelledRequestDoesNotPublishFailure()
     {
-        using var catalog = new CatalogService(_root);
-        await catalog.InitializeAsync();
+        using var catalog = await _fx.CreateCatalogAsync();
         var loader = new BlockingLoader();
         await using var service = new PreviewService(
             catalog,
@@ -26,7 +23,7 @@ public sealed class PreviewLoadOutcomeTests : IDisposable
         using var cancellation = new CancellationTokenSource();
 
         var request = service.LoadPreviewWithHistogramAsync(
-            new ImageFile(Path.Combine(_root, "cancel.dng")),
+            new ImageFile(_fx.Path("cancel.dng")),
             new EditSettings(),
             skipHistogram: true,
             cancellation.Token);
@@ -41,13 +38,7 @@ public sealed class PreviewLoadOutcomeTests : IDisposable
         Assert.Empty(outcomes);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root))
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-    }
+    public void Dispose() => _fx.Dispose();
 
     private sealed class BlockingLoader : IBaseImageLoader
     {

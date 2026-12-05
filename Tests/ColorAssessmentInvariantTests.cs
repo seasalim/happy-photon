@@ -1,6 +1,5 @@
 using HappyPhoton.Models;
 using HappyPhoton.Services;
-using HappyPhoton.ViewModels;
 using HappyPhoton.Views;
 using ImageMagick;
 using Xunit;
@@ -15,7 +14,7 @@ public sealed class ColorAssessmentInvariantTests : IDisposable
     public async Task ToggleCommand_IsGatedToDevelopAndFullScreen()
     {
         using var catalog = _fx.CreateCatalog("catalog");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog);
         var notifications = 0;
         vm.ToggleColorAssessmentModeCommand.CanExecuteChanged +=
             (_, _) => notifications++;
@@ -42,7 +41,7 @@ public sealed class ColorAssessmentInvariantTests : IDisposable
     public async Task Toggle_DoesNotChangePipelineStateOrPersistence()
     {
         using var catalog = _fx.CreateCatalog("catalog");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog);
         var image = new ImageFile(_fx.Path("photo.jpg"))
         {
             EditSettings = new EditSettings
@@ -99,7 +98,7 @@ public sealed class ColorAssessmentInvariantTests : IDisposable
         }
 
         using var catalog = _fx.CreateCatalog("catalog-export");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog);
         var image = new ImageFile(sourcePath)
         {
             EditSettings = new EditSettings { Exposure = 0.25, Saturation = 8 }
@@ -138,7 +137,7 @@ public sealed class ColorAssessmentInvariantTests : IDisposable
     public async Task EscapeLadder_DoesNotConsumeAssessmentMode()
     {
         using var catalog = _fx.CreateCatalog("catalog-escape");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog);
         vm.IsDevelopMode = true;
         vm.ToggleColorAssessmentModeCommand.Execute(null);
         vm.IsFullScreenMode = true;
@@ -163,11 +162,6 @@ public sealed class ColorAssessmentInvariantTests : IDisposable
                          "color assessment",
                          StringComparison.OrdinalIgnoreCase));
     }
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        _fx.CreateViewModel(
-            catalog,
-            loadMetadataAsync: _ => Task.CompletedTask);
 
     public void Dispose() => _fx.Dispose();
 }

@@ -150,9 +150,8 @@ public sealed class HelpAboutDialogTests
         string? tag,
         string expected)
     {
-        var root = NewCatalogPath();
-        using var catalog = new CatalogService(root);
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("help-about");
+        using var catalog = await fx.CreateCatalogAsync();
         var service = CreateUpdateService(tag);
         var vm = new MainWindowViewModel(
             catalog,
@@ -168,15 +167,13 @@ public sealed class HelpAboutDialogTests
         dialog.Close();
         await vm.DisposeAsync();
         catalog.Dispose();
-        Directory.Delete(root, recursive: true);
     }
 
     [AvaloniaFact]
     public async Task AvailableUpdate_ShowsIndicatorAndOpensAboutTab()
     {
-        var root = NewCatalogPath();
-        using var catalog = new CatalogService(root);
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("help-about");
+        using var catalog = await fx.CreateCatalogAsync();
         var vm = new MainWindowViewModel(
             catalog,
             baseLoader: null,
@@ -195,7 +192,6 @@ public sealed class HelpAboutDialogTests
         titleBar.DataContext = null;
         await vm.DisposeAsync();
         catalog.Dispose();
-        Directory.Delete(root, recursive: true);
     }
 
     [AvaloniaTheory]
@@ -212,9 +208,8 @@ public sealed class HelpAboutDialogTests
         string expectedUri,
         string expectedCopy)
     {
-        var root = NewCatalogPath();
-        using var catalog = new CatalogService(root);
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("help-about");
+        using var catalog = await fx.CreateCatalogAsync();
         var vm = new MainWindowViewModel(
             catalog,
             baseLoader: null,
@@ -240,7 +235,6 @@ public sealed class HelpAboutDialogTests
         dialog.Close();
         await vm.DisposeAsync();
         catalog.Dispose();
-        Directory.Delete(root, recursive: true);
     }
 
     private static UpdateCheckService CreateUpdateService(

@@ -18,19 +18,13 @@ public sealed class CloudSourceViewTests
     [AvaloniaFact]
     public async Task Workspace_ShowsOnlyTheRightPaneForTheCurrentMode()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-review-pane-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
-        var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
-        var viewModel = new MainWindowViewModel(
+        using var fx = new CatalogVmFixture("review-pane");
+        var catalog = await fx.CreateCatalogAsync("catalog");
+        var viewModel = fx.CreateQuietViewModel(
             catalog,
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        var image = new ImageFile(Path.Combine(root, "photo.jpg"))
+            new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
+        var image = new ImageFile(fx.Path("photo.jpg"))
         {
             EditSettings = new EditSettings { Exposure = 1 }
         };
@@ -88,22 +82,17 @@ public sealed class CloudSourceViewTests
             windowScope.Dispose();
             await viewModel.DisposeAsync();
             catalog.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
     [AvaloniaFact]
     public async Task ReviewEmptyAndOnlineOnlyStates_DoNotLoadSourceContent()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-review-states-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
-        var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("review-states");
+        var catalog = await fx.CreateCatalogAsync("catalog");
         var metadataLoads = 0;
-        var baseLoader = new CountingBaseLoader();
-        var viewModel = new MainWindowViewModel(
+        var baseLoader = new NullBaseLoader();
+        var viewModel = fx.CreateViewModel(
             catalog,
             baseLoader,
             loadMetadataAsync: _ =>
@@ -128,7 +117,7 @@ public sealed class CloudSourceViewTests
             Assert.Equal(0, baseLoader.LoadCount);
 
             var cloud = new ImageFile(
-                Path.Combine(root, "cloud.jpg"),
+                fx.Path("cloud.jpg"),
                 SourceAvailability.RequiresHydration);
             viewModel.Browse.SetImages([cloud]);
             viewModel.SelectedImage = cloud;
@@ -146,26 +135,19 @@ public sealed class CloudSourceViewTests
             windowScope.Dispose();
             await viewModel.DisposeAsync();
             catalog.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
     [AvaloniaFact]
     public async Task ReviewMetadataFailure_ShowsUnavailableInsteadOfLoading()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-review-unavailable-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
-        var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
-        var viewModel = new MainWindowViewModel(
+        using var fx = new CatalogVmFixture("review-unavailable");
+        var catalog = await fx.CreateCatalogAsync("catalog");
+        var viewModel = fx.CreateQuietViewModel(
             catalog,
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        var image = new ImageFile(Path.Combine(root, "unknown.jpg"));
+            new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
+        var image = new ImageFile(fx.Path("unknown.jpg"));
         viewModel.Browse.SetImages([image]);
         viewModel.SelectedImage = image;
         var window = new MainWindow();
@@ -187,27 +169,20 @@ public sealed class CloudSourceViewTests
             windowScope.Dispose();
             await viewModel.DisposeAsync();
             catalog.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
     [AvaloniaFact]
     public async Task ReviewMetadata_FormatsRowsTooltipsAndContextActions()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-review-details-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
-        var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
-        var viewModel = new MainWindowViewModel(
+        using var fx = new CatalogVmFixture("review-details");
+        var catalog = await fx.CreateCatalogAsync("catalog");
+        var viewModel = fx.CreateQuietViewModel(
             catalog,
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
+            new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
         var modified = new DateTime(2026, 8, 14, 10, 15, 0);
-        var image = new ImageFile(Path.Combine(root, "photo.jpg"));
+        var image = new ImageFile(fx.Path("photo.jpg"));
         image.ApplyMetadata(new ImageMetadata
         {
             FileSize = 29_779_558,
@@ -306,7 +281,7 @@ public sealed class CloudSourceViewTests
             Assert.True(review.FindControl<TextBlock>(
                 "ReviewCaptureDateText")!.IsVisible);
 
-            var altitudeOnly = new ImageFile(Path.Combine(root, "altitude.jpg"));
+            var altitudeOnly = new ImageFile(fx.Path("altitude.jpg"));
             altitudeOnly.ApplyMetadata(new ImageMetadata { GpsAltitude = -12 });
             viewModel.Browse.SetImages([altitudeOnly]);
             viewModel.SelectedImage = altitudeOnly;
@@ -323,26 +298,19 @@ public sealed class CloudSourceViewTests
             windowScope.Dispose();
             await viewModel.DisposeAsync();
             catalog.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
     [AvaloniaFact]
     public async Task SelectedCloudSource_ShowsScopedDownloadActionAndFolderMessage()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-cloud-view-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
-        var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
-        var viewModel = new MainWindowViewModel(
+        using var fx = new CatalogVmFixture("cloud-view");
+        var catalog = await fx.CreateCatalogAsync("catalog");
+        var viewModel = fx.CreateQuietViewModel(
             catalog,
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.RequiresHydration));
-        var image = new ImageFile(Path.Combine(root, "photo.jpg"))
+            new TestSourceAvailabilityService(SourceAvailability.RequiresHydration));
+        var image = new ImageFile(fx.Path("photo.jpg"))
         {
             SourceRequiresHydration = true
         };
@@ -376,36 +344,6 @@ public sealed class CloudSourceViewTests
             windowScope.Dispose();
             await viewModel.DisposeAsync();
             catalog.Dispose();
-            Directory.Delete(root, recursive: true);
-        }
-    }
-
-    private sealed class CountingBaseLoader : IBaseImageLoader
-    {
-        private int _loadCount;
-
-        public int LoadCount => Volatile.Read(ref _loadCount);
-
-        public bool CanLoad(ImageFile file) => true;
-
-        BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(ImageFile file, BaseDecodeSettings decode, CancellationToken cancellationToken) => BaseImageLoadOutcome.FromImage(LoadPreviewBase(file, decode, cancellationToken), BaseImageLoadFailure.DecodeFailed);
-
-        public BaseImage? LoadPreviewBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return null;
-        }
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return null;
         }
     }
 }

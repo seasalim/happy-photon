@@ -29,7 +29,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             firstStarted.TrySetResult();
             return releaseFirst.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.Browse.SetImages([a, b, c]);
 
         vm.SelectedImage = a;
@@ -64,7 +64,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             firstStarted.TrySetResult();
             return releaseFirst.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.Browse.SetImages([a, b]);
 
         vm.SelectedImage = a;
@@ -95,7 +95,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             started.TrySetResult();
             return release.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.SelectedImage = image;
         await started.Task.WaitAsync(TestWaits.Condition);
         var before = image.EditSettings.Clone();
@@ -116,7 +116,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
     public async Task EmptyHistoryReportsReadinessFalseThenTrue()
     {
         using var catalog = await _fixture.CreateCatalogAsync("readiness");
-        var image = await CreateImageAsync(catalog, "empty.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "empty.jpg");
         var started = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(
@@ -126,7 +126,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             started.TrySetResult();
             return release.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
 
         vm.SelectedImage = image;
         await started.Task.WaitAsync(TestWaits.Condition);
@@ -142,10 +142,10 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("load-failure");
         var image = await SeedAsync(catalog, "fault.jpg", 1);
-        var other = await CreateImageAsync(catalog, "other.jpg");
+        var other = await _fixture.CreateImageAsync(catalog, "other.jpg");
         catalog.EditHistoryLoadGateAsync = _ =>
             Task.FromException(new IOException("Injected load failure"));
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.Browse.SetImages([image, other]);
 
         vm.SelectedImage = image;
@@ -183,7 +183,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             started.TrySetResult();
             return release.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
 
@@ -221,7 +221,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             started.TrySetResult();
             return release.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.Browse.SetImages([a, b]);
         vm.SelectedImage = a;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
@@ -255,7 +255,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
             started.TrySetResult();
             return release.Task;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
         var labels = vm.HistoryEntries.Select(entry => entry.Label).ToArray();
@@ -301,7 +301,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("trim-failure");
         var image = await SeedAsync(catalog, "trim-failure.jpg", 3);
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
         var labels = vm.HistoryEntries.Select(entry => entry.Label).ToArray();
@@ -330,7 +330,7 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("write-failure");
         var image = await SeedAsync(catalog, "failure.jpg", 2);
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
         var labels = vm.HistoryEntries.Select(entry => entry.Label).ToArray();
@@ -357,39 +357,13 @@ public sealed class EditHistoryConcurrencyTests : IDisposable
         Assert.Same(current, Current(vm));
     }
 
-    private MainWindowViewModel CreateViewModel(CatalogService catalog)
-    {
-        var vm = _fixture.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
-        return vm;
-    }
-
-    private async Task<ImageFile> CreateImageAsync(
-        CatalogService catalog,
-        string name,
-        EditSettings? settings = null)
-    {
-        var image = new ImageFile(_fixture.Path(name))
-        {
-            EditSettings = settings ?? new EditSettings()
-        };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        return image;
-    }
-
     private async Task<ImageFile> SeedAsync(
         CatalogService catalog,
         string name,
         int exposure)
     {
         var current = new EditSettings { Exposure = exposure };
-        var image = await CreateImageAsync(catalog, name, current);
+        var image = await _fixture.CreateImageAsync(catalog, name, current);
         var entries = Enumerable.Range(0, exposure + 1)
             .Select(index => new CatalogEditHistoryEntry(
                 index,

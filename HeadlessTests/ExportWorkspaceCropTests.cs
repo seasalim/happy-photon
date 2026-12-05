@@ -15,7 +15,7 @@ public sealed partial class ExportWorkspaceCropTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("enter-crop");
         await using var vm = CreateViewModel(catalog);
-        var image = await CreateImageAsync(catalog, "crop.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "crop.jpg");
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
         vm.SwitchToDevelopCommand.Execute(null);
@@ -45,16 +45,6 @@ public sealed partial class ExportWorkspaceCropTests : IDisposable
             availabilityService: new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             postSelection: action => action());
-
-    private async Task<ImageFile> CreateImageAsync(
-        CatalogService catalog,
-        string name)
-    {
-        var image = new ImageFile(_fixture.Path(name));
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        return image;
-    }
 
     public void Dispose() => _fixture.Dispose();
 }

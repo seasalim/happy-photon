@@ -25,7 +25,7 @@ public sealed class EditHistoryWriteGateBaselineTests : IDisposable
             entries++;
             return Task.CompletedTask;
         };
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
 
@@ -43,18 +43,6 @@ public sealed class EditHistoryWriteGateBaselineTests : IDisposable
         Assert.Equal(["Original", "Exposure +1.00", "Exposure +5.00 (+4.00)"],
             state.Entries.Select(entry => entry.Label));
         Assert.Equal(2, state.Position);
-    }
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog)
-    {
-        var vm = _fixture.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
-        return vm;
     }
 
     private async Task<ImageFile> SeedAsync(

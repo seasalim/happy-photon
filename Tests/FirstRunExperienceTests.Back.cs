@@ -11,21 +11,19 @@ public sealed partial class FirstRunExperienceTests
     [InlineData(true)]
     public async Task Back_PreservesCommittedStorageAndDoesNotCommitAgain(bool resume)
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        await using var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        await using var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         var commits = 0;
         vm.CompleteDataLocationSetupAsync = () =>
         {
             commits++;
             vm.MarkFirstRunStorageCommitted();
-            vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+            vm.ResumeFirstRunAfterStorage(_fx.Root);
 
             return Task.CompletedTask;
         };
-        vm.ShowFirstRunWelcome(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
         Assert.False(vm.BackFirstRunCommand.CanExecute(null));
         await vm.ContinueFirstRunCommand.ExecuteAsync(null);
         Assert.True(vm.CanChangeFirstRunStorage);
@@ -35,7 +33,7 @@ public sealed partial class FirstRunExperienceTests
 
         if (resume)
         {
-            vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+            vm.ResumeFirstRunAfterStorage(_fx.Root);
         }
         else
         {
@@ -64,14 +62,12 @@ public sealed partial class FirstRunExperienceTests
     [InlineData(true, true)]
     public async Task PicturesRoundTrip_ReplacesOfferAndCatalogs(bool changeFolder, bool apply)
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        await using var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
-        var pictures = Directory.CreateDirectory(Path.Combine(_testRoot.Path, "Pictures")).FullName;
+        using var catalog = _fx.CreateCatalog("catalog");
+        await using var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
+        var pictures = Directory.CreateDirectory(_fx.Path("Pictures")).FullName;
         var next = changeFolder
-            ? Directory.CreateDirectory(Path.Combine(_testRoot.Path, "Other")).FullName
+            ? Directory.CreateDirectory(_fx.Path("Other")).FullName
             : pictures;
         var detections = new List<string>();
         var result = new LightroomDetectionResult(true, ["first.lrcat", "second.lrcat"]);
@@ -135,14 +131,12 @@ public sealed partial class FirstRunExperienceTests
     [Fact]
     public async Task Back_IsDisabledDuringWorkAndOutsideFirstRun()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        await using var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        await using var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         Assert.False(vm.BackFirstRunCommand.CanExecute(null));
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
         var changes = 0;
         vm.BackFirstRunCommand.CanExecuteChanged += (_, _) => changes++;
         vm.IsFirstRunBusy = true;

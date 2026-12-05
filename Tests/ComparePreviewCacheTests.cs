@@ -255,9 +255,7 @@ public sealed class ComparePreviewCacheTests : IDisposable
                     Depth = 16,
                     ColorSpace = ColorSpace.RGB
                 },
-                new BaseImageInfo(
-                    BaseSourceKind.Standard, false, decode, null, null,
-                    6504, 0, false, null, 1, 48, 32)));
+                TestBaseImages.Info(decode, 48, 32)));
         }
 
         public BaseImage? LoadFullBase(

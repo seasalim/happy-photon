@@ -177,19 +177,11 @@ public sealed class ExportWorkspaceTests : IDisposable
                 SourceAvailability.AvailableLocally),
             postSelection: action => action());
 
-    private async Task<ImageFile> CreateImageAsync(
+    private Task<ImageFile> CreateImageAsync(
         CatalogService catalog,
         string name,
-        double exposure = 0)
-    {
-        var image = new ImageFile(_fx.Path(name))
-        {
-            EditSettings = new EditSettings { Exposure = exposure }
-        };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        return image;
-    }
+        double exposure = 0) =>
+        _fx.CreateImageAsync(catalog, name, new EditSettings { Exposure = exposure });
 
     public void Dispose() => _fx.Dispose();
 }

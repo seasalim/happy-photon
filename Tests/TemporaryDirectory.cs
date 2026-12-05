@@ -6,12 +6,13 @@ internal sealed class TemporaryDirectory : IDisposable
 
     internal Action<Exception>? CleanupFailure { get; set; }
 
-    public string Path { get; } = System.IO.Path.Combine(
-        System.IO.Path.GetTempPath(),
-        $"happy-photon-test-{Guid.NewGuid():N}");
+    public string Path { get; }
 
-    public TemporaryDirectory()
+    public TemporaryDirectory(string prefix = "test")
     {
+        Path = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(),
+            $"happy-photon-{prefix}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path);
     }
 

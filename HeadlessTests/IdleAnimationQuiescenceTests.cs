@@ -21,9 +21,10 @@ public sealed class IdleAnimationQuiescenceTests
     [AvaloniaFact]
     public async Task ChromeBars_AreIndeterminateOnlyWhileTheirWorkRuns()
     {
-        using var catalog = new CatalogService(NewRoot());
+        using var fx = new CatalogVmFixture("idle-quiescence");
+        using var catalog = fx.CreateCatalog();
         var clock = new TestTimeProvider();
-        var vm = new MainWindowViewModel(catalog, baseLoader: null, timeProvider: clock);
+        var vm = fx.CreateViewModel(catalog, timeProvider: clock);
         var gate = new StartupGateView { DataContext = vm };
         var develop = new DevelopEditPanel { DataContext = vm };
         var window = new Window
@@ -70,10 +71,10 @@ public sealed class IdleAnimationQuiescenceTests
     [AvaloniaFact]
     public async Task BrowseTiles_UseStaticLoadingPlaceholderWithoutProgressBars()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(root);
-        var vm = NewViewModel(catalog);
-        var image = new ImageFile(Path.Combine(root, "a.jpg")) { IsLoading = true };
+        using var fx = new CatalogVmFixture("idle-quiescence");
+        using var catalog = fx.CreateCatalog();
+        var vm = fx.CreateQuietViewModel(catalog);
+        var image = new ImageFile(fx.Path("a.jpg")) { IsLoading = true };
         vm.Browse.SetImages([image]);
         var grid = new BrowseGridView
         {
@@ -102,12 +103,4 @@ public sealed class IdleAnimationQuiescenceTests
     private static ProgressBar GetBar(Control view, string name) =>
         view.GetLogicalDescendants().OfType<ProgressBar>()
             .Single(bar => bar.Name == name);
-
-    private static string NewRoot() =>
-        Directory.CreateDirectory(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-idle-quiescence-{Guid.NewGuid():N}")).FullName;
-
-    private static MainWindowViewModel NewViewModel(CatalogService catalog) =>
-        new(catalog, baseLoader: null, loadMetadataAsync: _ => Task.CompletedTask);
 }

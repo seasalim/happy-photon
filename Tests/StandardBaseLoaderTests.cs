@@ -425,14 +425,9 @@ public sealed class StandardBaseLoaderTests : IDisposable
         Assert.Throws<ObjectDisposedException>(() => result.Pixels);
     }
 
-    private string WriteJpeg(string fileName, uint width, uint height)
-    {
-        var path = Path.Combine(_tempDirectory.Path, fileName);
-        using var image = new MagickImage(MagickColors.Orange, width, height);
-        image.Format = MagickFormat.Jpeg;
-        image.Write(path);
-        return path;
-    }
+    private string WriteJpeg(string fileName, uint width, uint height) =>
+        TestImages.WriteJpeg(
+            Path.Combine(_tempDirectory.Path, fileName), MagickColors.Orange, width, height);
 
     private static ImageFile Asset(string fileName) =>
         new(Path.Combine(GoldenTestPaths.AssetDirectory, fileName));

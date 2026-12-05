@@ -149,12 +149,7 @@ public sealed class ExportBrowseRefreshTests : IDisposable
 
     public void Dispose() => _fx.Dispose();
 
-    private string WriteJpeg(string name)
-    {
-        var path = _fx.Path(name);
-        TestImages.WriteJpeg(path);
-        return path;
-    }
+    private string WriteJpeg(string name) => TestImages.WriteJpeg(_fx.Path(name));
 
     private static void Complete(Task task) => task.GetAwaiter().GetResult();
 
@@ -179,21 +174,7 @@ public sealed class ExportBrowseRefreshTests : IDisposable
             CancellationToken cancellationToken)
         {
             availability.Availability = SourceAvailability.AvailableLocally;
-            return new BaseImage(
-                new MagickImage(MagickColors.Orange, 16, 16),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    16,
-                    16));
+            return TestBaseImages.Solid(decode, MagickColors.Orange, 16, 16);
         }
     }
 

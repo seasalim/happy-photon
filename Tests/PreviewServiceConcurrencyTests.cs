@@ -10,9 +10,8 @@ namespace HappyPhoton.Tests;
 public sealed class PreviewServiceConcurrencyTests : IDisposable, IClassFixture<AvaloniaTestFixture>
 {
     private readonly AvaloniaTestFixture _fixture;
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonPreviewConcurrency_{Guid.NewGuid():N}");
+    // Created on first use, after the Windows gate, as the root always was.
+    private CatalogVmFixture? _fx;
 
     public PreviewServiceConcurrencyTests(AvaloniaTestFixture fixture)
     {
@@ -301,15 +300,11 @@ public sealed class PreviewServiceConcurrencyTests : IDisposable, IClassFixture<
     private async Task<(CatalogService Catalog, ImageFile File)>
         CreateCatalogAndFile()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        var source = Path.Combine(
-            _tempDirectory,
-            $"{Guid.NewGuid():N}.jpg");
+        _fx ??= new CatalogVmFixture("preview-concurrency");
+        var source = _fx.Path($"{Guid.NewGuid():N}.jpg");
         await File.WriteAllBytesAsync(source, [1]);
-        var catalog = new CatalogService(Path.Combine(
-            _tempDirectory,
-            $"catalog-{Guid.NewGuid():N}"));
-        await catalog.InitializeAsync();
+        var catalog = await _fx.CreateCatalogAsync($"catalog-{Guid.NewGuid():N}");
+
         return (catalog, new ImageFile(source));
     }
 
@@ -328,13 +323,7 @@ public sealed class PreviewServiceConcurrencyTests : IDisposable, IClassFixture<
         return service;
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    public void Dispose() => _fx?.Dispose();
 
     private sealed class BlockingLoader : IBaseImageLoader
     {
@@ -469,21 +458,7 @@ public sealed class PreviewServiceConcurrencyTests : IDisposable, IClassFixture<
                 RefreshStarted[call - 2].Set();
                 RefreshRelease[call - 2].Wait(cancellationToken);
             }
-            return new BaseImage(
-                new MagickImage(MagickColors.Gray, 32, 24),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    32,
-                    24));
+            return TestBaseImages.Solid(decode, MagickColors.Gray, 32, 24);
         }
 
         public BaseImage? LoadFullBase(

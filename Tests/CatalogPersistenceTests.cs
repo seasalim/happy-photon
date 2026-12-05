@@ -7,16 +7,14 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogPersistenceTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonCatalogPersistence_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("catalog-persistence");
 
     [Fact]
     public async Task NewImage_StartsWithCurrentEditDocument()
     {
         var (path, id) = await CreateImageAsync("new.jpg");
 
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var state = (await service.LoadImageStatesAsync([path]))[path].Single();
         var row = await ReadEditRowAsync(id);
 
@@ -39,8 +37,8 @@ public sealed class CatalogPersistenceTests : IDisposable
         string? document,
         int editVersion)
     {
-        var badPath = Path.Combine(_tempDirectory, "bad.jpg");
-        var goodPath = Path.Combine(_tempDirectory, "good.jpg");
+        var badPath = _fx.Path("bad.jpg");
+        var goodPath = _fx.Path("good.jpg");
         var goodDocument = EditSettingsJson.Serialize(
             new EditSettings { Exposure = 1.25 });
         await CreateCompatibleCatalogAsync(
@@ -50,8 +48,7 @@ public sealed class CatalogPersistenceTests : IDisposable
             goodPath,
             goodDocument);
 
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var states = await service.LoadImageStatesAsync([badPath, goodPath]);
 
         Assert.False(states[badPath].Single().EditSettings.HasEdits);
@@ -70,8 +67,7 @@ public sealed class CatalogPersistenceTests : IDisposable
             .Replace("\"exposure\":1", "\"exposure\":9", StringComparison.Ordinal);
         await UpdateEditRowAsync(id, document, EditSettings.CurrentVersion);
 
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var state = (await service.LoadImageStatesAsync([path]))[path].Single();
 
         Assert.Equal(3, state.EditSettings.Exposure);
@@ -90,8 +86,7 @@ public sealed class CatalogPersistenceTests : IDisposable
                 StringComparison.Ordinal);
         await UpdateEditRowAsync(id, legacy, 2);
 
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var settings = (await service.LoadImageStatesAsync([path]))[path]
             .Single().EditSettings;
 
@@ -110,15 +105,14 @@ public sealed class CatalogPersistenceTests : IDisposable
             .Replace("\"version\":4", "\"version\":3");
         await UpdateEditRowAsync(id, json, 3);
         await using var connection = new SqliteConnection(
-            $"Data Source={Path.Combine(_tempDirectory, "catalog.db")};Pooling=False");
+            $"Data Source={_fx.Path("catalog.db")};Pooling=False");
         await connection.OpenAsync();
         using var insert = connection.CreateCommand();
         insert.CommandText = "INSERT INTO edit_history(image_id, seq, label, settings_json) VALUES(@id, 0, 'Old', @json)";
         insert.Parameters.AddWithValue("@id", id);
         insert.Parameters.AddWithValue("@json", json);
         await insert.ExecuteNonQueryAsync();
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var row = (await service.LoadImageStatesAsync([path]))[path].Single();
         var history = Assert.Single((await service.LoadEditHistoryAsync(id)).Entries);
         Assert.Equal(4, row.EditSettings.Version);
@@ -135,8 +129,7 @@ public sealed class CatalogPersistenceTests : IDisposable
     public async Task Save_WritesCompleteCurrentDocument()
     {
         var (_, id) = await CreateImageAsync("save.jpg");
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
         var settings = new EditSettings
         {
             Exposure = 2.5,
@@ -165,7 +158,7 @@ public sealed class CatalogPersistenceTests : IDisposable
             RawProfile = new RawProfileSelection
             {
                 Source = RawProfileSource.UserFile,
-                Location = Path.Combine(_tempDirectory, "camera.dcp"),
+                Location = _fx.Path("camera.dcp"),
                 ContentHash = new string('a', 64)
             }
         };
@@ -198,8 +191,7 @@ public sealed class CatalogPersistenceTests : IDisposable
         var sidecar = path + ".xmp";
         var bytes = "<x:xmpmeta known='1' unknown='preserve'/>"u8.ToArray();
         await File.WriteAllBytesAsync(sidecar, bytes);
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
         await service.SaveEditSettingsAsync(id, new EditSettings
         {
@@ -211,9 +203,8 @@ public sealed class CatalogPersistenceTests : IDisposable
 
     private async Task<(string Path, long Id)> CreateImageAsync(string fileName)
     {
-        var path = Path.Combine(_tempDirectory, fileName);
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        var path = _fx.Path(fileName);
+        using var service = await _fx.CreateCatalogAsync();
         return (path, await service.GetOrCreateImageAsync(path));
     }
 
@@ -224,7 +215,6 @@ public sealed class CatalogPersistenceTests : IDisposable
         string goodPath,
         string goodDocument)
     {
-        Directory.CreateDirectory(_tempDirectory);
         await using var connection = await OpenAsync();
         using var command = connection.CreateCommand();
         command.CommandText = """
@@ -303,7 +293,7 @@ public sealed class CatalogPersistenceTests : IDisposable
 
     private async Task<SqliteConnection> OpenAsync()
     {
-        var path = Path.Combine(_tempDirectory, "catalog.db");
+        var path = _fx.Path("catalog.db");
         var connection = new SqliteConnection($"Data Source={path};Pooling=False");
         await connection.OpenAsync();
         return connection;
@@ -311,11 +301,5 @@ public sealed class CatalogPersistenceTests : IDisposable
 
     private sealed record PersistedEditRow(string? Document, int Version);
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    public void Dispose() => _fx.Dispose();
 }

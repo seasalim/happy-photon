@@ -221,24 +221,11 @@ public sealed class ClippingOverlayViewModelTests : IDisposable
             BaseDecodeSettings decode,
             CancellationToken cancellationToken)
         {
-            return new BaseImage(
-                new MagickImage(
-                    _black ? MagickColors.Black : MagickColors.White,
-                    64,
-                    48),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    64,
-                    48));
+            return TestBaseImages.Solid(
+                decode,
+                _black ? MagickColors.Black : MagickColors.White,
+                64,
+                48);
         }
 
         BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(

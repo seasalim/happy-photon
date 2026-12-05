@@ -302,12 +302,9 @@ public sealed class ProvisionalRotateTests
                 Assert.True(await cache.QueueSaveToCache(rig.Image, source,
                     mismatch ? "unknown-settings" : RenderSettingsHash.Compute(rig.Image.EditSettings),
                     new PreviewCacheIdentity(new PixelSize(6000, 4000), new PixelSize(6000, 4000))));
-                rig.Vm = new MainWindowViewModel(rig._catalog, fail ? new NullBaseLoader() : null,
-                    loadMetadataAsync: _ => Task.CompletedTask,
-                    availabilityService: new TestSourceAvailabilityService(SourceAvailability.AvailableLocally))
-                {
-                    IsDevelopMode = true
-                };
+                rig.Vm = rig._fixture.CreateQuietViewModel(rig._catalog, fail ? new NullBaseLoader() : null,
+                    new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
+                rig.Vm.IsDevelopMode = true;
                 rig.Vm.ImageService.Previews.SourceWorkGateAsync = () => rig.Release.Task;
                 rig.Vm.SelectedImage = rig.Image;
                 await TestWaits.UntilAsync(() => rig.Vm.PreviewImage != null && rig.Vm.IsHistoryLoaded);

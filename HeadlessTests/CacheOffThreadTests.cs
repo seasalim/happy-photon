@@ -361,9 +361,8 @@ public sealed class CacheOffThreadTests
 
     private static ImageFile CreateFile(TemporaryDirectory root, string name, long id)
     {
-        var path = Path.Combine(root.Path, name);
-        using var source = new MagickImage(MagickColors.Orange, 64, 48);
-        source.Write(path, MagickFormat.Jpeg);
+        var path = TestImages.WriteJpeg(
+            Path.Combine(root.Path, name), MagickColors.Orange, 64, 48);
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(-2));
         return new ImageFile(path) { CatalogId = id };
     }

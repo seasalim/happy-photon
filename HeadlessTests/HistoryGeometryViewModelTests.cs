@@ -20,7 +20,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("rapid-rotate");
         await using var vm = CreateViewModel(catalog);
-        var image = await CreateImageAsync(catalog, "rapid.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "rapid.jpg");
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -43,7 +43,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("rotate-enable");
         await using var vm = CreateViewModel(catalog);
-        var image = await CreateImageAsync(catalog, "rotate-enable.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "rotate-enable.jpg");
         Assert.False(vm.RotateLeftCommand.CanExecute(null));
 
         var left = 0;
@@ -66,7 +66,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("crop-order");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var image = await CreateImageAsync(catalog, "crop-order.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "crop-order.jpg");
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -105,7 +105,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("pending-order");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var image = await CreateImageAsync(catalog, "pending-order.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "pending-order.jpg");
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -137,7 +137,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("crop-cancel");
         await using var vm = CreateViewModel(catalog);
         var committed = Geometry(90, .5, .1);
-        var image = await CreateImageAsync(catalog, "crop-cancel.jpg", committed);
+        var image = await _fixture.CreateImageAsync(catalog, "crop-cancel.jpg", committed);
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -158,7 +158,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         var committed = Geometry(90, .5, .1);
         var expected = committed.Clone();
         await using var vm = CreateViewModel(catalog, clock);
-        var image = await CreateImageAsync(catalog, "crop-failure.jpg", committed);
+        var image = await _fixture.CreateImageAsync(catalog, "crop-failure.jpg", committed);
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
         await TestWaits.UntilAsync(() => vm.PreviewImage != null);
@@ -201,7 +201,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         var original = new EditSettings();
         var middle = Geometry(90, 1, .1);
         var latest = Geometry(180, 2, .2);
-        var image = await CreateImageAsync(catalog, "navigation.jpg", middle);
+        var image = await _fixture.CreateImageAsync(catalog, "navigation.jpg", middle);
         await catalog.SaveEditSettingsWithHistoryAsync(
             image.CatalogId,
             middle,
@@ -260,7 +260,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         var clock = new TestTimeProvider();
         var original = new EditSettings();
         var current = Geometry(90, 1, .1);
-        var image = await CreateImageAsync(catalog, $"blocked-{command}.jpg", current);
+        var image = await _fixture.CreateImageAsync(catalog, $"blocked-{command}.jpg", current);
         await catalog.SaveEditSettingsWithHistoryAsync(
             image.CatalogId,
             current,
@@ -309,7 +309,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         rotated.Crop = null;
         var cropped = Geometry(90, 1, .1);
         var latest = Geometry(180, 1, .1);
-        var image = await CreateImageAsync(catalog, "geometry-panel.jpg", latest);
+        var image = await _fixture.CreateImageAsync(catalog, "geometry-panel.jpg", latest);
         await catalog.SaveEditSettingsWithHistoryAsync(
             image.CatalogId,
             latest,
@@ -364,27 +364,13 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
     {
         var vm = _fixture.CreateViewModel(
             catalog,
-            new TinyBaseLoader(),
+            new SolidBaseLoader(colorSpace: ColorSpace.RGB),
             loadMetadataAsync: _ => Task.CompletedTask,
             availabilityService: new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             timeProvider: clock);
         vm.IsDevelopMode = true;
         return vm;
-    }
-
-    private async Task<ImageFile> CreateImageAsync(
-        CatalogService catalog,
-        string name,
-        EditSettings? settings = null)
-    {
-        var image = new ImageFile(_fixture.Path(name))
-        {
-            EditSettings = settings ?? new EditSettings()
-        };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        return image;
     }
 
     private static EditSettings Geometry(int rotation, double horizon, double inset) =>
@@ -427,45 +413,4 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
 
     public void Dispose() => _fixture.Dispose();
-
-    private sealed class TinyBaseLoader : IBaseImageLoader
-    {
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImage LoadPreviewBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) => Create(decode);
-
-        BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            BaseImageLoadOutcome.Loaded(Create(decode));
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) => Create(decode);
-
-        private static BaseImage Create(BaseDecodeSettings decode) =>
-            new(
-                new MagickImage(MagickColors.Gray, 16, 12)
-                {
-                    ColorSpace = ColorSpace.RGB
-                },
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    16,
-                    12));
-    }
 }

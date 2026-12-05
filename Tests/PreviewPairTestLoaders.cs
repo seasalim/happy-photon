@@ -27,19 +27,7 @@ internal sealed class CountingPairLoader : IBaseImageLoader
         CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref _decodeCount);
-        var info = new BaseImageInfo(
-            BaseSourceKind.Standard,
-            false,
-            decode,
-            null,
-            null,
-            6504,
-            0,
-            false,
-            null,
-            1,
-            400,
-            200);
+        var info = TestBaseImages.Info(decode, 400, 200);
         return BaseImageLoadOutcome.Loaded(new PreviewBasePair(
             new BaseImage(
                 new MagickImage(

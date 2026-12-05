@@ -334,13 +334,13 @@ public sealed class ImageExportServiceVariantTests : IDisposable
         AssertSrgbProfile(Path.Combine(outputFolder, "source.jpg"));
     }
 
-    private string WriteSourceImage()
-    {
-        var path = Path.Combine(_tempDirectory.Path, "source.png");
-        using var image = new MagickImage(MagickColors.Orange, 400, 200);
-        image.Write(path);
-        return path;
-    }
+    private string WriteSourceImage() =>
+        TestImages.Write(
+            Path.Combine(_tempDirectory.Path, "source.png"),
+            MagickFormat.Png,
+            MagickColors.Orange,
+            400,
+            200);
 
     private static ImageExportService CreateService() =>
         new(

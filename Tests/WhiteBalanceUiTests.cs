@@ -29,7 +29,7 @@ public sealed class WhiteBalanceUiTests : IDisposable
     public async Task PickedWhiteBalance_IsPresentedWithEstimatedTemperature()
     {
         using var catalog = _fx.CreateCatalog();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         var image = new ImageFile(_fx.Path("photo.jpg"))
         {
             EditSettings = new EditSettings
@@ -55,7 +55,7 @@ public sealed class WhiteBalanceUiTests : IDisposable
     public async Task SelectingAsShot_KeepsComboBoxItemsStable(string fileName)
     {
         using var catalog = _fx.CreateCatalog();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         var image = new ImageFile(_fx.Path(fileName))
         {
             EditSettings = new EditSettings
@@ -81,7 +81,7 @@ public sealed class WhiteBalanceUiTests : IDisposable
     public async Task KelvinChange_EnablesResetAndAsShotDisablesIt()
     {
         using var catalog = _fx.CreateCatalog();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         vm.SelectedImage = new ImageFile(_fx.Path("photo.jpg"));
 
         Assert.False(vm.CanReset);
@@ -112,7 +112,7 @@ public sealed class WhiteBalanceUiTests : IDisposable
             image.Thumbnail = result.DetachBitmap();
         }
         var original = RedBlueDelta(image);
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         vm.IsDevelopMode = true;
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
@@ -143,7 +143,7 @@ public sealed class WhiteBalanceUiTests : IDisposable
     public async Task ResetWhiteBalance_IsOneUndoStep()
     {
         using var catalog = await _fx.CreateCatalogAsync();
-        var vm = CreateViewModel(catalog);
+        var vm = _fx.CreateQuietViewModel(catalog);
         vm.IsDevelopMode = true;
         var image = new ImageFile(_fx.Path("photo.jpg"))
         {
@@ -226,9 +226,4 @@ public sealed class WhiteBalanceUiTests : IDisposable
 
         Assert.Fail("The edited thumbnail did not reach the expected state.");
     }
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        _fx.CreateViewModel(
-            catalog,
-            loadMetadataAsync: _ => Task.CompletedTask);
 }

@@ -289,9 +289,7 @@ public sealed class ExportWorkspaceRunTests : IDisposable
     {
         var path = _fx.Path(relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        using var image = new MagickImage(MagickColors.Orange, 32, 24);
-        image.Format = MagickFormat.Jpeg;
-        image.Write(path);
+        TestImages.WriteJpeg(path, MagickColors.Orange, 32, 24);
         var capture = new ImageFile(path);
         capture.ApplyMetadata(new ImageMetadata());
         return capture;
@@ -381,19 +379,6 @@ public sealed class ExportWorkspaceRunTests : IDisposable
         public void Release() => _release.Set();
     }
 
-    private static BaseImage CreateBase(BaseDecodeSettings decode) => new(
-        new MagickImage(MagickColors.Orange, 32, 24),
-        new BaseImageInfo(
-            BaseSourceKind.Standard,
-            false,
-            decode,
-            null,
-            null,
-            6504,
-            0,
-            false,
-            null,
-            1,
-            32,
-            24));
+    private static BaseImage CreateBase(BaseDecodeSettings decode) =>
+        TestBaseImages.Solid(decode, MagickColors.Orange, 32, 24);
 }

@@ -5,13 +5,12 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogServiceRatingTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonRatingTests_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("rating");
     private CatalogService? _service;
 
     private async Task<CatalogService> CreateServiceAsync()
     {
-        _service = new CatalogService(_tempDirectory);
+        _service = _fx.CreateCatalog();
         await _service.InitializeAsync();
         return _service;
     }
@@ -49,9 +48,6 @@ public sealed class CatalogServiceRatingTests : IDisposable
     public void Dispose()
     {
         _service?.Dispose();
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
+        _fx.Dispose();
     }
 }

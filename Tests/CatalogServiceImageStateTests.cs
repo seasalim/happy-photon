@@ -6,18 +6,15 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogServiceImageStateTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonTests_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("image-state");
 
     [Fact]
     public async Task LoadImageStatesAsync_ReturnsSavedStateForRequestedPaths()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
-        var firstPath = Path.Combine(_tempDirectory, "first.jpg");
-        var secondPath = Path.Combine(_tempDirectory, "second.jpg");
+        var firstPath = _fx.Path("first.jpg");
+        var secondPath = _fx.Path("second.jpg");
         var firstId = await service.GetOrCreateImageAsync(firstPath);
         var secondId = await service.GetOrCreateImageAsync(secondPath);
 
@@ -34,7 +31,7 @@ public sealed class CatalogServiceImageStateTests : IDisposable
         {
             firstPath,
             secondPath,
-            Path.Combine(_tempDirectory, "missing.jpg")
+            _fx.Path("missing.jpg")
         });
 
         Assert.Equal(2, states.Count);
@@ -56,11 +53,10 @@ public sealed class CatalogServiceImageStateTests : IDisposable
     [Fact]
     public async Task LoadOrCreateImageStatesAsync_CreatesMissingRecordsAndPreservesState()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
-        var existingPath = Path.Combine(_tempDirectory, "existing.jpg");
-        var newPath = Path.Combine(_tempDirectory, "new.jpg");
+        var existingPath = _fx.Path("existing.jpg");
+        var newPath = _fx.Path("new.jpg");
         var existingId = await service.GetOrCreateImageAsync(existingPath);
         await service.SaveRatingAsync(existingId, 5);
 
@@ -79,11 +75,10 @@ public sealed class CatalogServiceImageStateTests : IDisposable
     [Fact]
     public async Task LoadOrCreateImageStatesAsync_HandlesMultipleBatchesAndDuplicatePaths()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
         var paths = Enumerable.Range(0, 350)
-            .Select(index => Path.Combine(_tempDirectory, $"image-{index}.jpg"))
+            .Select(index => _fx.Path($"image-{index}.jpg"))
             .ToArray();
         var requestedPaths = paths.Concat(new[] { paths[0], paths[349] }).ToArray();
 
@@ -97,11 +92,10 @@ public sealed class CatalogServiceImageStateTests : IDisposable
     [Fact]
     public async Task CatalogPathLookups_PreserveStateAcrossPathCasingChanges()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
-        var originalPath = Path.Combine(_tempDirectory, "IMAGE.JPG");
-        var changedCasePath = Path.Combine(_tempDirectory, "image.jpg");
+        var originalPath = _fx.Path("IMAGE.JPG");
+        var changedCasePath = _fx.Path("image.jpg");
         var originalId = await service.GetOrCreateImageAsync(originalPath);
         await service.SaveRatingAsync(originalId, 3);
 
@@ -117,10 +111,10 @@ public sealed class CatalogServiceImageStateTests : IDisposable
     [Fact]
     public async Task InitializeAsync_ClearsTemporaryThumbnailAssets()
     {
-        var temporaryAssets = Path.Combine(_tempDirectory, "assets", "tmp");
+        var temporaryAssets = Path.Combine(_fx.Root, "assets", "tmp");
         Directory.CreateDirectory(temporaryAssets);
         File.WriteAllText(Path.Combine(temporaryAssets, "orphan.jpg"), "orphan");
-        using var service = new CatalogService(_tempDirectory);
+        using var service = _fx.CreateCatalog();
 
         await service.InitializeAsync();
 
@@ -128,11 +122,5 @@ public sealed class CatalogServiceImageStateTests : IDisposable
         Assert.Empty(Directory.GetFiles(temporaryAssets));
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    public void Dispose() => _fx.Dispose();
 }

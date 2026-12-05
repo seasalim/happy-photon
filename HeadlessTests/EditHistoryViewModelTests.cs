@@ -22,7 +22,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
         var preset = await vm.PresetService.SaveUserPresetAsync(
             "History preset",
             new EditSettings { Contrast = 18 });
-        var image = await CreateImageAsync(catalog, "all-paths.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "all-paths.jpg");
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
@@ -79,7 +79,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
         await AssertStepAsync(vm, "Preset: None", () =>
             vm.ApplyPresetAsync(preset.Id));
 
-        var source = await CreateImageAsync(
+        var source = await _fixture.CreateImageAsync(
             catalog,
             "paste-source.jpg",
             new EditSettings { Vibrance = 22 });
@@ -100,7 +100,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
     {
         using var catalog = await _fixture.CreateCatalogAsync("reset-undo");
         await using var vm = CreateViewModel(catalog);
-        var image = await CreateImageAsync(catalog, "reset-undo.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "reset-undo.jpg");
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -145,11 +145,11 @@ public sealed class EditHistoryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("batch");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var source = await CreateImageAsync(
+        var source = await _fixture.CreateImageAsync(
             catalog,
             "batch-source.jpg",
             new EditSettings { Contrast = 24 });
-        var target = await CreateImageAsync(catalog, "batch-target.jpg");
+        var target = await _fixture.CreateImageAsync(catalog, "batch-target.jpg");
         vm.Browse.SetImages([source, target]);
         vm.SelectedImage = source;
         await WaitForHistoryAsync(vm);
@@ -180,7 +180,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("version");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var source = await CreateImageAsync(catalog, "version.jpg");
+        var source = await _fixture.CreateImageAsync(catalog, "version.jpg");
         vm.Browse.SetImages([source]);
         vm.Browse.SelectOnly(source);
         vm.SelectedImage = source;
@@ -207,7 +207,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
         await vm.PresetService.UseDirectoryAsync(_fixture.Path("save-preset-presets"));
-        var image = await CreateImageAsync(catalog, "save-preset.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "save-preset.jpg");
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
@@ -228,7 +228,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("slider-drag");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var image = await CreateImageAsync(catalog, "slider-drag.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "slider-drag.jpg");
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -257,7 +257,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
         using var catalog = await _fixture.CreateCatalogAsync("slider-no-drag");
         var clock = new TestTimeProvider();
         await using var vm = CreateViewModel(catalog, clock);
-        var image = await CreateImageAsync(catalog, "slider-no-drag.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "slider-no-drag.jpg");
         vm.SelectedImage = image;
         await WaitForHistoryAsync(vm);
 
@@ -274,7 +274,7 @@ public sealed class EditHistoryViewModelTests : IDisposable
     {
         var vm = _fixture.CreateViewModel(
             catalog,
-            new TinyBaseLoader(),
+            new SolidBaseLoader(colorSpace: ColorSpace.RGB),
             loadMetadataAsync: _ => Task.CompletedTask,
             availabilityService: new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
@@ -283,27 +283,13 @@ public sealed class EditHistoryViewModelTests : IDisposable
         return vm;
     }
 
-    private async Task<ImageFile> CreateImageAsync(
-        CatalogService catalog,
-        string name,
-        EditSettings? settings = null)
-    {
-        var image = new ImageFile(_fixture.Path(name))
-        {
-            EditSettings = settings ?? new EditSettings()
-        };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        return image;
-    }
-
     private async Task<ImageFile> SeedHistoryAsync(
         CatalogService catalog,
         string name,
         double tip,
         int position)
     {
-        var image = await CreateImageAsync(
+        var image = await _fixture.CreateImageAsync(
             catalog,
             name,
             new EditSettings { Exposure = position });
@@ -352,47 +338,4 @@ public sealed class EditHistoryViewModelTests : IDisposable
         Assert.Single(vm.HistoryEntries, entry => entry.IsCurrent);
 
     public void Dispose() => _fixture.Dispose();
-
-    private sealed class TinyBaseLoader : IBaseImageLoader
-    {
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImage LoadPreviewBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            Create(decode);
-
-        BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            BaseImageLoadOutcome.Loaded(Create(decode));
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            Create(decode);
-
-        private static BaseImage Create(BaseDecodeSettings decode) =>
-            new(
-                new MagickImage(MagickColors.Gray, 16, 12)
-                {
-                    ColorSpace = ColorSpace.RGB
-                },
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    16,
-                    12));
-    }
 }

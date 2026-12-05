@@ -56,30 +56,21 @@ public sealed class ImageServiceLoggingTests
     [Fact]
     public void DisplayTraceFile_TruncatesOnFirstWriteThenAppends()
     {
-        var directory = Path.Combine(
-            Path.GetTempPath(), Path.GetRandomFileName());
-        var path = Path.Combine(directory, "display-trace.log");
-        try
+        using var directory = new TemporaryDirectory("display-trace");
+        var path = Path.Combine(directory.Path, "display-trace.log");
+        File.WriteAllText(path, "stale line from a previous session\n");
+        using (OverrideDisplayTraceForTesting(enabled: true, sink: null))
+        using (OverrideDisplayTraceFileForTesting(path))
         {
-            Directory.CreateDirectory(directory);
-            File.WriteAllText(path, "stale line from a previous session\n");
-            using (OverrideDisplayTraceForTesting(enabled: true, sink: null))
-            using (OverrideDisplayTraceFileForTesting(path))
-            {
-                LogDisplayTrace($"first");
-                LogDisplayTrace($"second");
-            }
+            LogDisplayTrace($"first");
+            LogDisplayTrace($"second");
+        }
 
-            var lines = File.ReadAllLines(path);
-            Assert.Equal(3, lines.Length);
-            Assert.Matches(HeaderLine(), lines[0]);
-            Assert.Matches(TimestampedLine("first"), lines[1]);
-            Assert.Matches(TimestampedLine("second"), lines[2]);
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        var lines = File.ReadAllLines(path);
+        Assert.Equal(3, lines.Length);
+        Assert.Matches(HeaderLine(), lines[0]);
+        Assert.Matches(TimestampedLine("first"), lines[1]);
+        Assert.Matches(TimestampedLine("second"), lines[2]);
     }
 
     [Fact]

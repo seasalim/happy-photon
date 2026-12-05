@@ -263,9 +263,8 @@ public sealed class ExportBatchLayoutTests(ITestOutputHelper output)
     }
 
     private static MainWindowViewModel CreateVm(CatalogVmFixture fixture, CatalogService catalog) =>
-        fixture.CreateViewModel(catalog, new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(SourceAvailability.RequiresHydration));
+        fixture.CreateQuietViewModel(catalog, new NullBaseLoader(),
+            new TestSourceAvailabilityService(SourceAvailability.RequiresHydration));
 
     private static void Stage(MainWindowViewModel vm, CatalogVmFixture fixture, bool empty)
     {

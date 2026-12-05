@@ -5,11 +5,9 @@ using Xunit;
 
 namespace HappyPhoton.Tests;
 
-public sealed class PreviewServiceRawHistogramRefreshTests : IDisposable, IClassFixture<AvaloniaTestFixture>
+public sealed class PreviewServiceRawHistogramRefreshTests : IClassFixture<AvaloniaTestFixture>
 {
     private readonly AvaloniaTestFixture _fixture;
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(), $"happy-photon-raw-hist-{Guid.NewGuid():N}");
 
     public PreviewServiceRawHistogramRefreshTests(AvaloniaTestFixture fixture) =>
         _fixture = fixture;
@@ -18,11 +16,10 @@ public sealed class PreviewServiceRawHistogramRefreshTests : IDisposable, IClass
     public async Task ReplacementRefresh_CarriesReplacementHistogramByIdentity()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_root);
-        using var catalog = new CatalogService(Path.Combine(_root, "refresh-catalog"));
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("raw-hist");
+        using var catalog = await fx.CreateCatalogAsync("refresh-catalog");
         var loader = new HistogramLoader();
-        var file = new ImageFile(Path.Combine(_root, "refresh.dng"));
+        var file = new ImageFile(fx.Path("refresh.dng"));
         await using var service = CreateService(catalog, loader);
         var (initial, _) = await service.LoadPreviewWithHistogramAsync(
             file, new EditSettings(), skipHistogram: true);
@@ -49,11 +46,10 @@ public sealed class PreviewServiceRawHistogramRefreshTests : IDisposable, IClass
     public async Task ClippingRequestCannotDowngradePendingReplacementHistogram()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_root);
-        using var catalog = new CatalogService(Path.Combine(_root, "coalesce-catalog"));
-        await catalog.InitializeAsync();
+        using var fx = new CatalogVmFixture("raw-hist");
+        using var catalog = await fx.CreateCatalogAsync("coalesce-catalog");
         var loader = new HistogramLoader { GateReplacement = true };
-        var file = new ImageFile(Path.Combine(_root, "coalesce.dng"));
+        var file = new ImageFile(fx.Path("coalesce.dng"));
         await using var service = CreateService(catalog, loader);
         using (var initial = await service.ApplyEditsToPreviewArtifactsAsync(
                    file,
@@ -104,11 +100,6 @@ public sealed class PreviewServiceRawHistogramRefreshTests : IDisposable, IClass
         {
             loader.ReleaseReplacement.Set();
         }
-    }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
     }
 
     private static PreviewService CreateService(

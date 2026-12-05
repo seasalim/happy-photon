@@ -10,29 +10,23 @@ namespace HappyPhoton.Tests;
 [Collection(AvaloniaTestCollection.Name)]
 public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonRestingPreview_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("resting-preview");
     private CatalogService _catalog = null!;
     private ImageFile _image = null!;
 
     public async ValueTask InitializeAsync()
     {
-        Directory.CreateDirectory(_directory);
-        var path = Path.Combine(_directory, "source.jpg");
+        var path = _fx.Path("source.jpg");
         await File.WriteAllBytesAsync(path, [0]);
         _image = new ImageFile(path);
-        _catalog = new CatalogService(_directory);
+        _catalog = _fx.CreateCatalog();
         await _catalog.InitializeAsync();
     }
 
     public async ValueTask DisposeAsync()
     {
         _catalog.Dispose();
-        if (Directory.Exists(_directory))
-        {
-            Directory.Delete(_directory, recursive: true);
-        }
+        _fx.Dispose();
     }
 
     [WindowsFact]
@@ -234,11 +228,11 @@ public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
     {
         var clock = new TestTimeProvider();
         var loader = new CountingPairLoader();
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateViewModel(
             _catalog,
             loader,
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            _ => Task.CompletedTask,
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             timeProvider: clock);
         viewModel.PublishRequiredDeviceLongEdge(240);
@@ -290,11 +284,11 @@ public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
     {
         var clock = new TestTimeProvider();
         var loader = new CountingPairLoader();
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateViewModel(
             _catalog,
             loader,
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            _ => Task.CompletedTask,
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             timeProvider: clock);
         viewModel.PublishRequiredDeviceLongEdge(165);
@@ -331,11 +325,11 @@ public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
     {
         var clock = new TestTimeProvider();
         var loader = new CountingPairLoader();
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateViewModel(
             _catalog,
             loader,
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            _ => Task.CompletedTask,
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             timeProvider: clock);
         viewModel.PublishRequiredDeviceLongEdge(240);
@@ -364,11 +358,11 @@ public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
     public async Task DevelopIdle_DoesNotScheduleDuplicateHistogramRender()
     {
         var clock = new TestTimeProvider();
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateViewModel(
             _catalog,
             new CountingPairLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            _ => Task.CompletedTask,
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             timeProvider: clock);
         viewModel.PublishRequiredDeviceLongEdge(240);
@@ -402,11 +396,11 @@ public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
         string transition)
     {
         var clock = new TestTimeProvider();
-        var viewModel = new MainWindowViewModel(
+        var viewModel = _fx.CreateViewModel(
             _catalog,
             new CountingPairLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            _ => Task.CompletedTask,
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally),
             timeProvider: clock);
         await viewModel.InitializeAsync();
@@ -422,7 +416,7 @@ public sealed partial class ViewportRestingPreviewTests : IAsyncLifetime
         switch (transition)
         {
             case "selection":
-                var secondPath = Path.Combine(_directory, "second.jpg");
+                var secondPath = _fx.Path("second.jpg");
                 await File.WriteAllBytesAsync(secondPath, [0]);
                 viewModel.SelectedImage = new ImageFile(secondPath);
                 break;

@@ -24,11 +24,10 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public async Task SetColorLabel_ThroughUiCommand_PersistsAndRefreshesOnce()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
-        var vm = NewViewModel(catalog);
-        var image = new ImageFile(Path.Combine(root, "first.jpg"));
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = await fx.CreateCatalogAsync("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
+        var image = new ImageFile(fx.Path("first.jpg"));
         image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
         vm.Browse.SetImages([image]);
         var refreshes = 0;
@@ -49,8 +48,9 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public void AssessmentSwatches_FollowRenamedSlotsIntoAccessibilityText()
     {
-        using var catalog = new CatalogService(NewRoot());
-        var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog();
+        var vm = fx.CreateQuietViewModel(catalog);
         vm.SetColorLabelNames(new Dictionary<ColorLabel, string>(ColorLabelNames.Defaults)
         {
             [ColorLabel.Red] = "Select"
@@ -77,8 +77,9 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public void BrowseFilterBar_GroupControlsToggleAndExposeAccessibleMetadata()
     {
-        using var catalog = new CatalogService(NewRoot());
-        var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog();
+        var vm = fx.CreateQuietViewModel(catalog);
         var control = new BrowseGridView { DataContext = vm };
         var window = new Window { Content = control };
         using var windowScope = new TestUiScope(window);
@@ -186,8 +187,9 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public void BrowseTile_ShowsPairChipOnlyForPairedJpeg()
     {
-        using var catalog = new CatalogService(NewRoot());
-        var viewModel = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog();
+        var viewModel = fx.CreateQuietViewModel(catalog);
         var paired = new ImageFile(Path.Combine(catalog.CatalogPath, "pair.jpg"))
         {
             IsRawJpegPair = true
@@ -249,8 +251,9 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public void LabelFilter_SwatchesResetTheGroupOnReclick()
     {
-        using var catalog = new CatalogService(NewRoot());
-        var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog();
+        var vm = fx.CreateQuietViewModel(catalog);
         vm.SetColorLabelNames(new Dictionary<ColorLabel, string>(ColorLabelNames.Defaults)
         {
             [ColorLabel.Red] = "Select"
@@ -313,12 +316,12 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public async Task ClearAction_ResetsAllFiltersAndUsesFinalResultForSelection()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog("catalog");
+        var vm = fx.CreateQuietViewModel(catalog);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
-        var first = new ImageFile(Path.Combine(root, "first.jpg"));
-        var second = new ImageFile(Path.Combine(root, "second.cr2"))
+        var first = new ImageFile(fx.Path("first.jpg"));
+        var second = new ImageFile(fx.Path("second.cr2"))
         {
             Flag = ImageFlag.Picked,
             Rating = 5,
@@ -380,12 +383,12 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public async Task FilteredEmptyState_ClearsFiltersWithoutReplacingFolderEmptyPanel()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog("catalog");
+        var vm = fx.CreateQuietViewModel(catalog);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         vm.Browse.SetImages(
-            [new ImageFile(Path.Combine(root, "first.jpg"))]);
+            [new ImageFile(fx.Path("first.jpg"))]);
         var window = new MainWindow();
         using var windowScope = TestUiScope.ForMainWindow(window, vm, show: false);
 
@@ -429,8 +432,9 @@ public sealed partial class ColorLabelUiTests
     [AvaloniaFact]
     public void FilterOverflowFades_TrackBothEdgesAndResizeBackToFit()
     {
-        using var catalog = new CatalogService(NewRoot());
-        var control = new BrowseGridView { DataContext = NewViewModel(catalog) };
+        using var fx = new CatalogVmFixture("label-ui");
+        using var catalog = fx.CreateCatalog();
+        var control = new BrowseGridView { DataContext = fx.CreateQuietViewModel(catalog) };
         var window = new Window
         {
             Width = 1600,

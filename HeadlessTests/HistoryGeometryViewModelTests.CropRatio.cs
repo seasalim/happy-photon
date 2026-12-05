@@ -11,7 +11,7 @@ public sealed partial class HistoryGeometryViewModelTests
     {
         using var catalog = await _fixture.CreateCatalogAsync("ratio-history");
         await using var vm = CreateViewModel(catalog);
-        var image = await CreateImageAsync(catalog, "ratio-history.jpg");
+        var image = await _fixture.CreateImageAsync(catalog, "ratio-history.jpg");
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded && vm.PreviewImage != null);
         await vm.ToggleCropModeCommand.ExecuteAsync(null);

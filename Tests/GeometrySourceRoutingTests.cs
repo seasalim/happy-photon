@@ -75,9 +75,8 @@ public sealed class GeometrySourceRoutingTests : IDisposable
     {
         var path = Path.Combine(_directory.Path, "synthetic.png");
         if (File.Exists(path)) return path;
-        using var image = new MagickImage(MagickColors.CornflowerBlue, 64, 48);
-        image.Write(path);
-        return path;
+
+        return TestImages.Write(path, MagickFormat.Png, MagickColors.CornflowerBlue, 64, 48);
     }
 
     public void Dispose() => _directory.Dispose();

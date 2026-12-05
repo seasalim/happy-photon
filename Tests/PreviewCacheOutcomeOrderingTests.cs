@@ -144,7 +144,7 @@ public sealed class PreviewCacheOutcomeOrderingTests : IDisposable
         }
         await image.EnsureCatalogIdAsync(catalog);
         await SeedCacheAsync(catalog, image);
-        var loader = new CountingLoader();
+        var loader = new SolidBaseLoader(MagickColors.Blue, 64, 48, previewOnly: true);
         var availability = new TestSourceAvailabilityService(
             SourceAvailability.AvailableLocally);
         var vm = CreateViewModel(catalog, loader, availability);
@@ -195,7 +195,7 @@ public sealed class PreviewCacheOutcomeOrderingTests : IDisposable
         };
         await image.EnsureCatalogIdAsync(catalog);
         await SeedCacheAsync(catalog, image);
-        var loader = new CountingLoader();
+        var loader = new SolidBaseLoader(MagickColors.Blue, 64, 48, previewOnly: true);
         var availability = new TestSourceAvailabilityService(
             SourceAvailability.RequiresHydration);
         var vm = CreateViewModel(catalog, loader, availability);
@@ -353,21 +353,7 @@ public sealed class PreviewCacheOutcomeOrderingTests : IDisposable
             try
             {
                 return succeeds
-                    ? new BaseImage(
-                        new MagickImage(MagickColors.Blue, 64, 48),
-                        new BaseImageInfo(
-                            BaseSourceKind.Standard,
-                            false,
-                            decode,
-                            null,
-                            null,
-                            6504,
-                            0,
-                            false,
-                            null,
-                            1,
-                            64,
-                            48))
+                    ? TestBaseImages.Solid(decode, MagickColors.Blue, 64, 48)
                     : null;
             }
             finally
@@ -383,43 +369,6 @@ public sealed class PreviewCacheOutcomeOrderingTests : IDisposable
             BaseImageLoadOutcome.FromImage(
                 LoadPreviewBase(file, decode, cancellationToken),
                 BaseImageLoadFailure.DecodeFailed);
-
-        public BaseImage? LoadFullBase(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-    }
-
-    private sealed class CountingLoader : IBaseImageLoader
-    {
-        private int _loadCount;
-
-        public int LoadCount => Volatile.Read(ref _loadCount);
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImageLoadOutcome LoadPreviewBaseWithOutcome(
-            ImageFile file,
-            BaseDecodeSettings decode,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _loadCount);
-            return BaseImageLoadOutcome.Loaded(new BaseImage(
-                new MagickImage(MagickColors.Blue, 64, 48),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    64,
-                    48)));
-        }
 
         public BaseImage? LoadFullBase(
             ImageFile file,

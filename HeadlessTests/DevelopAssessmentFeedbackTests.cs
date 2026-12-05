@@ -113,15 +113,10 @@ public sealed class DevelopAssessmentFeedbackTests
     private static async Task WithWindowAsync(
         Action<MainWindow, MainWindowViewModel> assertion)
     {
-        var root = Directory.CreateDirectory(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-develop-overlay-{Guid.NewGuid():N}")).FullName;
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var vm = new MainWindowViewModel(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
-        vm.SelectedImage = new ImageFile(Path.Combine(root, "photo.jpg"));
+        using var fx = new CatalogVmFixture("develop-overlay");
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
+        vm.SelectedImage = new ImageFile(fx.Path("photo.jpg"));
         vm.IsDevelopMode = true;
         vm.ShowWorkspaceReady(
             MainWindowViewModel.CurrentFirstRunExperienceVersion);
@@ -138,7 +133,6 @@ public sealed class DevelopAssessmentFeedbackTests
         finally
         {
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 }

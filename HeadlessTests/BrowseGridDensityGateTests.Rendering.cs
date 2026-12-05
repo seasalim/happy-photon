@@ -20,11 +20,9 @@ public sealed partial class BrowseGridDensityGateTests
     [AvaloniaFact]
     public async Task StretchedUnselectedTiles_PreserveSquareThumbnailCorners()
     {
-        using var catalog = new CatalogService(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-griddensity-{Guid.NewGuid():N}"));
-        await catalog.InitializeAsync();
-        await using var viewModel = new MainWindowViewModel(catalog);
+        using var fx = new CatalogVmFixture("griddensity");
+        using var catalog = await fx.CreateCatalogAsync();
+        await using var viewModel = fx.CreateViewModel(catalog);
         viewModel.ShowWorkspaceReady(
             MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var images = NewImages(7);

@@ -7,7 +7,7 @@ namespace HappyPhoton.Tests;
 
 public sealed partial class FirstRunExperienceTests : IDisposable
 {
-    private readonly TemporaryDirectory _testRoot = new();
+    private readonly CatalogVmFixture _fx = new("first-run");
 
     [Fact]
     public void StartupDecision_DistinguishesNewExistingAndCompletedInstalls()
@@ -19,7 +19,7 @@ public sealed partial class FirstRunExperienceTests : IDisposable
             FirstRunStartupDecision.GrandfatherExistingInstallation,
             MainWindowViewModel.DecideFirstRunStartup(new AppSettings
             {
-                RootFolderPath = _testRoot.Path
+                RootFolderPath = _fx.Root
             }));
         Assert.Equal(
             FirstRunStartupDecision.Restore,
@@ -32,11 +32,9 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task Completion_PersistsBeforeOpeningWorkspace()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         string? persistedPath = null;
         var focusRequested = false;
         vm.PersistFirstRunCompletionAsync = path =>
@@ -45,16 +43,16 @@ public sealed partial class FirstRunExperienceTests : IDisposable
             return Task.CompletedTask;
         };
         vm.RequestFolderTreeFocus = () => focusRequested = true;
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
 
-        await vm.CompleteFirstRunFromLocationAsync(_testRoot.Path);
+        await vm.CompleteFirstRunFromLocationAsync(_fx.Root);
 
         Assert.Equal(FirstRunStep.AllSet, vm.FirstRunStep);
         Assert.Null(persistedPath);
         await vm.FinishFirstRunCommand.ExecuteAsync(null);
 
-        Assert.Equal(_testRoot.Path, persistedPath);
+        Assert.Equal(_fx.Root, persistedPath);
         Assert.Equal(StartupGateState.Ready, vm.StartupGateState);
         Assert.Equal(1, vm.FirstRunExperienceVersion);
         Assert.True(vm.CanPersistFolderSession);
@@ -65,17 +63,15 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task CompletionFailure_KeepsWelcomeVisible()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         vm.PersistFirstRunCompletionAsync =
             _ => Task.FromException(new IOException("write failed"));
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
 
-        await vm.CompleteFirstRunFromLocationAsync(_testRoot.Path);
+        await vm.CompleteFirstRunFromLocationAsync(_fx.Root);
         await vm.FinishFirstRunCommand.ExecuteAsync(null);
 
         Assert.True(vm.IsFirstRunVisible);
@@ -87,21 +83,18 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task CatalogLocation_IsRejectedWithoutPersistingCompletion()
     {
-        var catalogPath = Directory.CreateDirectory(
-            Path.Combine(_testRoot.Path, "catalog")).FullName;
+        var catalogPath = Directory.CreateDirectory(_fx.Path("catalog")).FullName;
         using var catalog = new CatalogService(catalogPath);
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         var persistenceRequested = false;
         vm.PersistFirstRunCompletionAsync = _ =>
         {
             persistenceRequested = true;
             return Task.CompletedTask;
         };
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
 
         await vm.CompleteFirstRunFromLocationAsync(catalogPath);
 
@@ -114,14 +107,12 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public void BrowseRequest_DoesNotCompleteFirstRun()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         var browseRequested = false;
         vm.BrowseLocationRequested = () => browseRequested = true;
-        vm.ShowFirstRunWelcome(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
 
         vm.BrowseElsewhereCommand.Execute(null);
 
@@ -133,14 +124,12 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task PreparedTree_DoesNotSelectOrLoadDefaultFolder()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
 
         await vm.InitializeFolderTreeWithRootAsync(
-            _testRoot.Path,
+            _fx.Root,
             selectFolder: false);
 
         Assert.Single(vm.RootFolders);
@@ -152,11 +141,9 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public void MissingPictures_UsesPickerLedPicturesStep()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
 
         vm.ShowFirstRunWelcome(null);
         vm.ResumeFirstRunAfterStorage(null);
@@ -168,20 +155,18 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task Wizard_VisitsWelcomeStorageAndPicturesInOrder()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         var storageCommits = 0;
         vm.CompleteDataLocationSetupAsync = () =>
         {
             storageCommits++;
             vm.MarkFirstRunStorageCommitted();
-            vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+            vm.ResumeFirstRunAfterStorage(_fx.Root);
             return Task.CompletedTask;
         };
-        vm.ShowFirstRunWelcome(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
 
         Assert.Equal(FirstRunStep.Welcome, vm.FirstRunStep);
         await vm.ContinueFirstRunCommand.ExecuteAsync(null);
@@ -191,7 +176,7 @@ public sealed partial class FirstRunExperienceTests : IDisposable
         Assert.Equal(1, storageCommits);
 
         Assert.True(vm.IsFirstRunStorageReadOnly);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
         Assert.Equal(FirstRunStep.Pictures, vm.FirstRunStep);
         Assert.Equal(1, storageCommits);
         await vm.DisposeAsync();
@@ -200,17 +185,15 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task Welcome_DoesNotCreateStorageUntilStorageContinues()
     {
-        var pictures = Path.Combine(_testRoot.Path, "pictures");
-        var pointer = Path.Combine(_testRoot.Path, "pointer");
-        var data = Path.Combine(_testRoot.Path, "data");
-        var cache = Path.Combine(_testRoot.Path, "cache");
+        var pictures = _fx.Path("pictures");
+        var pointer = _fx.Path("pointer");
+        var data = _fx.Path("data");
+        var cache = _fx.Path("cache");
         var locations = new AppDataLocationService(new AppDataPlatformPaths(
             pictures, pointer, data, cache));
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "vm-catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("vm-catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         var storageCommits = 0;
         vm.PrepareFirstRunStorage(locations, null);
         vm.CompleteDataLocationSetupAsync = async () =>
@@ -242,12 +225,10 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task PicturesDetection_DefersCompletionUntilImportApplies()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
-        var lightroomCatalog = Path.Combine(_testRoot.Path, "photos.lrcat");
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
+        var lightroomCatalog = _fx.Path("photos.lrcat");
         var persisted = false;
         var applied = false;
         var focusRequested = false;
@@ -264,10 +245,10 @@ public sealed partial class FirstRunExperienceTests : IDisposable
             return Task.CompletedTask;
         };
         vm.RequestFolderTreeFocus = () => focusRequested = true;
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
 
-        await vm.CompleteFirstRunFromLocationAsync(_testRoot.Path);
+        await vm.CompleteFirstRunFromLocationAsync(_fx.Root);
 
         Assert.Equal(FirstRunStep.Lightroom, vm.FirstRunStep);
         Assert.False(persisted);
@@ -293,11 +274,9 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task LightroomSkip_UsesTheSameWizardFinishPath()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         string? persistedPath = null;
         vm.DetectLightroomAsync = (_, _) => Task.FromResult(
             new LightroomDetectionResult(true, (string?)null));
@@ -306,9 +285,9 @@ public sealed partial class FirstRunExperienceTests : IDisposable
             persistedPath = path;
             return Task.CompletedTask;
         };
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
-        await vm.CompleteFirstRunFromLocationAsync(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
+        await vm.CompleteFirstRunFromLocationAsync(_fx.Root);
 
         vm.SkipDetectedLightroomCommand.Execute(null);
 
@@ -316,7 +295,7 @@ public sealed partial class FirstRunExperienceTests : IDisposable
         Assert.Null(persistedPath);
         await vm.FinishFirstRunCommand.ExecuteAsync(null);
 
-        Assert.Equal(_testRoot.Path, persistedPath);
+        Assert.Equal(_fx.Root, persistedPath);
         Assert.Equal(StartupGateState.Ready, vm.StartupGateState);
         Assert.True(vm.IsBrowseMode);
         await vm.DisposeAsync();
@@ -326,15 +305,13 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     public async Task StorageRows_RequestTheirOwnPickerDirectly()
     {
         var service = new AppDataLocationService(new AppDataPlatformPaths(
-            Path.Combine(_testRoot.Path, "pictures"),
-            Path.Combine(_testRoot.Path, "pointer"),
-            Path.Combine(_testRoot.Path, "data"),
-            Path.Combine(_testRoot.Path, "cache")));
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+            _fx.Path("pictures"),
+            _fx.Path("pointer"),
+            _fx.Path("data"),
+            _fx.Path("cache")));
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
         vm.PrepareFirstRunStorage(service, null);
         var requested = new List<bool>();
         vm.ChangeSetupLocationAsync = catalogLocation =>
@@ -342,7 +319,7 @@ public sealed partial class FirstRunExperienceTests : IDisposable
             requested.Add(catalogLocation);
             return Task.CompletedTask;
         };
-        vm.ShowFirstRunWelcome(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
         await vm.ContinueFirstRunCommand.ExecuteAsync(null);
 
         Assert.True(vm.CanChangeFirstRunStorage);
@@ -355,14 +332,12 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public async Task LightroomCandidates_AreSelectableAndImportUsesSelection()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
-        var first = Path.Combine(_testRoot.Path, "first.lrcat");
-        var second = Path.Combine(_testRoot.Path, "second.lrcat");
-        var third = Path.Combine(_testRoot.Path, "third.lrcat");
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
+        var first = _fx.Path("first.lrcat");
+        var second = _fx.Path("second.lrcat");
+        var third = _fx.Path("third.lrcat");
         string? imported = null;
         vm.DetectLightroomAsync = (_, _) => Task.FromResult(
             new LightroomDetectionResult(true, [first, second]));
@@ -372,10 +347,10 @@ public sealed partial class FirstRunExperienceTests : IDisposable
             return Task.FromResult(false);
         };
         vm.RequestFirstRunCatalogPathAsync = () => Task.FromResult<string?>(third);
-        vm.ShowFirstRunWelcome(_testRoot.Path);
-        vm.ResumeFirstRunAfterStorage(_testRoot.Path);
+        vm.ShowFirstRunWelcome(_fx.Root);
+        vm.ResumeFirstRunAfterStorage(_fx.Root);
 
-        await vm.CompleteFirstRunFromLocationAsync(_testRoot.Path);
+        await vm.CompleteFirstRunFromLocationAsync(_fx.Root);
 
         Assert.Equal([first, second], vm.DetectedLightroomCatalogPaths);
         Assert.Equal(first, vm.DetectedLightroomCatalogPath);
@@ -392,11 +367,9 @@ public sealed partial class FirstRunExperienceTests : IDisposable
     [Fact]
     public void StartupFailure_PreservesActionableMessage()
     {
-        using var catalog = new CatalogService(Path.Combine(_testRoot.Path, "catalog"));
-        var vm = new MainWindowViewModel(catalog)
-        {
-            ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)
-        };
+        using var catalog = _fx.CreateCatalog("catalog");
+        var vm = _fx.CreateViewModel(catalog);
+        vm.ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown);
 
         vm.ShowStartupFailure("Move the incompatible catalog aside, then retry.");
 
@@ -407,5 +380,5 @@ public sealed partial class FirstRunExperienceTests : IDisposable
         Assert.False(vm.CanPersistFolderSession);
     }
 
-    public void Dispose() => _testRoot.Dispose();
+    public void Dispose() => _fx.Dispose();
 }

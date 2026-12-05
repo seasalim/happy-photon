@@ -26,7 +26,8 @@ internal sealed class SyncTransferParityVm : IAsyncDisposable
         ISourceAvailabilityService? availability = null)
     {
         Catalog = await _fixture.CreateCatalogAsync();
-        Vm = _fixture.CreateViewModel(Catalog, loader ?? new TinyBaseLoader(),
+        Vm = _fixture.CreateViewModel(Catalog,
+            loader ?? new SolidBaseLoader(colorSpace: ColorSpace.RGB, rawFromFile: true),
             loadMetadataAsync: _ => Task.CompletedTask,
             availabilityService: availability ?? new TestSourceAvailabilityService(SourceAvailability.AvailableLocally),
             timeProvider: _clock);
@@ -214,22 +215,5 @@ internal sealed class SyncTransferParityVm : IAsyncDisposable
         if (Vm != null) await Vm.DisposeAsync();
         Catalog?.Dispose();
         _fixture.Dispose();
-    }
-
-    // Real successful rendering on synthetic pixels, with no source file content reads.
-    private sealed class TinyBaseLoader : IBaseImageLoader
-    {
-        public bool CanLoad(ImageFile file) => true;
-
-        public BaseImageLoadOutcome LoadPreviewBaseWithOutcome(ImageFile file, BaseDecodeSettings decode,
-            CancellationToken cancellationToken) => BaseImageLoadOutcome.Loaded(Create(file, decode));
-
-        public BaseImage LoadFullBase(ImageFile file, BaseDecodeSettings decode,
-            CancellationToken cancellationToken) => Create(file, decode);
-
-        private static BaseImage Create(ImageFile file, BaseDecodeSettings decode) => new(
-            new MagickImage(MagickColors.Gray, 16, 12) { ColorSpace = ColorSpace.RGB },
-            new BaseImageInfo(file.IsRaw ? BaseSourceKind.RawLibRaw : BaseSourceKind.Standard, file.IsRaw, decode, null, null,
-                6504, 0, false, null, 1, 16, 12));
     }
 }

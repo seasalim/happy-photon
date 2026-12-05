@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
 using HappyPhoton.Models;
-using HappyPhoton.Services;
 using HappyPhoton.ViewModels;
 using Xunit;
 
@@ -17,7 +16,7 @@ public sealed class ResetSlidersEquivalenceTests : IDisposable
     public async Task ResetSliders_MatchesLoadingDefaultSettings_ExceptPickerAndCanReset()
     {
         using var catalog = _fx.CreateCatalog("catalog");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         vm.SelectedImage = new ImageFile(_fx.Path("photo.dng"));
 
         Dirty(vm);
@@ -111,17 +110,5 @@ public sealed class ResetSlidersEquivalenceTests : IDisposable
         var underlying = Nullable.GetUnderlyingType(type) ?? type;
 
         return underlying.IsPrimitive || underlying.IsEnum || underlying == typeof(string) || underlying == typeof(decimal);
-    }
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog)
-    {
-        var vm = _fx.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
-
-        return vm;
     }
 }

@@ -291,12 +291,9 @@ public sealed partial class CursorAnchoredZoomTests
     [AvaloniaFact]
     public async Task FullScreenWheel_RoutesThroughActiveControlAndAnchorsCursor()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var viewModel = new MainWindowViewModel(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
+        using var fx = new CatalogVmFixture("cursor-zoom");
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var viewModel = fx.CreateQuietViewModel(catalog);
         using var bitmap = CreateBitmap(1200, 800);
         viewModel.HasSelectedImage = true;
         viewModel.PreviewImage = bitmap;
@@ -338,7 +335,6 @@ public sealed partial class CursorAnchoredZoomTests
         {
             viewModel.PreviewImage = null;
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
@@ -479,8 +475,4 @@ public sealed partial class CursorAnchoredZoomTests
             (uint)height);
         return BitmapConversionService.ConvertToBitmap(image)!;
     }
-
-    private static string NewRoot() => Directory.CreateDirectory(Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-cursor-zoom-{Guid.NewGuid():N}")).FullName;
 }

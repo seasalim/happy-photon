@@ -11,68 +11,59 @@ public sealed class MetadataServiceTests
     [Fact]
     public void ExtractMetadata_ReadsExtendedExifAndFileModifiedDate()
     {
-        var directory = Path.Combine(
-            Path.GetTempPath(), $"HappyPhotonExtendedMetadata_{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "image.jpg");
+        using var directory = new TemporaryDirectory("extended-metadata");
+        var path = Path.Combine(directory.Path, "image.jpg");
         var modified = new DateTime(2026, 8, 12, 9, 30, 0);
 
-        try
+        using (var source = new MagickImage(MagickColors.Blue, 600, 400))
         {
-            using (var source = new MagickImage(MagickColors.Blue, 600, 400))
-            {
-                var profile = new ExifProfile();
-                profile.SetValue(
-                    ExifTag.GPSLatitude,
-                    new[] { new Rational(47), new Rational(36), new Rational(30) });
-                profile.SetValue(ExifTag.GPSLatitudeRef, "N");
-                profile.SetValue(
-                    ExifTag.GPSLongitude,
-                    new[] { new Rational(122), new Rational(19), new Rational(15) });
-                profile.SetValue(ExifTag.GPSLongitudeRef, "W");
-                profile.SetValue(ExifTag.GPSAltitude, new Rational(12.5));
-                profile.SetValue(ExifTag.GPSAltitudeRef, (byte)1);
-                profile.SetValue(
-                    ExifTag.ExposureBiasValue,
-                    new SignedRational(2, 3));
-                profile.SetValue(ExifTag.FocalLength, new Rational(70));
-                profile.SetValue(ExifTag.FocalLengthIn35mmFilm, (ushort)105);
-                profile.SetValue(ExifTag.ExposureTime, new Rational(10, 3200));
-                profile.SetValue(ExifTag.MeteringMode, (ushort)3);
-                profile.SetValue(ExifTag.WhiteBalance, (ushort)1);
-                profile.SetValue(ExifTag.Flash, (ushort)0x9);
-                source.SetProfile(profile);
-                source.Write(path, MagickFormat.Jpeg);
-            }
-
-            File.SetLastWriteTime(path, modified);
-            var image = new ImageFile(path);
-
-            var metadata = MetadataService.ExtractMetadata(
-                image,
-                new LibRawProcessingService());
-
-            Assert.Equal(600, metadata.PixelWidth);
-            Assert.Equal(400, metadata.PixelHeight);
-            Assert.True(metadata.FileSize > 0);
-            Assert.False(image.MetadataLoaded);
-            Assert.Equal(0, image.PixelWidth);
-            Assert.Equal(modified, metadata.FileModifiedDate);
-            Assert.Equal(47.608333, metadata.GpsLatitude!.Value, 6);
-            Assert.Equal(-122.320833, metadata.GpsLongitude!.Value, 6);
-            Assert.Equal(-12.5, metadata.GpsAltitude);
-            Assert.Equal(2.0 / 3.0, metadata.ExposureBias!.Value, 6);
-            Assert.Equal(70, metadata.FocalLength);
-            Assert.Equal(105, metadata.FocalLengthIn35mmFilm);
-            Assert.Equal("1/320", metadata.ExposureTime);
-            Assert.Equal(3, metadata.MeteringMode);
-            Assert.Equal(1, metadata.WhiteBalanceMode);
-            Assert.Equal(0x9, metadata.FlashValue);
+            var profile = new ExifProfile();
+            profile.SetValue(
+                ExifTag.GPSLatitude,
+                new[] { new Rational(47), new Rational(36), new Rational(30) });
+            profile.SetValue(ExifTag.GPSLatitudeRef, "N");
+            profile.SetValue(
+                ExifTag.GPSLongitude,
+                new[] { new Rational(122), new Rational(19), new Rational(15) });
+            profile.SetValue(ExifTag.GPSLongitudeRef, "W");
+            profile.SetValue(ExifTag.GPSAltitude, new Rational(12.5));
+            profile.SetValue(ExifTag.GPSAltitudeRef, (byte)1);
+            profile.SetValue(
+                ExifTag.ExposureBiasValue,
+                new SignedRational(2, 3));
+            profile.SetValue(ExifTag.FocalLength, new Rational(70));
+            profile.SetValue(ExifTag.FocalLengthIn35mmFilm, (ushort)105);
+            profile.SetValue(ExifTag.ExposureTime, new Rational(10, 3200));
+            profile.SetValue(ExifTag.MeteringMode, (ushort)3);
+            profile.SetValue(ExifTag.WhiteBalance, (ushort)1);
+            profile.SetValue(ExifTag.Flash, (ushort)0x9);
+            source.SetProfile(profile);
+            source.Write(path, MagickFormat.Jpeg);
         }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+
+        File.SetLastWriteTime(path, modified);
+        var image = new ImageFile(path);
+
+        var metadata = MetadataService.ExtractMetadata(
+            image,
+            new LibRawProcessingService());
+
+        Assert.Equal(600, metadata.PixelWidth);
+        Assert.Equal(400, metadata.PixelHeight);
+        Assert.True(metadata.FileSize > 0);
+        Assert.False(image.MetadataLoaded);
+        Assert.Equal(0, image.PixelWidth);
+        Assert.Equal(modified, metadata.FileModifiedDate);
+        Assert.Equal(47.608333, metadata.GpsLatitude!.Value, 6);
+        Assert.Equal(-122.320833, metadata.GpsLongitude!.Value, 6);
+        Assert.Equal(-12.5, metadata.GpsAltitude);
+        Assert.Equal(2.0 / 3.0, metadata.ExposureBias!.Value, 6);
+        Assert.Equal(70, metadata.FocalLength);
+        Assert.Equal(105, metadata.FocalLengthIn35mmFilm);
+        Assert.Equal("1/320", metadata.ExposureTime);
+        Assert.Equal(3, metadata.MeteringMode);
+        Assert.Equal(1, metadata.WhiteBalanceMode);
+        Assert.Equal(0x9, metadata.FlashValue);
     }
 
     [Fact]
@@ -147,64 +138,57 @@ public sealed class MetadataServiceTests
     [Fact]
     public void ExtractMetadata_RawPathAppliesExifSupplement()
     {
-        var directory = Path.Combine(
-            Path.GetTempPath(), $"HappyPhotonRawBias_{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "image.dng");
-        try
+        using var directory = new TemporaryDirectory("raw-bias");
+        var path = Path.Combine(directory.Path, "image.dng");
+
+        using (var source = new MagickImage(MagickColors.Green, 20, 10))
         {
-            using (var source = new MagickImage(MagickColors.Green, 20, 10))
+            var profile = new ExifProfile();
+            profile.SetValue(
+                ExifTag.ExposureBiasValue,
+                new SignedRational(-1, 3));
+            profile.SetValue(ExifTag.FocalLengthIn35mmFilm, (ushort)999);
+            source.SetProfile(profile);
+            source.Write(path, MagickFormat.Jpeg);
+        }
+
+        var raw = new FixedRawService(new RawMetadata
+        {
+            PixelWidth = 6000,
+            PixelHeight = 4000,
+            ExposureTime = 0.0031250001,
+            FocalLengthIn35mmFilm = 85,
+            GpsLatitude = 10,
+            GpsLongitude = 20,
+            GpsAltitude = 30
+        });
+
+        var supplementReads = 0;
+        var metadata = MetadataService.ExtractMetadata(
+            new ImageFile(path),
+            raw,
+            supplementPath =>
             {
-                var profile = new ExifProfile();
-                profile.SetValue(
-                    ExifTag.ExposureBiasValue,
-                    new SignedRational(-1, 3));
-                profile.SetValue(ExifTag.FocalLengthIn35mmFilm, (ushort)999);
-                source.SetProfile(profile);
-                source.Write(path, MagickFormat.Jpeg);
-            }
-            var raw = new FixedRawService(new RawMetadata
-            {
-                PixelWidth = 6000,
-                PixelHeight = 4000,
-                ExposureTime = 0.0031250001,
-                FocalLengthIn35mmFilm = 85,
-                GpsLatitude = 10,
-                GpsLongitude = 20,
-                GpsAltitude = 30
+                supplementReads++;
+                Assert.Equal(path, supplementPath);
+                return new MetadataService.RawExifSupplement(
+                    -1.0 / 3.0,
+                    MeteringMode: 3,
+                    WhiteBalanceMode: 1,
+                    FlashValue: 1);
             });
 
-            var supplementReads = 0;
-            var metadata = MetadataService.ExtractMetadata(
-                new ImageFile(path),
-                raw,
-                supplementPath =>
-                {
-                    supplementReads++;
-                    Assert.Equal(path, supplementPath);
-                    return new MetadataService.RawExifSupplement(
-                        -1.0 / 3.0,
-                        MeteringMode: 3,
-                        WhiteBalanceMode: 1,
-                        FlashValue: 1);
-                });
-
-            Assert.Equal(6000, metadata.PixelWidth);
-            Assert.Equal("1/320", metadata.ExposureTime);
-            Assert.Equal(1, supplementReads);
-            Assert.Equal(-1.0 / 3.0, metadata.ExposureBias!.Value, 6);
-            Assert.Equal(3, metadata.MeteringMode);
-            Assert.Equal(1, metadata.WhiteBalanceMode);
-            Assert.Equal(1, metadata.FlashValue);
-            Assert.Equal(85, metadata.FocalLengthIn35mmFilm);
-            Assert.Equal(10, metadata.GpsLatitude);
-            Assert.Equal(20, metadata.GpsLongitude);
-            Assert.Equal(30, metadata.GpsAltitude);
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        Assert.Equal(6000, metadata.PixelWidth);
+        Assert.Equal("1/320", metadata.ExposureTime);
+        Assert.Equal(1, supplementReads);
+        Assert.Equal(-1.0 / 3.0, metadata.ExposureBias!.Value, 6);
+        Assert.Equal(3, metadata.MeteringMode);
+        Assert.Equal(1, metadata.WhiteBalanceMode);
+        Assert.Equal(1, metadata.FlashValue);
+        Assert.Equal(85, metadata.FocalLengthIn35mmFilm);
+        Assert.Equal(10, metadata.GpsLatitude);
+        Assert.Equal(20, metadata.GpsLongitude);
+        Assert.Equal(30, metadata.GpsAltitude);
     }
 
     [Fact]
@@ -301,41 +285,31 @@ public sealed class MetadataServiceTests
     [Fact]
     public async Task HydrationDeferral_RemainsUnloadedAndRetryable()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-metadata-hydration-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
-        var path = Path.Combine(root, "photo.dng");
+        using var root = new TemporaryDirectory("metadata-hydration");
+        var path = Path.Combine(root.Path, "photo.dng");
         await File.WriteAllBytesAsync(path, [1]);
-        try
-        {
-            var availability = new TestSourceAvailabilityService(
-                SourceAvailability.RequiresHydration);
-            var raw = new CountingRawService();
-            var service = new MetadataService(
-                raw,
-                availability,
-                action =>
-                {
-                    action();
-                    return Task.CompletedTask;
-                });
-            var image = new ImageFile(path);
+        var availability = new TestSourceAvailabilityService(
+            SourceAvailability.RequiresHydration);
+        var raw = new CountingRawService();
+        var service = new MetadataService(
+            raw,
+            availability,
+            action =>
+            {
+                action();
+                return Task.CompletedTask;
+            });
+        var image = new ImageFile(path);
 
-            var deferred = await service.LoadAsync(image);
-            availability.Availability = SourceAvailability.AvailableLocally;
-            var loaded = await service.LoadAsync(image);
+        var deferred = await service.LoadAsync(image);
+        availability.Availability = SourceAvailability.AvailableLocally;
+        var loaded = await service.LoadAsync(image);
 
-            Assert.Equal(MetadataLoadStatus.DeferredForHydration, deferred);
-            Assert.Equal(MetadataLoadStatus.Loaded, loaded);
-            Assert.Equal(1, raw.ExtractCount);
-            Assert.True(image.MetadataLoaded);
-            Assert.Equal(4000, image.PixelWidth);
-        }
-        finally
-        {
-            Directory.Delete(root, recursive: true);
-        }
+        Assert.Equal(MetadataLoadStatus.DeferredForHydration, deferred);
+        Assert.Equal(MetadataLoadStatus.Loaded, loaded);
+        Assert.Equal(1, raw.ExtractCount);
+        Assert.True(image.MetadataLoaded);
+        Assert.Equal(4000, image.PixelWidth);
     }
 
     private sealed class SingleThreadActionDispatcher : IDisposable

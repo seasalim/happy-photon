@@ -6,8 +6,9 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogCacheStampTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(), $"happy-photon-stamp-{Guid.NewGuid():N}");
+    private readonly TemporaryDirectory _directory = new("stamp");
+
+    private string Root => _directory.Path;
 
     [Fact]
     public async Task MismatchedCatalogStamp_ClearsKnownTiers()
@@ -16,7 +17,7 @@ public sealed class CatalogCacheStampTests : IDisposable
         using (var catalog = new CatalogService())
         {
             await catalog.InitializeAsync(locations);
-            await catalog.GetOrCreateImageAsync(Path.Combine(_root, "one.jpg"));
+            await catalog.GetOrCreateImageAsync(Path.Combine(Root, "one.jpg"));
         }
         var stale = Path.Combine(locations.AssetsRoot, "thumbs", "00", "stale.jpg");
         Directory.CreateDirectory(Path.GetDirectoryName(stale)!);
@@ -78,10 +79,10 @@ public sealed class CatalogCacheStampTests : IDisposable
         using var catalog = new CatalogService();
         await catalog.InitializeAsync(locations);
 
-        await catalog.GetOrCreateImageAsync(Path.Combine(_root, "one.jpg"));
+        await catalog.GetOrCreateImageAsync(Path.Combine(Root, "one.jpg"));
         Assert.Equal(1, ReadStamp(locations).MaxImageId);
         await catalog.LoadOrCreateImageStatesAsync(
-            [Path.Combine(_root, "two.jpg"), Path.Combine(_root, "three.jpg")]);
+            [Path.Combine(Root, "two.jpg"), Path.Combine(Root, "three.jpg")]);
 
         Assert.Equal(3, ReadStamp(locations).MaxImageId);
     }
@@ -92,7 +93,7 @@ public sealed class CatalogCacheStampTests : IDisposable
         var locations = CreateLocations();
         using var catalog = new CatalogService();
         await catalog.InitializeAsync(locations);
-        var path = Path.Combine(_root, "existing.jpg");
+        var path = Path.Combine(Root, "existing.jpg");
         await catalog.GetOrCreateImageAsync(path);
         var stampPath = Path.Combine(locations.AssetsRoot, ".catalog-stamp");
         File.SetLastWriteTimeUtc(stampPath, new DateTime(2020, 1, 2, 3, 4, 5,
@@ -111,9 +112,9 @@ public sealed class CatalogCacheStampTests : IDisposable
         using (var catalog = new CatalogService())
         {
             await catalog.InitializeAsync(locations);
-            await catalog.GetOrCreateImageAsync(Path.Combine(_root, "one.jpg"));
+            await catalog.GetOrCreateImageAsync(Path.Combine(Root, "one.jpg"));
             var newest = await catalog.GetOrCreateImageAsync(
-                Path.Combine(_root, "two.jpg"));
+                Path.Combine(Root, "two.jpg"));
             await catalog.DeleteImageAsync(newest);
         }
         var asset = Path.Combine(locations.AssetsRoot, "thumbs", "00", "keep.jpg");
@@ -129,7 +130,7 @@ public sealed class CatalogCacheStampTests : IDisposable
     [Fact]
     public async Task LegacyPairing_BootstrapsMissingStampWithoutClearingCache()
     {
-        var root = Path.Combine(_root, "legacy");
+        var root = Path.Combine(Root, "legacy");
         AppDataRootOwnership.Claim(root);
         var locations = new AppDataLocations(
             root, root, AppDataLocationOrigin.AdoptedDefault,
@@ -149,7 +150,7 @@ public sealed class CatalogCacheStampTests : IDisposable
     [Fact]
     public async Task EstablishedLegacyPairing_ClearsWhenStampLaterDisappears()
     {
-        var root = Path.Combine(_root, "established-legacy");
+        var root = Path.Combine(Root, "established-legacy");
         AppDataRootOwnership.Claim(root);
         var locations = new AppDataLocations(
             root, root, AppDataLocationOrigin.AdoptedDefault,
@@ -172,8 +173,8 @@ public sealed class CatalogCacheStampTests : IDisposable
 
     private AppDataLocations CreateLocations()
     {
-        var catalog = Path.Combine(_root, "catalog");
-        var cache = Path.Combine(_root, "cache");
+        var catalog = Path.Combine(Root, "catalog");
+        var cache = Path.Combine(Root, "cache");
         AppDataRootOwnership.Claim(catalog);
         AppDataRootOwnership.Claim(cache);
         return new AppDataLocations(
@@ -186,8 +187,5 @@ public sealed class CatalogCacheStampTests : IDisposable
             Path.Combine(locations.AssetsRoot, ".catalog-stamp")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
-    }
+    public void Dispose() => _directory.Dispose();
 }

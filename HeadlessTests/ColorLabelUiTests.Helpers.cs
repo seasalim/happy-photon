@@ -6,8 +6,6 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using HappyPhoton.Models;
-using HappyPhoton.Services;
-using HappyPhoton.ViewModels;
 using HappyPhoton.Views;
 
 namespace HappyPhoton.Tests;
@@ -32,12 +30,4 @@ public sealed partial class ColorLabelUiTests
         window.MouseUp(point, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
     }
-
-    private static string NewRoot() =>
-        Directory.CreateDirectory(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-label-ui-{Guid.NewGuid():N}")).FullName;
-
-    private static MainWindowViewModel NewViewModel(CatalogService catalog) =>
-        new(catalog, baseLoader: null, loadMetadataAsync: _ => Task.CompletedTask);
 }

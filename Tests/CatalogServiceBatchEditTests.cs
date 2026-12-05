@@ -6,16 +6,14 @@ namespace HappyPhoton.Tests;
 
 public sealed class CatalogServiceBatchEditTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonBatchEdit_{Guid.NewGuid():N}");
+    private readonly CatalogVmFixture _fx = new("batch-edit");
 
     [Fact]
     public async Task SaveEditSettingsBatchAsync_CommitsAllUpdates()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
-        var firstPath = Path.Combine(_tempDirectory, "first.jpg");
-        var secondPath = Path.Combine(_tempDirectory, "second.jpg");
+        using var service = await _fx.CreateCatalogAsync();
+        var firstPath = _fx.Path("first.jpg");
+        var secondPath = _fx.Path("second.jpg");
         var firstId = await service.GetOrCreateImageAsync(firstPath);
         var secondId = await service.GetOrCreateImageAsync(secondPath);
 
@@ -50,10 +48,9 @@ public sealed class CatalogServiceBatchEditTests : IDisposable
     [Fact]
     public async Task SaveEditSettingsBatchAsync_RollsBackWhenAnyImageIsMissing()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
-        var firstPath = Path.Combine(_tempDirectory, "first.jpg");
-        var secondPath = Path.Combine(_tempDirectory, "second.jpg");
+        using var service = await _fx.CreateCatalogAsync();
+        var firstPath = _fx.Path("first.jpg");
+        var secondPath = _fx.Path("second.jpg");
         var firstId = await service.GetOrCreateImageAsync(firstPath);
         var secondId = await service.GetOrCreateImageAsync(secondPath);
         await service.SaveEditSettingsAsync(firstId, new EditSettings { Exposure = 0.5 });
@@ -75,19 +72,12 @@ public sealed class CatalogServiceBatchEditTests : IDisposable
     [Fact]
     public async Task SaveEditSettingsBatchAsync_EmptyBatchIsNoOp()
     {
-        using var service = new CatalogService(_tempDirectory);
-        await service.InitializeAsync();
+        using var service = await _fx.CreateCatalogAsync();
 
         await service.SaveEditSettingsBatchAsync(Array.Empty<CatalogEditSettingsUpdate>());
 
         Assert.Empty(await service.LoadImageStatesAsync(Array.Empty<string>()));
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    public void Dispose() => _fx.Dispose();
 }

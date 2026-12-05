@@ -115,11 +115,10 @@ public sealed class WorkspaceModeTests : IDisposable
     }
 
     private MainWindowViewModel CreateViewModel() =>
-        _fx.CreateViewModel(
+        _fx.CreateQuietViewModel(
             _fx.CreateCatalog(),
             new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
+            new TestSourceAvailabilityService(
                 SourceAvailability.AvailableLocally));
 
     public void Dispose() => _fx.Dispose();

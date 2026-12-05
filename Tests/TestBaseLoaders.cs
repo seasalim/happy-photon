@@ -3,22 +3,41 @@ using HappyPhoton.Services;
 
 namespace HappyPhoton.Tests;
 
+// Never yields an image, and counts preview and full decodes.
 internal sealed class NullBaseLoader(
     BaseImageLoadFailure failure = BaseImageLoadFailure.DecodeFailed)
     : IBaseImageLoader
 {
+    private int _previewLoads;
+    private int _fullLoads;
+
+    public int PreviewLoads => Volatile.Read(ref _previewLoads);
+
+    public int FullLoads => Volatile.Read(ref _fullLoads);
+
+    public int LoadCount => PreviewLoads + FullLoads;
+
     public bool CanLoad(ImageFile file) => true;
 
     public BaseImageLoadOutcome LoadPreviewBaseWithOutcome(
         ImageFile file,
         BaseDecodeSettings decode,
-        CancellationToken cancellationToken) =>
-        BaseImageLoadOutcome.Failed(failure);
+        CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _previewLoads);
+
+        return BaseImageLoadOutcome.Failed(failure);
+    }
 
     public BaseImage? LoadFullBase(
         ImageFile file,
         BaseDecodeSettings decode,
-        CancellationToken cancellationToken) => null;
+        CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _fullLoads);
+
+        return null;
+    }
 }
 
 internal static class TestEditSettingsFactory

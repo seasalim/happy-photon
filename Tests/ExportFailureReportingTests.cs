@@ -181,21 +181,7 @@ public sealed class ExportFailureReportingTests : IDisposable
             CancellationToken cancellationToken) =>
             file != successfulImage
                 ? null
-                : new BaseImage(
-                    new MagickImage(MagickColors.Orange, 16, 16),
-                    new BaseImageInfo(
-                        BaseSourceKind.Standard,
-                        false,
-                        decode,
-                        null,
-                        null,
-                        6504,
-                        0,
-                        false,
-                        null,
-                        1,
-                        16,
-                        16));
+                : TestBaseImages.Solid(decode, MagickColors.Orange, 16, 16);
     }
 
     private sealed class RecordingProgress :

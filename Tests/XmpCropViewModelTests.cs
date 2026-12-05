@@ -141,13 +141,7 @@ public sealed class XmpCropViewModelTests : IDisposable
         await catalog.SetAppSettingAsync(
             MainWindowViewModel.XmpSidecarModeKey,
             XmpSidecarMode.ReadWrite.ToString());
-        var vm = _fixture.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fixture.CreateDevelopViewModel(catalog);
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
         await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);

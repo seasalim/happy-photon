@@ -292,11 +292,7 @@ public sealed class FullScreenSelectionTests : IDisposable
     private MainWindowViewModel CreateViewModel(
         IBaseImageLoader loader,
         ISourceAvailabilityService? availabilityService = null) =>
-        _fx.CreateViewModel(
-            _catalog,
-            loader,
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: availabilityService);
+        _fx.CreateQuietViewModel(_catalog, loader, availabilityService);
 
     private List<ImageFile> CreateImages(int count, string prefix = "image") =>
         Enumerable.Range(0, count)

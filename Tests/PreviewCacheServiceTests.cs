@@ -7,8 +7,8 @@ namespace HappyPhoton.Tests;
 
 public sealed class PreviewCacheServiceTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonPreviewCache_{Guid.NewGuid():N}");
+    // Created on first use by the tests that write sources, as the root always was.
+    private CatalogVmFixture? _fx;
 
     [Fact]
     public void DisplayFloorClippingUsesCachedBgraCodes()
@@ -34,7 +34,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task QueueSaveToCache_PersistsJpegAtomically(bool encoded)
     {
         var sourcePath = CreateSource("source.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var recorder = new CullPerfRecorder();
         var cache = new PreviewCacheService(catalog) { CullPerf = recorder };
         var imageFile = new ImageFile(sourcePath) { CatalogId = 1 };
@@ -74,7 +74,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
         var secondSource = CreateSource("second.jpg");
         var processingGate = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var recorder = new CullPerfRecorder();
         var cache = new PreviewCacheService(
             catalog, 1, processingGate.Task, TimeSpan.FromSeconds(5)) { CullPerf = recorder };
@@ -110,7 +110,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
         var sourcePath = CreateSource("source.jpg");
         var processingGate = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var recorder = new CullPerfRecorder();
         var cache = new PreviewCacheService(
             catalog, 2, processingGate.Task, TimeSpan.FromSeconds(5)) { CullPerf = recorder };
@@ -132,7 +132,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task LoadRenderedPreview_ReturnsImageAndSettingsHash()
     {
         var sourcePath = CreateSource("source.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var cache = new PreviewCacheService(catalog);
         var imageFile = new ImageFile(sourcePath) { CatalogId = 1 };
         using var preview = new MagickImage(MagickColors.Purple, 20, 10);
@@ -152,7 +152,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task LoadRenderedPreview_ReturnsPersistedRenderIdentity(bool encoded)
     {
         var sourcePath = CreateSource("identity.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "identity"));
+        using var catalog = Fx.CreateCatalog("identity");
         var cache = new PreviewCacheService(catalog);
         var imageFile = new ImageFile(sourcePath) { CatalogId = 1 };
         using var preview = new MagickImage(MagickColors.Purple, 20, 10);
@@ -182,7 +182,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task QueueSaveToCache_CompletesRejectedWrites(string reason, bool encoded)
     {
         var source = CreateSource("rejected.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         await using var cache = new PreviewCacheService(catalog);
         var image = new ImageFile(source) { CatalogId = reason == "invalid-id" ? 0 : 1 };
         using var pixels = new MagickImage(MagickColors.Blue, 32, 24);
@@ -203,7 +203,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task QueueSaveToCache_CompletesChannelRejectionDuringShutdown(bool encoded)
     {
         var source = CreateSource("rejected.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         SettingsHashedCacheWriter? writer = null;
         Task? disposal = null;
         writer = new SettingsHashedCacheWriter(catalog, id =>
@@ -231,7 +231,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task QueueSaveToCache_CompletesSaveExceptionAsDropped(bool encoded)
     {
         var source = CreateSource("exception.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var cache = new PreviewCacheService(catalog, 1, release.Task, TimeSpan.Zero);
         var image = new ImageFile(source) { CatalogId = 1 };
@@ -252,7 +252,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     {
         var source = CreateSource("largest.jpg");
         File.SetLastWriteTimeUtc(source, DateTime.UtcNow.AddMinutes(-1));
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         using var gate = new SemaphoreSlim(0);
         await using var writer = new SettingsHashedCacheWriter(catalog,
             catalog.GetRenderedThumbnailPath, 85, versionedDimensionMetadata: true,
@@ -279,7 +279,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task DisposeAsync_CompletesOutstandingOutcomesWithoutReleasingWriter(bool inHand, bool encoded)
     {
         var source = CreateSource("shutdown.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var recorder = new CullPerfRecorder();
         var cache = new PreviewCacheService(catalog, 2,
@@ -323,7 +323,7 @@ public sealed class PreviewCacheServiceTests : IDisposable
     public async Task EncodedWrite_RejectsVersionedDimensionMetadata()
     {
         var source = CreateSource("versioned.jpg");
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         await using var writer = new SettingsHashedCacheWriter(catalog,
             catalog.GetRenderedThumbnailPath, 85, versionedDimensionMetadata: true);
         using var pixels = new MagickImage(MagickColors.Blue, 32, 24);
@@ -350,20 +350,15 @@ public sealed class PreviewCacheServiceTests : IDisposable
 
     private string CreateSource(string name)
     {
-        Directory.CreateDirectory(_tempDirectory);
-        var path = Path.Combine(_tempDirectory, name);
+        var path = Fx.Path(name);
         File.WriteAllBytes(path, [1, 2, 3]);
         // Cache validity requires a newer timestamp, independent of filesystem resolution.
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-1));
         return path;
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    private CatalogVmFixture Fx => _fx ??= new("preview-cache");
+
+    public void Dispose() => _fx?.Dispose();
 
 }

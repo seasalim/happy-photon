@@ -9,9 +9,8 @@ namespace HappyPhoton.Tests;
 
 public sealed partial class LocalsViewModelTests
 {
-    private MainWindowViewModel CreateHueVm(CatalogService catalog) => _fixture.CreateViewModel(catalog,
-        new LocalTestLoader(saturated: true), _ => Task.CompletedTask,
-        new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
+    private MainWindowViewModel CreateHueVm(CatalogService catalog) => _fixture.CreateQuietViewModel(catalog,
+        new LocalTestLoader(saturated: true), new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
 
     [AvaloniaFact]
     public async Task HuePickCommitsOncePreservesWidthsAndRestoresMask()

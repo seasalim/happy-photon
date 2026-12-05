@@ -22,9 +22,9 @@ public sealed class BrowseSelectionMenuTests
     [AvaloniaFact]
     public async Task UnflagAndCtrlClick_HandleMixedSelection()
     {
-        using var catalog = new CatalogService(NewRoot());
-        await catalog.InitializeAsync();
-        await using var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("selection-menu");
+        using var catalog = await fx.CreateCatalogAsync();
+        await using var vm = fx.CreateQuietViewModel(catalog);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var images = new[]
         {
@@ -194,10 +194,9 @@ public sealed class BrowseSelectionMenuTests
     [AvaloniaFact]
     public async Task DeleteVersionContextMenu_UsesConfirmationAndCancelKeepsVersion()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await catalog.InitializeAsync();
-        var path = Path.Combine(root, "versioned.jpg");
+        using var fx = new CatalogVmFixture("selection-menu");
+        using var catalog = await fx.CreateCatalogAsync("catalog");
+        var path = fx.Path("versioned.jpg");
         await File.WriteAllBytesAsync(path, [1]);
         var primaryId = await catalog.GetOrCreateImageAsync(path);
         var secondState = (await catalog.CreateVersionAsync(primaryId))!;
@@ -212,10 +211,7 @@ public sealed class BrowseSelectionMenuTests
             Version = secondState.Version,
             VersionCount = 2
         };
-        await using var vm = new MainWindowViewModel(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
+        await using var vm = fx.CreateQuietViewModel(catalog);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         vm.Browse.SetImages([primary, second]);
         vm.SelectedImage = second;
@@ -293,10 +289,11 @@ public sealed class BrowseSelectionMenuTests
     }
 
     [AvaloniaFact]
-    public void BrowseActions_MenuOwnsSelectionActionsAndTracksSelectionState()
+    public async Task BrowseActions_MenuOwnsSelectionActionsAndTracksSelectionState()
     {
-        using var catalog = new CatalogService(NewRoot());
-        var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("selection-menu");
+        using var catalog = fx.CreateCatalog();
+        await using var vm = fx.CreateQuietViewModel(catalog);
         var image = new ImageFile(Path.Combine(Path.GetTempPath(), "selection-menu.jpg"));
         vm.Browse.SetImages([image]);
         var control = new BrowseGridView { DataContext = vm };
@@ -385,14 +382,14 @@ public sealed class BrowseSelectionMenuTests
     [AvaloniaFact]
     public async Task SelectionKeyBindings_AreSymmetricInDevelopAndFullScreen()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(root);
-        await using var vm = NewViewModel(catalog);
+        using var fx = new CatalogVmFixture("selection-menu");
+        using var catalog = fx.CreateCatalog();
+        await using var vm = fx.CreateQuietViewModel(catalog);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var images = new[]
         {
-            new ImageFile(Path.Combine(root, "first.jpg")),
-            new ImageFile(Path.Combine(root, "second.jpg"))
+            new ImageFile(fx.Path("first.jpg")),
+            new ImageFile(fx.Path("second.jpg"))
         };
         vm.Browse.SetImages(images);
         vm.IsDevelopMode = true;
@@ -437,12 +434,4 @@ public sealed class BrowseSelectionMenuTests
             "Deselect all visible images",
             organize.Entries[selectAllIndex + 1].Action);
     }
-
-    private static string NewRoot() =>
-        Directory.CreateDirectory(Path.Combine(
-            Path.GetTempPath(),
-            $"happy-photon-selection-menu-{Guid.NewGuid():N}")).FullName;
-
-    private static MainWindowViewModel NewViewModel(CatalogService catalog) =>
-        new(catalog, baseLoader: null, loadMetadataAsync: _ => Task.CompletedTask);
 }

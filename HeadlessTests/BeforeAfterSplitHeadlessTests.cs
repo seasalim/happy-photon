@@ -413,18 +413,6 @@ public sealed partial class BeforeAfterSplitHeadlessTests : IDisposable
             uint height) =>
             new(
                 new MagickImage(MagickColors.Gray, width, height),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    1280,
-                    960));
+                TestBaseImages.Info(decode, 1280, 960));
     }
 }

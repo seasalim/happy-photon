@@ -218,11 +218,11 @@ public sealed class ColorAssessmentViewTests
     [AvaloniaFact]
     public async Task MainWindow_ToggleRefitsAndEntryPointsStayBound()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var vm = CreateViewModel(catalog);
+        using var fx = new CatalogVmFixture("assessment-view");
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
         using var bitmap = LoadBitmap();
-        var image = new ImageFile(Path.Combine(root, "photo.jpg"));
+        var image = new ImageFile(fx.Path("photo.jpg"));
         vm.SelectedImage = image;
         vm.IsDevelopMode = true;
         vm.PreviewImage = bitmap;
@@ -269,18 +269,17 @@ public sealed class ColorAssessmentViewTests
         {
             vm.PreviewImage = null;
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
     [AvaloniaFact]
     public async Task FullScreenRoundTrip_FitsOnlyActiveViewer()
     {
-        var root = NewRoot();
-        using var catalog = new CatalogService(Path.Combine(root, "catalog"));
-        await using var vm = CreateViewModel(catalog);
+        using var fx = new CatalogVmFixture("assessment-view");
+        using var catalog = fx.CreateCatalog("catalog");
+        await using var vm = fx.CreateQuietViewModel(catalog);
         using var bitmap = LoadBitmap();
-        vm.SelectedImage = new ImageFile(Path.Combine(root, "photo.jpg"));
+        vm.SelectedImage = new ImageFile(fx.Path("photo.jpg"));
         vm.IsDevelopMode = true;
         vm.PreviewImage = bitmap;
         var window = new MainWindow();
@@ -310,7 +309,6 @@ public sealed class ColorAssessmentViewTests
         {
             vm.PreviewImage = null;
             windowScope.Dispose();
-            Directory.Delete(root, recursive: true);
         }
     }
 
@@ -368,14 +366,4 @@ public sealed class ColorAssessmentViewTests
     private static Bitmap LoadBitmap() => new(Path.Combine(
         GoldenTestPaths.AssetDirectory,
         "srgb-reference.jpg"));
-
-    private static string NewRoot() => Directory.CreateDirectory(Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-assessment-view-{Guid.NewGuid():N}")).FullName;
-
-    private static MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        new(
-            catalog,
-            baseLoader: null,
-            loadMetadataAsync: _ => Task.CompletedTask);
 }

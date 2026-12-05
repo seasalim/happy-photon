@@ -22,7 +22,7 @@ public sealed class CompareViewTests : IDisposable
         bool expected)
     {
         using var catalog = await _fx.CreateUniqueCatalogAsync();
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog, new NullBaseLoader());
         var images = CreateImages(5);
         vm.Browse.SetImages(images);
         vm.SelectedImage = images[0];
@@ -40,7 +40,7 @@ public sealed class CompareViewTests : IDisposable
     public async Task Entry_SnapshotsMembership(int count)
     {
         using var catalog = await _fx.CreateUniqueCatalogAsync();
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog, new NullBaseLoader());
         var images = CreateImages(count);
         vm.Browse.SetImages(images);
         foreach (var image in images) vm.ToggleImageSelection(image);
@@ -59,7 +59,7 @@ public sealed class CompareViewTests : IDisposable
     public async Task Assessments_TargetPinnedActivePaneAcrossFilterRefresh()
     {
         using var catalog = await _fx.CreateUniqueCatalogAsync();
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog, new NullBaseLoader());
         var images = await CreateCatalogImagesAsync(catalog, 4);
         foreach (var image in images)
         {
@@ -99,7 +99,7 @@ public sealed class CompareViewTests : IDisposable
     public async Task Navigation_UsesSnapshotWhenActivePaneIsFilteredOut()
     {
         using var catalog = await _fx.CreateUniqueCatalogAsync();
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog, new NullBaseLoader());
         var images = await CreateCatalogImagesAsync(catalog, 3);
         foreach (var image in images)
         {
@@ -128,7 +128,7 @@ public sealed class CompareViewTests : IDisposable
     public async Task DestructiveAndFileCommands_HaveNoCompareTargets()
     {
         using var catalog = await _fx.CreateUniqueCatalogAsync();
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateQuietViewModel(catalog, new NullBaseLoader());
         var images = await CreateCatalogImagesAsync(catalog, 2);
         vm.Browse.SetImages(images);
         foreach (var image in images) vm.ToggleImageSelection(image);
@@ -199,10 +199,7 @@ public sealed class CompareViewTests : IDisposable
     {
         using var catalog = await _fx.CreateUniqueCatalogAsync();
         var loader = new TrackingFullBaseLoader();
-        await using var vm = _fx.CreateViewModel(
-            catalog,
-            loader,
-            _ => Task.CompletedTask);
+        await using var vm = _fx.CreateQuietViewModel(catalog, loader);
         var images = CreateImages(2);
         foreach (var image in images)
         {
@@ -295,12 +292,6 @@ public sealed class CompareViewTests : IDisposable
     }
 
     public void Dispose() => _fx.Dispose();
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog) =>
-        _fx.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            _ => Task.CompletedTask);
 
     private ImageFile[] CreateImages(int count) =>
         Enumerable.Range(0, count)

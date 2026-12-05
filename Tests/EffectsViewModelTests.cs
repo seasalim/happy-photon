@@ -1,6 +1,4 @@
 using HappyPhoton.Models;
-using HappyPhoton.Services;
-using HappyPhoton.ViewModels;
 using Xunit;
 
 namespace HappyPhoton.Tests;
@@ -14,7 +12,7 @@ public sealed class EffectsViewModelTests : IDisposable
     public async Task EffectsEdits_CanonicalizeResetUndoAndRedo()
     {
         using var catalog = await _fx.CreateCatalogAsync("catalog");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         var image = new ImageFile(_fx.Path("photo.jpg"));
         vm.SelectedImage = image;
 
@@ -56,7 +54,7 @@ public sealed class EffectsViewModelTests : IDisposable
     public async Task InactiveLatentState_IsSessionOnlyAndResetsOnSelectionChange()
     {
         using var catalog = _fx.CreateCatalog("latent");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         var first = new ImageFile(_fx.Path("first.jpg"));
         var second = new ImageFile(_fx.Path("second.jpg"));
         vm.SelectedImage = first;
@@ -75,7 +73,7 @@ public sealed class EffectsViewModelTests : IDisposable
     public async Task CopyPasteAndPreset_TransferDeepClonedEffects()
     {
         using var catalog = await _fx.CreateCatalogAsync("transfer");
-        await using var vm = CreateViewModel(catalog);
+        await using var vm = _fx.CreateDevelopViewModel(catalog);
         await vm.PresetService.UseDirectoryAsync(_fx.Path("presets"));
         var source = new ImageFile(_fx.Path("source.jpg"));
         var target = new ImageFile(_fx.Path("target.jpg"));
@@ -105,18 +103,6 @@ public sealed class EffectsViewModelTests : IDisposable
         Assert.Equal(32, source.EditSettings.Effects!.Vignette);
         Assert.Equal(21, source.EditSettings.Effects.Grain);
         Assert.NotSame(preset.Settings.Effects, source.EditSettings.Effects);
-    }
-
-    private MainWindowViewModel CreateViewModel(CatalogService catalog)
-    {
-        var vm = _fx.CreateViewModel(
-            catalog,
-            new NullBaseLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
-        return vm;
     }
 
     public void Dispose() => _fx.Dispose();

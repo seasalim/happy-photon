@@ -35,10 +35,9 @@ internal sealed class PasteGateLoader(IBaseImageLoader? inner = null) : IBaseIma
             : inner.LoadFullBase(file, decode, cancellationToken);
     }
 
-    private static BaseImage Create(ImageFile file, BaseDecodeSettings decode) => new(
-        new MagickImage(MagickColors.Gray, 64, 48) { ColorSpace = ColorSpace.RGB },
-        new BaseImageInfo(file.IsRaw ? BaseSourceKind.RawLibRaw : BaseSourceKind.Standard,
-            file.IsRaw, decode, null, null, 6504, 0, false, null, 1, 64, 48));
+    private static BaseImage Create(ImageFile file, BaseDecodeSettings decode) =>
+        TestBaseImages.Solid(decode, MagickColors.Gray, 64, 48, ColorSpace.RGB,
+            file.IsRaw ? BaseSourceKind.RawLibRaw : BaseSourceKind.Standard, file.IsRaw);
 }
 
 internal static class PasteGateSupport

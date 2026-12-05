@@ -7,11 +7,9 @@ namespace HappyPhoton.Tests;
 
 public sealed class ExportJobContractTests : IDisposable
 {
-    private readonly string _root = Path.Combine(
-        Path.GetTempPath(),
-        $"happy-photon-export-job-{Guid.NewGuid():N}");
+    private readonly TemporaryDirectory _directory = new("export-job");
 
-    public ExportJobContractTests() => Directory.CreateDirectory(_root);
+    private string Root => _directory.Path;
 
     [Fact]
     public async Task ExportBatch_SettingsMutationAfterStartCannotChangeOutputs()
@@ -19,8 +17,8 @@ public sealed class ExportJobContractTests : IDisposable
         var sourcePath = Path.Combine(
             GoldenTestPaths.AssetDirectory,
             "srgb-exif-gps-orientation-6.jpg");
-        var expectedFolder = Path.Combine(_root, "expected");
-        var actualFolder = Path.Combine(_root, "actual");
+        var expectedFolder = Path.Combine(Root, "expected");
+        var actualFolder = Path.Combine(Root, "actual");
         var expectedSettings = CreateSnapshotSettings(expectedFolder);
         var actualSettings = CreateSnapshotSettings(actualFolder);
 
@@ -28,7 +26,7 @@ public sealed class ExportJobContractTests : IDisposable
             .ExportBatchAsync([new ImageFile(sourcePath)], expectedSettings);
         var loader = new CallbackBaseLoader(new StandardBaseLoader(), () =>
         {
-            actualSettings.OutputFolder = Path.Combine(_root, "mutated");
+            actualSettings.OutputFolder = Path.Combine(Root, "mutated");
             actualSettings.Quality = 1;
             actualSettings.Format = ExportFormat.Png;
             actualSettings.OutputColorSpace = OutputColorSpace.Srgb;
@@ -57,7 +55,7 @@ public sealed class ExportJobContractTests : IDisposable
                 File.ReadAllBytes(Path.Combine(actualFolder, relativePath)));
         }
 
-        Assert.False(Directory.Exists(Path.Combine(_root, "mutated")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "mutated")));
         using var hiRes = new MagickImage(Path.Combine(
             actualFolder,
             "hi-res",
@@ -80,7 +78,7 @@ public sealed class ExportJobContractTests : IDisposable
     public async Task ExportBatch_ReportsEachTargetAndSharesCaptureRender()
     {
         var sourcePath = WriteSourceImage("source.png");
-        var outputFolder = Path.Combine(_root, "partial");
+        var outputFolder = Path.Combine(Root, "partial");
         Directory.CreateDirectory(outputFolder);
         File.WriteAllText(Path.Combine(outputFolder, "web"), "blocks folder");
         var capture = new ImageFile(sourcePath);
@@ -129,7 +127,7 @@ public sealed class ExportJobContractTests : IDisposable
         var loader = new CountingBaseLoader();
         var settings = new ExportSettings
         {
-            OutputFolder = Path.Combine(_root, "none"),
+            OutputFolder = Path.Combine(Root, "none"),
             ExportHiRes = false
         };
 
@@ -144,7 +142,7 @@ public sealed class ExportJobContractTests : IDisposable
     {
         var settings = new ExportSettings
         {
-            OutputFolder = Path.Combine(_root, "progress"),
+            OutputFolder = Path.Combine(Root, "progress"),
             Format = ExportFormat.Png,
             ExportWeb = true,
             ExportSmall = true
@@ -172,7 +170,7 @@ public sealed class ExportJobContractTests : IDisposable
     [Fact]
     public async Task FileCreatedAfterPreflight_IsNotOverwritten()
     {
-        var outputFolder = Path.Combine(_root, "race");
+        var outputFolder = Path.Combine(Root, "race");
         var targetPath = Path.Combine(outputFolder, "race.png");
         var settings = new ExportSettings
         {
@@ -196,17 +194,17 @@ public sealed class ExportJobContractTests : IDisposable
     [Fact]
     public void FailedTargetProjection_PreservesOnlyRequestedSnapshots()
     {
-        var first = new ImageFile(Path.Combine(_root, "a.jpg"))
+        var first = new ImageFile(Path.Combine(Root, "a.jpg"))
         {
             EditSettings = new EditSettings { Exposure = 1 }
         };
-        var second = new ImageFile(Path.Combine(_root, "b.jpg"))
+        var second = new ImageFile(Path.Combine(Root, "b.jpg"))
         {
             EditSettings = new EditSettings { Exposure = 2 }
         };
         var job = new ExportSettings
         {
-            OutputFolder = Path.Combine(_root, "subset")
+            OutputFolder = Path.Combine(Root, "subset")
         }.CreateJob(
             [first, second],
             [new ExportVariant("web", 2048), new ExportVariant("small", 1024)],
@@ -222,13 +220,7 @@ public sealed class ExportJobContractTests : IDisposable
         Assert.Equal(2, subset.GetEditSettings(second).Exposure);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_root))
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     private static ExportSettings CreateSnapshotSettings(string outputFolder) => new()
     {
@@ -263,13 +255,8 @@ public sealed class ExportJobContractTests : IDisposable
         Assert.Equal(expected, Math.Max(image.Width, image.Height));
     }
 
-    private string WriteSourceImage(string name)
-    {
-        var path = Path.Combine(_root, name);
-        using var image = new MagickImage(MagickColors.Orange, 64, 48);
-        image.Write(path);
-        return path;
-    }
+    private string WriteSourceImage(string name) =>
+        TestImages.Write(Path.Combine(Root, name), MagickFormat.Png, MagickColors.Orange, 64, 48);
 
     private sealed class CallbackBaseLoader(
         IBaseImageLoader inner,
@@ -322,21 +309,7 @@ public sealed class ExportJobContractTests : IDisposable
             CancellationToken cancellationToken)
         {
             FullLoadCount++;
-            return new BaseImage(
-                new MagickImage(MagickColors.Orange, 64, 48),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    64,
-                    48));
+            return TestBaseImages.Solid(decode, MagickColors.Orange, 64, 48);
         }
     }
 

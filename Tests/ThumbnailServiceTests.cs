@@ -5,11 +5,9 @@ using Xunit;
 
 namespace HappyPhoton.Tests;
 
-public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaTestFixture>
+public sealed class ThumbnailServiceTests : IClassFixture<AvaloniaTestFixture>
 {
     private readonly AvaloniaTestFixture _fixture;
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonThumbnailTests_{Guid.NewGuid():N}");
 
     public ThumbnailServiceTests(AvaloniaTestFixture fixture)
     {
@@ -20,12 +18,11 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
     public async Task LoadUneditedThumbnailAsync_IgnoresDisplayEdits()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "source.jpg");
+        using var fx = new CatalogVmFixture("thumbnail");
+        var sourcePath = fx.Path("source.jpg");
         TestImages.WriteJpeg(sourcePath, width: 400, height: 200);
 
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await fx.CreateCatalogAsync("catalog");
         await using var imageService = ServiceTestConveniences.CreateImageService(catalog);
         var image = new ImageFile(sourcePath)
         {
@@ -69,12 +66,10 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
                 "HEIC routing test requires an ImageMagick HEIC reader.");
         }
 
-        Directory.CreateDirectory(_tempDirectory);
+        using var fx = new CatalogVmFixture("thumbnail");
         var sourcePath = Path.Combine(
             GoldenTestPaths.AssetDirectory, "reference.heic");
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, "catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await fx.CreateCatalogAsync("catalog");
         var rawService = new RejectingRawProcessingService();
         await using var renderedCache =
             new RenderedThumbnailCacheService(catalog);
@@ -106,15 +101,13 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
     public async Task RawWithoutSafeEmbeddedPreview_DoesNotUseMagickContainerDecode()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "no-preview.dng");
+        using var fx = new CatalogVmFixture("thumbnail");
+        var sourcePath = fx.Path("no-preview.dng");
         using (var source = new MagickImage(MagickColors.Gray, 80, 60))
         {
             source.Write(sourcePath, MagickFormat.Tiff);
         }
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, "raw-no-preview-catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await fx.CreateCatalogAsync("raw-no-preview-catalog");
         await using var renderedCache =
             new RenderedThumbnailCacheService(catalog);
         await using var service = new ThumbnailService(
@@ -139,13 +132,11 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
         int expectedLongEdge)
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, $"source-{size}.jpg");
+        using var fx = new CatalogVmFixture("thumbnail");
+        var sourcePath = fx.Path($"source-{size}.jpg");
         TestImages.WriteJpeg(sourcePath, width: 1200, height: 800);
 
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, $"catalog-{size}"));
-        await catalog.InitializeAsync();
+        using var catalog = await fx.CreateCatalogAsync($"catalog-{size}");
         await using var imageService = ServiceTestConveniences.CreateImageService(catalog);
         var image = new ImageFile(sourcePath);
         var request = ThumbnailSizeRequest.For(size);
@@ -166,13 +157,11 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
     public async Task WarmPlaceholderCanBeFollowedBySourceQualityUpgrade()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "upgrade-source.jpg");
+        using var fx = new CatalogVmFixture("thumbnail");
+        var sourcePath = fx.Path("upgrade-source.jpg");
         TestImages.WriteJpeg(sourcePath, width: 1200, height: 800);
         File.SetLastWriteTimeUtc(sourcePath, DateTime.UtcNow.AddMinutes(-2));
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, "upgrade-catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await fx.CreateCatalogAsync("upgrade-catalog");
         var image = new ImageFile(sourcePath);
         await image.EnsureCatalogIdAsync(catalog);
         var cachePath = catalog.GetThumbnailPath(image.CatalogId);
@@ -205,13 +194,11 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
     public async Task EditedCropBelowMinimumTerminatesIdenticalUpgrade()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "cropped-source.jpg");
+        using var fx = new CatalogVmFixture("thumbnail");
+        var sourcePath = fx.Path("cropped-source.jpg");
         TestImages.WriteJpeg(sourcePath, width: 1200, height: 800);
 
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, "cropped-catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await fx.CreateCatalogAsync("cropped-catalog");
         await using var imageService = ServiceTestConveniences.CreateImageService(catalog);
         var image = new ImageFile(sourcePath)
         {
@@ -235,14 +222,6 @@ public sealed class ThumbnailServiceTests : IDisposable, IClassFixture<AvaloniaT
 
         Assert.False(result.SatisfiesMinimumDimension);
         Assert.True(result.SourceCannotProvideRequestedQuality);
-    }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
     }
 
     private sealed class RejectingRawProcessingService : IRawProcessingService

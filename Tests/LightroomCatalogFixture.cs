@@ -4,8 +4,7 @@ namespace HappyPhoton.Tests;
 
 internal sealed class LightroomCatalogFixture : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), $"happy-photon-lightroom-{Guid.NewGuid():N}");
+    private readonly TemporaryDirectory _directory = new("lightroom");
     private SqliteConnection? _writer;
 
     public string CatalogPath { get; }
@@ -17,8 +16,7 @@ internal sealed class LightroomCatalogFixture : IDisposable
         bool includeLabel = true,
         bool useWal = false)
     {
-        Directory.CreateDirectory(_directory);
-        CatalogPath = Path.Combine(_directory, "fixture.lrcat");
+        CatalogPath = Path.Combine(_directory.Path, "fixture.lrcat");
         var builder = new SqliteConnectionStringBuilder
         {
             DataSource = CatalogPath,
@@ -167,7 +165,7 @@ internal sealed class LightroomCatalogFixture : IDisposable
     public void Dispose()
     {
         CloseWriter();
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        _directory.Dispose();
     }
 
     internal sealed record FileStamp(

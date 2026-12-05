@@ -5,11 +5,8 @@ using Xunit;
 
 namespace HappyPhoton.Tests;
 
-public sealed class LensCorrectionIntegrationTests : IDisposable
+public sealed class LensCorrectionIntegrationTests
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), $"happy-photon-raw-optics-{Guid.NewGuid():N}");
-
     [Fact]
     public void X30CombinesEmbeddedAndLensfunClassesThroughTheRawLoader()
     {
@@ -38,8 +35,9 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void DefaultCropMapsFromLibRawActiveAreaOutput()
     {
+        using var directory = new TemporaryDirectory("raw-optics");
         var path = SyntheticRawDngFactory.Write(
-            _directory,
+            directory.Path,
             new SyntheticRawDngOptions { WarpKr1 = 0, VignetteK0 = 0 });
         var loader = new RawBaseLoader();
         var file = new ImageFile(path);
@@ -66,10 +64,11 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void InactivePrescriptionIsBitIdenticalToOpcodeFreeDecode()
     {
+        using var directory = new TemporaryDirectory("raw-optics");
         var options = new SyntheticRawDngOptions();
-        var prescribedPath = SyntheticRawDngFactory.Write(_directory, options);
+        var prescribedPath = SyntheticRawDngFactory.Write(directory.Path, options);
         var plainPath = SyntheticRawDngFactory.Write(
-            _directory, options with { IncludeOpcodes = false });
+            directory.Path, options with { IncludeOpcodes = false });
         var inactive = InactiveSettings();
         var loader = new RawBaseLoader();
 
@@ -88,8 +87,9 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void CorrectedPreviewRestoresAuthoredRadialCoordinateField()
     {
+        using var directory = new TemporaryDirectory("raw-optics");
         var path = SyntheticRawDngFactory.Write(
-            _directory,
+            directory.Path,
             new SyntheticRawDngOptions
             {
                 Scale = 6,
@@ -123,8 +123,9 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void CorrectedPreviewKeepsSaturationMaskOnWarpedHighlight()
     {
+        using var directory = new TemporaryDirectory("raw-optics");
         var path = SyntheticRawDngFactory.Write(
-            _directory,
+            directory.Path,
             new SyntheticRawDngOptions
             {
                 WarpKr1 = -0.08,
@@ -160,7 +161,8 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void CorrectedBaseComposesWithRotationHorizonAndCropWithoutBlankPixels()
     {
-        var path = SyntheticRawDngFactory.Write(_directory, new SyntheticRawDngOptions());
+        using var directory = new TemporaryDirectory("raw-optics");
+        var path = SyntheticRawDngFactory.Write(directory.Path, new SyntheticRawDngOptions());
         var settings = InactiveSettings() with { Distortion = true, Vignetting = true };
         using var corrected = new RawBaseLoader().LoadPreviewBase(
             new ImageFile(path), settings, CancellationToken.None);
@@ -184,8 +186,9 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void OrientationSixPrescriptionDoesNotRotatePreOrientedLibRawBufferTwice()
     {
+        using var directory = new TemporaryDirectory("raw-optics");
         var path = SyntheticRawDngFactory.Write(
-            _directory,
+            directory.Path,
             new SyntheticRawDngOptions
             {
                 Orientation = 6,
@@ -207,8 +210,9 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
     [Fact]
     public void UncoverablePrescriptionFallsBackToUncorrectedDecode()
     {
+        using var directory = new TemporaryDirectory("raw-optics");
         var path = SyntheticRawDngFactory.Write(
-            _directory,
+            directory.Path,
             new SyntheticRawDngOptions { WarpKr1 = 1000, VignetteK0 = 0 });
         var settings = InactiveSettings() with { Distortion = true };
 
@@ -277,10 +281,5 @@ public sealed class LensCorrectionIntegrationTests : IDisposable
                 values[offset + 2] == 0) black++;
         }
         return black;
-    }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
     }
 }

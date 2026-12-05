@@ -9,8 +9,8 @@ namespace HappyPhoton.Tests;
 
 public sealed class LensPrescriptionReaderTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), $"happy-photon-lens-{Guid.NewGuid():N}");
+    // Created on first write, so tests that never write a file touch no disk.
+    private TemporaryDirectory? _directory;
 
     [Fact]
     public void DngReaderParsesWarpVignetteCropAndTrim()
@@ -257,7 +257,7 @@ public sealed class LensPrescriptionReaderTests : IDisposable
         int vignetteCount,
         bool corruptCaType = false)
     {
-        Directory.CreateDirectory(_directory);
+        var directory = EnsureDirectory();
         const int tiffOffset = 108;
         const int ifdOffset = 8;
         var counts = new[] { distortionCount, caCount, vignetteCount };
@@ -275,7 +275,7 @@ public sealed class LensPrescriptionReaderTests : IDisposable
         WriteTable(0xf00b, distortionCount, type: 10);
         WriteTable(0xf00f, caCount, type: corruptCaType ? (ushort)5 : (ushort)10);
         WriteTable(0xf010, vignetteCount, type: 10);
-        var path = Path.Combine(_directory, $"{Guid.NewGuid():N}.raf");
+        var path = Path.Combine(directory, $"{Guid.NewGuid():N}.raf");
         File.WriteAllBytes(path, bytes);
         return path;
 
@@ -318,8 +318,7 @@ public sealed class LensPrescriptionReaderTests : IDisposable
         byte[]? list2 = null,
         byte[]? list1 = null)
     {
-        Directory.CreateDirectory(_directory);
-        var path = Path.Combine(_directory, $"{Guid.NewGuid():N}.dng");
+        var path = Path.Combine(EnsureDirectory(), $"{Guid.NewGuid():N}.dng");
         var entries = 7 + (list2 == null ? 0 : 1) + (list1 == null ? 0 : 1);
         var ifdSize = 2 + entries * 12 + 4;
         var activeOffset = 8 + ifdSize;
@@ -431,8 +430,8 @@ public sealed class LensPrescriptionReaderTests : IDisposable
         return bytes;
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-    }
+    private string EnsureDirectory() =>
+        (_directory ??= new TemporaryDirectory("lens")).Path;
+
+    public void Dispose() => _directory?.Dispose();
 }

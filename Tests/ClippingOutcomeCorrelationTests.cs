@@ -137,13 +137,7 @@ public sealed class ClippingOutcomeCorrelationTests : IDisposable
         var catalog = await _fx.CreateCatalogAsync("original-overlay");
         _catalogs.Add(catalog);
         var loader = new HlToneLoader();
-        var vm = _fx.CreateViewModel(
-            catalog,
-            loader,
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fx.CreateDevelopViewModel(catalog, loader);
         vm.ShowWorkspaceReady(
             MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var curve = new CurveData();
@@ -209,13 +203,7 @@ public sealed class ClippingOutcomeCorrelationTests : IDisposable
     {
         var catalog = await _fx.CreateCatalogAsync(subdirectory);
         _catalogs.Add(catalog);
-        var vm = _fx.CreateViewModel(
-            catalog,
-            new WhiteLoader(),
-            loadMetadataAsync: _ => Task.CompletedTask,
-            availabilityService: new TestSourceAvailabilityService(
-                SourceAvailability.AvailableLocally));
-        vm.IsDevelopMode = true;
+        var vm = _fx.CreateDevelopViewModel(catalog, new WhiteLoader());
         vm.ShowWorkspaceReady(
             MainWindowViewModel.CurrentFirstRunExperienceVersion);
         vm.SelectedImage = new ImageFile(_fx.Path($"{subdirectory}.jpg"));
@@ -234,21 +222,7 @@ public sealed class ClippingOutcomeCorrelationTests : IDisposable
             ImageFile file,
             BaseDecodeSettings decode,
             CancellationToken cancellationToken) =>
-            new(
-                new MagickImage(MagickColors.White, 64, 48),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    64,
-                    48));
+            TestBaseImages.Solid(decode, MagickColors.White, 64, 48);
 
         BaseImageLoadOutcome IBaseImageLoader.LoadPreviewBaseWithOutcome(
             ImageFile file,

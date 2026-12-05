@@ -8,9 +8,8 @@ namespace HappyPhoton.Tests;
 public sealed class PreviewServiceIntegrationTests : IDisposable, IClassFixture<AvaloniaTestFixture>
 {
     private readonly AvaloniaTestFixture _fixture;
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        $"HappyPhotonPreviewIntegration_{Guid.NewGuid():N}");
+    // Created on first use, after the Windows gate, as the root always was.
+    private CatalogVmFixture? _fx;
 
     public PreviewServiceIntegrationTests(AvaloniaTestFixture fixture)
     {
@@ -21,12 +20,9 @@ public sealed class PreviewServiceIntegrationTests : IDisposable, IClassFixture<
     public async Task RenderedCache_WritesOnLeaveAndReportsHashMatch()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
         var first = WriteSource("first.jpg", MagickColors.Orange);
         var second = WriteSource("second.jpg", MagickColors.Blue);
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, "catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await Fx.CreateCatalogAsync("catalog");
         var firstFile = new ImageFile(first);
         var secondFile = new ImageFile(second);
         var settings = new EditSettings { Exposure = 0.25 };
@@ -77,11 +73,8 @@ public sealed class PreviewServiceIntegrationTests : IDisposable, IClassFixture<
     public async Task PreviewPixels_ComeFromSharedRenderPipeline()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
         var path = WriteSource("shared-render.jpg", MagickColors.Orange);
-        using var catalog = new CatalogService(
-            Path.Combine(_tempDirectory, "shared-render-catalog"));
-        await catalog.InitializeAsync();
+        using var catalog = await Fx.CreateCatalogAsync("shared-render-catalog");
         var file = new ImageFile(path);
         var settings = new EditSettings
         {
@@ -118,12 +111,8 @@ public sealed class PreviewServiceIntegrationTests : IDisposable, IClassFixture<
             BitmapConversionService.CopyBgraPixels(actual!));
     }
 
-    private string WriteSource(string name, MagickColor color)
-    {
-        var path = Path.Combine(_tempDirectory, name);
-        TestImages.WriteJpeg(path, color, 64, 48);
-        return path;
-    }
+    private string WriteSource(string name, MagickColor color) =>
+        TestImages.WriteJpeg(Fx.Path(name), color, 64, 48);
 
     private static PreviewService CreateService(CatalogService catalog) =>
         new(
@@ -131,11 +120,7 @@ public sealed class PreviewServiceIntegrationTests : IDisposable, IClassFixture<
             new StandardBaseLoader(),
             new RenderPipeline());
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    private CatalogVmFixture Fx => _fx ??= new("preview-integration");
+
+    public void Dispose() => _fx?.Dispose();
 }

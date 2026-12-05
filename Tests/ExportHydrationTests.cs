@@ -181,21 +181,7 @@ public sealed class ExportHydrationTests : IDisposable
             CancellationToken cancellationToken)
         {
             FullLoads.Add(file.FilePath);
-            return new BaseImage(
-                new MagickImage(MagickColors.Orange, 16, 16),
-                new BaseImageInfo(
-                    BaseSourceKind.Standard,
-                    false,
-                    decode,
-                    null,
-                    null,
-                    6504,
-                    0,
-                    false,
-                    null,
-                    1,
-                    16,
-                    16));
+            return TestBaseImages.Solid(decode, MagickColors.Orange, 16, 16);
         }
     }
 }

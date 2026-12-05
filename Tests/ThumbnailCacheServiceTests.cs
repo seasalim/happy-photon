@@ -9,8 +9,8 @@ namespace HappyPhoton.Tests;
 public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<AvaloniaTestFixture>
 {
     private readonly AvaloniaTestFixture _fixture;
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), $"HappyPhotonCacheTests_{Guid.NewGuid():N}");
+    // Created on first use, after the Windows gate, as the root always was.
+    private CatalogVmFixture? _fx;
 
     public ThumbnailCacheServiceTests(AvaloniaTestFixture fixture)
     {
@@ -29,7 +29,7 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
         var sourcePath = CreateSource();
         using var bitmap = JpegThumbnailDecoder.Decode(
             sourcePath, 150, CancellationToken.None);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var cache = new ThumbnailCacheService(
             catalog, 3, gate.Task, TestWaits.Condition);
@@ -67,7 +67,7 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
         var sourcePath = CreateSource();
         using var bitmap = JpegThumbnailDecoder.Decode(
             sourcePath, 150, CancellationToken.None);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var cache = new ThumbnailCacheService(
             catalog, 3, gate.Task, TimeSpan.FromMilliseconds(50));
@@ -99,8 +99,7 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
         var sourcePath = CreateSource();
         using var bitmap = JpegThumbnailDecoder.Decode(
             sourcePath, 150, CancellationToken.None);
-        using var catalog = new CatalogService(Path.Combine(
-            _tempDirectory, "writer-in-hand-catalog"));
+        using var catalog = Fx.CreateCatalog("writer-in-hand-catalog");
         var writerGate = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var cache = new ThumbnailCacheService(
@@ -135,13 +134,12 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
     public async Task QueueSaveToCache_PersistsAtomicallyAndCleansTemporaryFile()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "source.jpg");
+        var sourcePath = Fx.Path("source.jpg");
         TestImages.WriteJpeg(sourcePath, MagickColors.Red, 400, 200);
 
         using var bitmap = JpegThumbnailDecoder.Decode(
             sourcePath, 150, CancellationToken.None);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var cache = CreateWriter(catalog);
         var firstImage = new ImageFile(sourcePath) { CatalogId = 1 };
         var secondImage = new ImageFile(sourcePath) { CatalogId = 2 };
@@ -174,13 +172,12 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
     public async Task LoadFromCache_LazilyMigratesLegacyPngBytes()
     {
         _fixture.RequireWindows();
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "source.jpg");
+        var sourcePath = Fx.Path("source.jpg");
         TestImages.WriteJpeg(sourcePath, MagickColors.Red, 400, 200);
 
         using var bitmap = JpegThumbnailDecoder.Decode(
             sourcePath, 150, CancellationToken.None);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var cache = CreateWriter(catalog);
         var imageFile = new ImageFile(sourcePath) { CatalogId = 1 };
         var cachePath = cache.GetCachePath(imageFile);
@@ -203,7 +200,7 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
     {
         _fixture.RequireWindows();
         var sourcePath = CreateSource();
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var image = new ImageFile(sourcePath) { CatalogId = 1 };
         var cache = CreateWriter(catalog);
         using (var bitmap = JpegThumbnailDecoder.Decode(
@@ -230,7 +227,7 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
     {
         _fixture.RequireWindows();
         var sourcePath = CreateSource(1200, 800);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var image = new ImageFile(sourcePath) { CatalogId = 1 };
         var cache = CreateWriter(catalog);
         using (var bitmap = JpegThumbnailDecoder.Decode(
@@ -257,7 +254,7 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
     {
         _fixture.RequireWindows();
         var sourcePath = CreateSource(1200, 800);
-        using var catalog = new CatalogService(Path.Combine(_tempDirectory, "catalog"));
+        using var catalog = Fx.CreateCatalog("catalog");
         var image = new ImageFile(sourcePath) { CatalogId = 1 };
         var cache = CreateWriter(catalog);
         using var large = JpegThumbnailDecoder.Decode(
@@ -283,19 +280,10 @@ public sealed class ThumbnailCacheServiceTests : IDisposable, IClassFixture<Aval
         Assert.Equal(360, dimensions.Height);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
+    private CatalogVmFixture Fx => _fx ??= new("thumbnail-cache");
 
-    private string CreateSource(int width = 400, int height = 200)
-    {
-        Directory.CreateDirectory(_tempDirectory);
-        var sourcePath = Path.Combine(_tempDirectory, "source.jpg");
-        TestImages.WriteJpeg(sourcePath, MagickColors.Red, (uint)width, (uint)height);
-        return sourcePath;
-    }
+    public void Dispose() => _fx?.Dispose();
+
+    private string CreateSource(int width = 400, int height = 200) =>
+        TestImages.WriteJpeg(Fx.Path("source.jpg"), MagickColors.Red, (uint)width, (uint)height);
 }
