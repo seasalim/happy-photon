@@ -67,6 +67,15 @@
       "reason": "Owner-directed quarantine after one local full-suite failure on a concurrent Dictionary update in MainWindowViewModel.QueueRequestedThumbnailRange; an isolated rerun passed. Entry-gate exception and investigation are recorded in the repair issue.",
       "introducedOn": "2026-12-05",
       "expiresOn": "2027-03-05"
+    },
+    {
+      "fullyQualifiedName": "HappyPhoton.Tests.RawHighlightReconstructionUiTests.BrowseMode_GatesBeforeAfterUndoAndRedo",
+      "project": "HeadlessTests/HappyPhoton.Headless.Tests.csproj",
+      "issue": "https://github.com/seasalim/happy-photon/issues/22",
+      "owner": "@seasalim",
+      "reason": "Owner-directed quarantine after one full-suite failure at line 228 (undo not yet executable after IsHistoryLoaded) while isolated reruns pass; TESTSLIM-WP1 also saw it fail under instrumented runs. Entry-gate exception and investigation are recorded in the repair issue.",
+      "introducedOn": "2026-12-05",
+      "expiresOn": "2027-03-05"
     }
   ]
 }

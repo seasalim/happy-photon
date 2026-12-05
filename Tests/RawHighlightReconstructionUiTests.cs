@@ -182,6 +182,7 @@ public sealed class RawHighlightReconstructionUiTests : IDisposable
         await vm.DisposeAsync();
     }
 
+    [Trait("Category", "Quarantined")]
     [Fact]
     public async Task BrowseMode_GatesBeforeAfterUndoAndRedo()
     {
