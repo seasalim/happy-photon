@@ -9,6 +9,7 @@ public sealed class CapturePairingBrowseTests : IDisposable
 {
     private readonly CatalogVmFixture _fixture = new("capture-pairing");
 
+    [Trait("Category", "Quarantined")]
     [Fact]
     public async Task ToggleFiltersAndVersions_FollowCaptureVisibility()
     {

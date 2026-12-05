@@ -67,7 +67,7 @@ jobs:
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: 10.0.401
+          dotnet-version: 10.0.404
 
       # The only download step; the adopted check below validates the pins and downloads nothing.
       - name: Install pinned formatter tools

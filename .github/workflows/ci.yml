@@ -45,13 +45,13 @@ jobs:
           persist-credentials: false
 
       # The pruning ledger check evaluates the test projects' Compile items. The adopted formatter check
-      # selects the pinned 10.0.401 SDK through its own scratch global.json; nothing else uses it.
+      # selects the pinned 10.0.404 SDK through its own scratch global.json; nothing else uses it.
       - name: Install .NET 10
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: |
             10.0.x
-            10.0.401
+            10.0.404
 
       - name: Install Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
