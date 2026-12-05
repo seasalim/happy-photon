@@ -14,7 +14,7 @@ public sealed partial class AutoStraightenTests
         var loader = new TiltedLoader();
         await using var vm = CreateViewModel(catalog, loader);
         await OpenCropAsync(vm, catalog);
-        await SettleAsync(vm);
+        await WaitForPreviewAndHistoryCommitAsync(vm);
         vm.ImageService.Previews.ClearPreviewCache();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -46,7 +46,7 @@ public sealed partial class AutoStraightenTests
             vm.SelectedImage = new ImageFile(_fixture.Path("second.jpg"));
             await cancelled.Task.WaitAsync(TestWaits.Condition);
             await TestWaits.UntilAsync(() => vm.IsHistoryLoaded);
-            await SettleAsync(vm);
+            await WaitForPreviewAndHistoryCommitAsync(vm);
             var draft = vm.HorizonRotation;
             vm.TransientStatus = "Keep status";
             release.TrySetResult();
@@ -73,7 +73,7 @@ public sealed partial class AutoStraightenTests
         await using var vm = CreateViewModel(catalog, loader);
         await OpenCropAsync(vm, catalog);
         vm.HorizonRotation = .75;
-        await SettleAsync(vm);
+        await WaitForPreviewAndHistoryCommitAsync(vm);
         vm.ImageService.Previews.ClearPreviewCache();
         loader.PreviewLoadOverride = _ =>
             BaseImageLoadOutcome.Failed(BaseImageLoadFailure.DecodeFailed);

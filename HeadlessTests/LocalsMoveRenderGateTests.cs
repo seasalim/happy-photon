@@ -28,10 +28,7 @@ public sealed class LocalsMoveRenderGateTests(ITestOutputHelper output)
             new TestSourceAvailabilityService(SourceAvailability.AvailableLocally));
         var image = new ImageFile(fixture.Path("synthetic.jpg"));
         image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.IsHistoryLoaded && vm.PreviewImage != null);
+        await DevelopScene.EnterAsync(vm, image);
 
         image.EditSettings.Locals = CrowdedLocals();
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);

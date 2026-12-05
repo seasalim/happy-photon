@@ -73,7 +73,7 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         await vm.ToggleCropModeCommand.ExecuteAsync(null);
         vm.HorizonRotation = 1.5;
         vm.Exposure = .4;
-        await SettleDebounceAsync(vm, clock);
+        await HeadlessSettle.DebounceAsync(vm, clock);
 
         var exposure = Assert.Single(vm.HistoryEntries,
             entry => entry.Label.StartsWith("Exposure"));
@@ -165,9 +165,9 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
 
         await vm.ToggleCropModeCommand.ExecuteAsync(null);
         vm.Exposure = .3;
-        await SettleDebounceAsync(vm, clock);
+        await HeadlessSettle.DebounceAsync(vm, clock);
         vm.HorizonRotation = 2;
-        await SettleDebounceAsync(vm, clock);
+        await HeadlessSettle.DebounceAsync(vm, clock);
         var draft = new CropRegion { Left = .25, Right = .75 };
         vm.CurrentCrop = draft;
         var labels = vm.HistoryEntries.Select(entry => entry.Label).ToArray();
@@ -398,15 +398,6 @@ public sealed partial class HistoryGeometryViewModelTests : IDisposable
         Assert.Equal(expected.HorizonRotation, image.EditSettings.HorizonRotation);
         Assert.Equal(expected.Crop?.Left, vm.CurrentCrop?.Left);
         Assert.Equal(expected.Crop?.Left, image.EditSettings.Crop?.Left);
-    }
-
-    private static async Task SettleDebounceAsync(
-        MainWindowViewModel vm,
-        TestTimeProvider clock)
-    {
-        clock.Advance(TimeSpan.FromMilliseconds(200));
-        if (vm.PendingPreviewDebounceTask is { } debounce) await debounce;
-        if (vm.PendingHistoryCommitTask is { } pending) await pending;
     }
 
     private static Task WaitForHistoryAsync(MainWindowViewModel vm) =>

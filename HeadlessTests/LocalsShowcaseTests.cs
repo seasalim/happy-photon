@@ -44,10 +44,7 @@ public sealed partial class LocalsShowcaseTests(ITestOutputHelper output)
         { image.EditSettings.Locals![0].Temperature = 30; image.EditSettings.Locals[0].Tint = -20; image.EditSettings.Locals[0].Saturation = 40; }
         image.CatalogId = await catalog.GetOrCreateImageAsync(path);
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         if (scene == "develop-locals-armed") vm.AddLinearCommand.Execute(null);
         vm.ShowLocalMask = mask;

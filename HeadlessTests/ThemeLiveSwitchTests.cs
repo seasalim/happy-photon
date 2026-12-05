@@ -177,7 +177,7 @@ public sealed class ThemeLiveSwitchTests
             // (Background and BorderBrush, 130ms each). Pump the render clock
             // until both reach their end colors so the assertions below sample
             // settled brushes instead of a guessed instant mid-fade.
-            await SettleAsync(() =>
+            await WaitForThemeTransitionAsync(() =>
                 ColorOf(thumbnail.Background) == Color.Parse("#6a6a6a") &&
                 ColorOf(thumbnail.BorderBrush) == Color.Parse("#c2c2c2"));
 
@@ -294,7 +294,7 @@ public sealed class ThemeLiveSwitchTests
         }
     }
 
-    private static async Task SettleAsync(Func<bool> settled)
+    private static async Task WaitForThemeTransitionAsync(Func<bool> settled)
     {
         var deadline = DateTime.UtcNow + TestWaits.Condition;
         while (DateTime.UtcNow < deadline)

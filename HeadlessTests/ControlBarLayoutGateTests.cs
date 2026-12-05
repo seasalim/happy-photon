@@ -97,9 +97,7 @@ public sealed class ControlBarLayoutGateTests(ITestOutputHelper output)
                 Assert.Equal((int)window.Bounds.Width, frame.PixelSize.Width);
                 Assert.Equal((int)window.Bounds.Height, frame.PixelSize.Height);
                 // Generated capture output requested by WP12; no source or run artifacts are edited.
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
-                frame.Save(Path.Combine(directory, $"wp12-{view}-{width}-after.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.SaveShot(frame, $"wp12-{view}-{width}-after.png");
                 output.WriteLine($"WP12 capture {view} viewer={bar.Bounds.Width:F3} window={window.Bounds.Width:F3}x{window.Bounds.Height:F3}");
             }
 

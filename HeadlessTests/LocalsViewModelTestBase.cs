@@ -72,12 +72,4 @@ public abstract class LocalsViewModelTestBase : IDisposable
 
     private protected static async Task AssertShortcutSnapshot(MainWindowViewModel vm, CatalogService catalog,
         (int History, string Saved, string Live) before) => Assert.Equal(before, await ShortcutSnapshot(vm, catalog));
-
-    private protected static void SettleHit(Window window, Control control) => ShowcaseTestHelper.Settle(() =>
-    {
-        var center = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-        var target = window.InputHitTest(center) as Visual;
-
-        return ReferenceEquals(target, control) || target?.GetVisualAncestors().Contains(control) == true;
-    }, $"{control.Name} expansion and scroll");
 }

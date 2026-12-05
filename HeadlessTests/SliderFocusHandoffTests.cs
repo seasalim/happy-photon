@@ -41,7 +41,7 @@ public sealed class SliderFocusHandoffTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         slider.BringIntoView();
         Dispatcher.UIThread.RunJobs();
-        SettleHit(window, slider);
+        HeadlessSettle.Hit(window, slider, "hit-test");
         var start = slider.TranslatePoint(new Point(120, 10), window)!.Value;
 
         // Plain click keeps the slider for keyboard fine-tuning.
@@ -55,7 +55,7 @@ public sealed class SliderFocusHandoffTests : IDisposable
 
         // Clicking the photo takes focus back; arrows and Space route to the workspace.
         var pane = window.FindControl<DevelopViewerPane>("DevelopViewerPane")!;
-        SettleHit(window, pane.Viewer);
+        HeadlessSettle.Hit(window, pane.Viewer, "hit-test");
         var photo = Center(pane.Viewer);
         window.MouseDown(photo, MouseButton.Left, RawInputModifiers.None);
         window.MouseUp(photo, MouseButton.Left, RawInputModifiers.None);
@@ -79,7 +79,7 @@ public sealed class SliderFocusHandoffTests : IDisposable
 
         // Controls inside the pane still take their own focus.
         var zoom = pane.GetVisualDescendants().OfType<CompactSlider>().Single(s => s.Label == "Zoom");
-        SettleHit(window, zoom);
+        HeadlessSettle.Hit(window, zoom, "hit-test");
         var zoomPoint = Center(zoom);
         window.MouseDown(zoomPoint, MouseButton.Left, RawInputModifiers.None);
         window.MouseUp(zoomPoint, MouseButton.Left, RawInputModifiers.None);
@@ -93,13 +93,6 @@ public sealed class SliderFocusHandoffTests : IDisposable
             window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
         }
     }
-
-    private static void SettleHit(Window window, Control control) => ShowcaseTestHelper.Settle(() =>
-    {
-        var center = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-        var target = window.InputHitTest(center) as Visual;
-        return ReferenceEquals(target, control) || target?.GetVisualAncestors().Contains(control) == true;
-    }, $"{control.Name} hit-test");
 
     public void Dispose() => _fixture.Dispose();
 }

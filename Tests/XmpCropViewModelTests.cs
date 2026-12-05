@@ -157,9 +157,7 @@ public sealed class XmpCropViewModelTests : IDisposable
         File.Copy(System.IO.Path.Combine(
             GoldenTestPaths.RepositoryRoot,
             "Tests", "assets", "srgb-reference.jpg"), path);
-        var image = new ImageFile(path);
-        image.CatalogId = await catalog.GetOrCreateImageAsync(path);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
+        var image = await DevelopScene.SeedAsync(catalog, path);
         return image;
     }
 

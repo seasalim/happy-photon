@@ -100,7 +100,7 @@ public sealed class SharedControlShowcaseTests
     [AvaloniaFact]
     public async Task Develop_RendersShowcase()
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 2204, 1263, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 2204, 1263, async (vm, scope) =>
         {
             ShowcaseTestHelper.Capture("develop-after-wp6", scope, new PixelSize(2204, 1263),
                 ThemeVariant.Dark, window =>

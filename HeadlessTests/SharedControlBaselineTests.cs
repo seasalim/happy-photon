@@ -39,7 +39,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
             panel.Children.Add(checkBox);
             var window = new Window { Content = panel, Width = 400, Height = 150 };
             using var scope = new TestUiScope(window, theme);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var box = checkBox.GetVisualDescendants().OfType<Border>()
                 .Single(border => border.Name == "NormalRectangle");
             var label = checkBox.GetVisualDescendants().OfType<TextBlock>()
@@ -74,7 +74,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
             var browse = NewBrowse();
             var window = new Window { Content = browse, Width = 800, Height = 600 };
             using var scope = new TestUiScope(window, theme);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var tile = Tile(browse);
             var menu = tile.ContextMenu!;
             // The shipped tile menu carries no gestures; a fixed test-only gesture on its first item
@@ -84,7 +84,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
             try
             {
                 menu.Open(tile);
-                Settle(window);
+                HeadlessSettle.Layout(window);
 
                 foreach (var item in menu.Items.OfType<MenuItem>())
                 {
@@ -135,7 +135,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
             panel.Children.Add(actionBar);
             var window = new Window { Content = panel, Width = 400, Height = 300 };
             using var scope = new TestUiScope(window, theme);
-            Settle(window);
+            HeadlessSettle.Layout(window);
 
             for (var index = 0; index < buttons.Length; index++)
             {
@@ -164,7 +164,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
         var panel = ProbeGrid(quiet, icon, browse);
         var window = new Window { Content = panel, Width = 800, Height = 700 };
         using var scope = new TestUiScope(window, theme);
-        Settle(window);
+        HeadlessSettle.Layout(window);
         var tile = Tile(browse);
 
         foreach (var control in new Control[] { tile, quiet, icon })
@@ -172,7 +172,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
             // Avoid animation time as a measurement variable in the hover skeleton.
             control.Transitions = null;
             window.MouseMove(control.TranslatePoint(new Point(control.Bounds.Width / 2, 12), window)!.Value);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             ReportBackground(theme, control);
         }
 
@@ -181,11 +181,11 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
         try
         {
             menu.Open(tile);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var item = menu.Items.OfType<MenuItem>().First();
             var popup = TopLevel.GetTopLevel(item)!;
             popup.MouseMove(item.TranslatePoint(new Point(5, 5), popup)!.Value);
-            Settle(popup);
+            HeadlessSettle.Layout(popup);
             ReportBackground(theme, item);
         }
         finally
@@ -198,7 +198,7 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
         try
         {
             ToolTip.SetIsOpen(quiet, true);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var tip = window.GetVisualDescendants().OfType<ToolTip>().Single();
             Assert.Equal(11, tip.FontSize);
             Assert.Equal(new Thickness(8, 4), tip.Padding);
@@ -283,12 +283,5 @@ public sealed class SharedControlBaselineTests(ITestOutputHelper output)
         if (style is StyleInclude include) return HasClassStyle(include.Loaded, classes);
 
         return style is Styles group && group.Any(child => HasClassStyle(child, classes));
-    }
-
-    private static void Settle(TopLevel root)
-    {
-        Dispatcher.UIThread.RunJobs();
-        root.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
     }
 }

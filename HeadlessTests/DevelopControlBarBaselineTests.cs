@@ -20,13 +20,13 @@ public sealed class DevelopControlBarBaselineTests(ITestOutputHelper output)
     {
         var rows = 0;
 
-        await DevelopToolsBaselineTests.WithScene("normal", 1692, 700, async (_, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1692, 700, async (_, scope) =>
         {
             using var theme = new TestUiScope(theme: ThemeVariant.Dark);
-            // test-teardown-policy: allow - WithScene owns the supplied MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the supplied MainWindow scope.
             scope.Show();
             var window = (MainWindow)scope.Window!;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var pane = window.FindControl<DevelopViewerPane>("DevelopViewerPane")!;
             var workspace = pane.GetVisualAncestors().OfType<Grid>()
                 .Single(grid => grid.ColumnDefinitions.Count == 5);
@@ -45,7 +45,7 @@ public sealed class DevelopControlBarBaselineTests(ITestOutputHelper output)
                     + workspace.ColumnDefinitions[1].ActualWidth
                     + workspace.ColumnDefinitions[3].ActualWidth
                     + workspace.ColumnDefinitions[4].ActualWidth;
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 Report($"default-{width}", window, pane);
                 rows++;
             }
@@ -53,7 +53,7 @@ public sealed class DevelopControlBarBaselineTests(ITestOutputHelper output)
             // There are no explicit side-column maxima. Exercise the real splitters to their
             // available-space limits, left first and then right, at the minimum window width.
             window.Width = 800;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var splitters = workspace.Children.OfType<GridSplitter>()
                 .OrderBy(Grid.GetColumn).ToArray();
             DragToLimit(window, splitters[0], 10000);
@@ -131,7 +131,7 @@ public sealed class DevelopControlBarBaselineTests(ITestOutputHelper output)
         window.MouseMove(start + new Vector(Math.Sign(delta) * 10, 0), RawInputModifiers.LeftMouseButton);
         window.MouseMove(start + new Vector(delta, 0), RawInputModifiers.LeftMouseButton);
         window.MouseUp(start + new Vector(delta, 0), MouseButton.Left);
-        Settle(window);
+        HeadlessSettle.Layout(window);
     }
 
     private static string Identity(Control control) => control.Name
@@ -141,11 +141,4 @@ public sealed class DevelopControlBarBaselineTests(ITestOutputHelper output)
 
     private static Rect BoundsIn(Control control, Control parent) =>
         new(control.TranslatePoint(default, parent)!.Value, control.Bounds.Size);
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-    }
 }

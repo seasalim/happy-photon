@@ -33,19 +33,11 @@ internal sealed class CatalogVmFixture : IDisposable
         CreateCatalogAsync(Guid.NewGuid().ToString("N"));
 
     // A catalog row for a file under the root, with its edit document saved.
-    public async Task<ImageFile> CreateImageAsync(
+    public Task<ImageFile> CreateImageAsync(
         CatalogService catalog,
         string name,
-        EditSettings? settings = null)
-    {
-        var image = new ImageFile(Path(name));
-        if (settings != null) image.EditSettings = settings;
-
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-
-        return image;
-    }
+        EditSettings? settings = null) =>
+        DevelopScene.SeedAsync(catalog, Path(name), settings);
 
     public MainWindowViewModel CreateViewModel(
         CatalogService catalog,

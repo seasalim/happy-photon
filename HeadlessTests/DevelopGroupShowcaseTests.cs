@@ -22,7 +22,7 @@ public sealed class DevelopGroupShowcaseTests
     [InlineData("develop-groups-optics", 1200)]
     public async Task DevelopGroupsRenderAtEachScrollPosition(string scene, double offset)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, (_, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, (_, scope) =>
         {
             ShowcaseTestHelper.Capture(scene, scope, new PixelSize(1200, 700),
                 scene == "develop-groups-middle" ? HappyPhotonThemes.MidGray : ThemeVariant.Dark, window =>
@@ -58,7 +58,7 @@ public sealed class DevelopGroupShowcaseTests
     [InlineData("presets-restyle-midgray", true)]
     public async Task PresetCategoriesRenderInBothThemes(string scene, bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, (vm, scope) =>
         {
             vm.RestorePresetGroups(new Dictionary<string, bool>
             {
@@ -92,7 +92,7 @@ public sealed class DevelopGroupShowcaseTests
     [InlineData("develop-groups-focus")]
     public async Task CollapseAndHeaderStatesRender(string scene)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, (vm, scope) =>
         {
             ShowcaseTestHelper.Capture(scene, scope, new PixelSize(1200, 700), ThemeVariant.Dark, window =>
             {
@@ -112,7 +112,7 @@ public sealed class DevelopGroupShowcaseTests
                 {
                     var header = DevelopCollapseBaselineTests.Header(groups[5]);
                     header.BringIntoView();
-                    DevelopCollapseBaselineTests.Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
                     DevelopCollapseBaselineTests.Click(window, header, RawInputModifiers.Alt);
                 }
                 else

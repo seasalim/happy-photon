@@ -75,9 +75,7 @@ public sealed class SyncTransferBatchBaselineTests(ITestOutputHelper output)
 
         for (var index = 0; index < targets.Length; index++)
         {
-            var target = new ImageFile(fixture.Path($"target-{index:D3}.dng"));
-            target.CatalogId = await catalog.GetOrCreateImageAsync(target.FilePath);
-            await catalog.SaveEditSettingsAsync(target.CatalogId, target.EditSettings);
+            var target = await fixture.CreateImageAsync(catalog, $"target-{index:D3}.dng");
             Assert.Empty((await catalog.LoadEditHistoryAsync(target.CatalogId)).Entries);
             targets[index] = target;
         }

@@ -40,7 +40,7 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         using var scope = new TestUiScope(window, Theme(gray));
         var histogram = panel.FindControl<HistogramView>("DevelopHistogram")!;
         histogram.Histogram = new HistogramData();
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         var selector = panel.FindControl<ScopeSelectorRow>("ScopeSelector")!;
         var header = (Grid)selector.Content!;
         var modes = new[]
@@ -86,13 +86,13 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
     [InlineData(true)]
     public async Task ScopeBandsMatchTheNavigatorBand(bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, async (vm, scope) =>
         {
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
-            // test-teardown-policy: allow - WithScene owns the MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var left = window.FindControl<Border>("WorkspaceLeftPanel")!;
             var navigator = window.FindControl<Border>("NavigatorPanel")!;
             var navigatorHeader = window.FindControl<Grid>("NavigatorHeader")!;
@@ -106,7 +106,7 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
             var toolRow = panel.FindControl<StackPanel>("DevelopToolRow")!;
             var scroll = panel.FindControl<ScrollViewer>("DevelopControlsScrollViewer")!;
             scroll.Offset = default;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var profile = panel.GetVisualDescendants().OfType<DevelopGroup>().First();
 
             Assert.Equal(new Rect(0, 0, 240, 209), Box(navigator, left));
@@ -136,7 +136,7 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
             Assert.Equal(Box(toolRow, panel).Bottom + 8, Box(profile, panel).Y);
 
             vm.IsDevelopMode = false;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var review = window.FindControl<BrowseReviewPane>("BrowseReviewPane")!;
             var browseBand = review.FindControl<Border>("BrowseHistogramBox")!;
             var browseTitle = review.FindControl<TextBlock>("BrowseHistogramHeader")!;
@@ -163,7 +163,7 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         var curve = new CurveView { Width = 220, Height = 180, Curve = data };
         var window = new Window { Width = 250, Height = 220, Content = curve };
         using var scope = new TestUiScope(window, Theme(gray));
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         var canvas = curve.FindControl<Canvas>("CurveCanvas")!;
         var rest = Points(canvas);
         Assert.All(canvas.Children.OfType<Ellipse>(), point => AssertPoint(point, 6));
@@ -172,12 +172,12 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
             (1 - point.Y) * canvas.Bounds.Height);
         var hover = canvas.TranslatePoint(center, window)!.Value;
         window.MouseMove(hover);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         var hovered = Points(canvas);
         AssertPoint(canvas.Children.OfType<Ellipse>().ElementAt(1), 8);
         var press = canvas.TranslatePoint(center + new Vector(9, 0), window)!.Value;
         window.MouseDown(press, MouseButton.Left);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         var dragged = Points(canvas);
         var dragIndex = typeof(CurveView).GetField("_dragPointIndex",
             BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(curve);
@@ -203,7 +203,7 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         Assert.Equal(4, data.Points.Count);
         AssertPoint(canvas.Children.OfType<Ellipse>().ElementAt(1), 8);
         window.MouseUp(press, MouseButton.Left);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
     }
 
     [AvaloniaTheory]
@@ -219,7 +219,7 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         var curve = new CurveView { Width = 220, Height = 180, Curve = data };
         var window = new Window { Width = 250, Height = 220, Content = curve };
         using var scope = new TestUiScope(window, Theme(gray));
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         var canvas = curve.FindControl<Canvas>("CurveCanvas")!;
         var original = data.Points[index];
         var center = new Point(original.X * canvas.Bounds.Width,
@@ -231,14 +231,14 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         var pathBeforeMove = canvas.Children.OfType<Avalonia.Controls.Shapes.Path>().Single();
         var target = canvas.TranslatePoint(center + new Vector(12, -16), window)!.Value;
         window.MouseMove(target);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         AssertPoint(canvas.Children.OfType<Ellipse>().ElementAt(index), 8);
         // Base 360d8e2 defers the model and path update until release; only the point moves during drag.
         Assert.Same(pathBeforeMove, canvas.Children.OfType<Avalonia.Controls.Shapes.Path>().Single());
         Assert.Equal(original, data.Points[index]);
-        Capture(window, $"wp7-curve-dragged-{index}-{(gray ? "gray" : "dark")}");
+        ShowcaseTestHelper.CaptureShot(window, $"wp7-curve-dragged-{index}-{(gray ? "gray" : "dark")}.png", new PixelSize(250, 220));
         window.MouseUp(target, MouseButton.Left);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         Assert.Equal(index == 0 ? 0 : original.X + 12 / canvas.Bounds.Width, data.Points[index].X, 6);
         Assert.Equal(original.Y + 16 / canvas.Bounds.Height, data.Points[index].Y, 6);
         Assert.Equal(4, data.Points.Count);
@@ -261,13 +261,13 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         var curve = new CurveView { Width = 220, Height = 180, Curve = data };
         var window = new Window { Width = 250, Height = 220, Content = curve };
         using var scope = new TestUiScope(window, Theme(gray));
-        Settle(window);
-        Capture(window, $"wp7-curve-rest-{(gray ? "gray" : "dark")}");
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
+        ShowcaseTestHelper.CaptureShot(window, $"wp7-curve-rest-{(gray ? "gray" : "dark")}.png", new PixelSize(250, 220));
         var canvas = curve.FindControl<Canvas>("CurveCanvas")!;
         var target = canvas.TranslatePoint(new Point(.3 * canvas.Bounds.Width, .6 * canvas.Bounds.Height), window)!.Value;
         window.MouseDown(target, MouseButton.Right);
         window.MouseUp(target, MouseButton.Right);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
         Assert.Equal(3, data.Points.Count);
         Assert.DoesNotContain(data.Points, point => point.X == .3);
     }
@@ -277,16 +277,6 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
         Assert.Equal(diameter, point.Width);
         Assert.Equal(diameter, point.Height);
         Assert.Equal(1, point.StrokeThickness);
-    }
-
-    private static void Capture(Window window, string scene)
-    {
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
-        Assert.Equal(new PixelSize(250, 220), frame.PixelSize);
-        var directory = System.IO.Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-        Directory.CreateDirectory(directory);
-        frame.Save(System.IO.Path.Combine(directory, scene + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     private static void AssertBand(Window window, Border band, Border well, Visual host)
@@ -337,14 +327,4 @@ public sealed class DevelopControlsMeasurementTests(ITestOutputHelper output)
             drawnHeight = ellipse.Bounds.Height,
             stroke = ellipse.StrokeThickness
         }).ToArray();
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
 }

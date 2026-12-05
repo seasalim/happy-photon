@@ -35,7 +35,7 @@ public sealed partial class AutoStraightenTests : IDisposable
         Assert.InRange(Math.Abs(expected + tilt), 0, .05);
 
         await vm.AutoStraightenCommand.ExecuteAsync(null);
-        await SettleAsync(vm);
+        await WaitForPreviewAndHistoryCommitAsync(vm);
 
         Assert.Equal(expected, vm.HorizonRotation);
         Assert.InRange(vm.HorizonRotation, -5, 5);
@@ -71,7 +71,7 @@ public sealed partial class AutoStraightenTests : IDisposable
         }
 
         await vm.ApplyCropCommand.ExecuteAsync(null);
-        await SettleAsync(vm);
+        await WaitForPreviewAndHistoryCommitAsync(vm);
 
         Assert.False(vm.IsCropMode);
         Assert.Equal(loader.Expected, image.EditSettings.HorizonRotation);
@@ -93,9 +93,9 @@ public sealed partial class AutoStraightenTests : IDisposable
             Rotation = 90, HorizonRotation = .5, Crop = new CropRegion { Left = .1, Right = .9 }
         });
         vm.Exposure = .3;
-        await SettleAsync(vm);
+        await WaitForPreviewAndHistoryCommitAsync(vm);
         await vm.AutoStraightenCommand.ExecuteAsync(null);
-        await SettleAsync(vm);
+        await WaitForPreviewAndHistoryCommitAsync(vm);
         var draft = new CropRegion { Left = .25, Right = .75 };
         vm.CurrentCrop = draft;
         var history = vm.HistoryEntries.ToArray();
@@ -167,7 +167,7 @@ public sealed partial class AutoStraightenTests : IDisposable
         return image;
     }
 
-    private static async Task SettleAsync(MainWindowViewModel vm)
+    private static async Task WaitForPreviewAndHistoryCommitAsync(MainWindowViewModel vm)
     {
         if (vm.PendingPreviewDebounceTask is { } pending) await pending.WaitAsync(TestWaits.Condition);
         if (vm.PendingHistoryCommitTask is { } history) await history.WaitAsync(TestWaits.Condition);

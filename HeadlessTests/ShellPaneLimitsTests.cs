@@ -18,12 +18,12 @@ public sealed class ShellPaneLimitsTests
     [InlineData(800, 600)]
     public async Task SplittersStopAtPaneMaximumsOrViewerMinimum(int width, int height)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, (_, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, (_, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns the MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var (grid, splitters) = Shell(window);
             Assert.Equal(240, grid.ColumnDefinitions[0].ActualWidth);
             Assert.Equal(250, grid.ColumnDefinitions[4].ActualWidth);
@@ -53,30 +53,30 @@ public sealed class ShellPaneLimitsTests
     [AvaloniaFact]
     public async Task ShrinkYieldsRightPaneBeforeLeftAndKeepsEverythingInside()
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, (_, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, (_, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns the MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             ExpandPanes(window);
             var (grid, splitters) = Shell(window);
             window.Width = 1100;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.Equal(400, grid.ColumnDefinitions[0].ActualWidth);
             Assert.Equal(398, grid.ColumnDefinitions[4].ActualWidth);
             AssertContained(window, grid, splitters);
             window.Width = 800;
             window.Height = 600;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.Equal(250, grid.ColumnDefinitions[4].ActualWidth);
             Assert.Equal(248, grid.ColumnDefinitions[0].ActualWidth);
             AssertContained(window, grid, splitters);
             window.Width = 1440;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             ExpandPanes(window);
             window.Width = 800;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             AssertContained(window, grid, splitters);
 
             return Task.CompletedTask;
@@ -85,7 +85,7 @@ public sealed class ShellPaneLimitsTests
 
     internal static void ExpandPanes(Window window)
     {
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
         var (grid, splitters) = Shell(window);
         Drag(window, splitters[0], 3000);
         Drag(window, splitters[1], -3000);
@@ -134,21 +134,12 @@ public sealed class ShellPaneLimitsTests
         window.MouseMove(start, RawInputModifiers.None);
         window.MouseDown(start, MouseButton.Left, RawInputModifiers.None);
         window.MouseMove(start + new Vector(Math.Sign(delta), 0), RawInputModifiers.LeftMouseButton);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
         window.MouseMove(end, RawInputModifiers.LeftMouseButton);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
         window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
 
         Assert.True(dragEvents > 0);
-    }
-
-    internal static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        using var frame = window.CaptureRenderedFrame();
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 }

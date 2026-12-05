@@ -25,14 +25,14 @@ public sealed class CropAutoLayoutMeasurementTests(ITestOutputHelper output)
     [MemberData(nameof(Cases))]
     public async Task MeasureCropAutoLayout(int width, bool gray, int sample)
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1440, 900, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1440, 900, async (vm, scope) =>
         {
             using var theme = new TestUiScope(theme: gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark);
             vm.WhiteBalanceGroup.IsExpanded = true;
-            // test-teardown-policy: allow - WithScene owns and disposes the supplied MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes the supplied MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
 
             if (!vm.IsCropMode)
             {
@@ -43,12 +43,12 @@ public sealed class CropAutoLayoutMeasurementTests(ITestOutputHelper output)
             var workspace = panel.GetVisualAncestors().OfType<Grid>()
                 .Single(grid => grid.ColumnDefinitions.Count == 5);
             workspace.ColumnDefinitions[4].Width = new GridLength(width);
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
             Assert.True(vm.IsDevelopMode && vm.IsCropMode && vm.SelectedImage is not null);
             Assert.Equal(width, panel.Bounds.Width);
             var section = panel.GetVisualDescendants().OfType<CropEditSection>().Single();
             section.BringIntoView();
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: true);
             var horizon = section.GetVisualDescendants().OfType<CompactSlider>()
                 .Single(slider => slider.Label == "Horizon");
             var layout = horizon.FindControl<Grid>("LayoutGrid")!;
@@ -93,14 +93,4 @@ public sealed class CropAutoLayoutMeasurementTests(ITestOutputHelper output)
 
     private static Rect BoundsIn(Control control, Control parent) =>
         new(control.TranslatePoint(default, parent)!.Value, control.Bounds.Size);
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
 }

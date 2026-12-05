@@ -26,7 +26,7 @@ public sealed class CropRatioViewModelTests
         var path = Path.Combine(directory.Path, "ratio.jpg");
         using (var source = new MagickImage(MagickColors.Gray, 400, 300)) source.Write(path);
 
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, _) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, _) =>
         {
             var section = new CropEditSection { DataContext = vm };
             using var scope = new TestUiScope(new Window { Width = 260, Height = 320, Content = section });
@@ -111,9 +111,9 @@ public sealed class CropRatioViewModelTests
         var path = Path.Combine(directory.Path, "panorama.jpg");
         using (var source = new MagickImage(MagickColors.Gray, (uint)width, (uint)height)) source.Write(path);
 
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             scope.Window!.Focus();
             Assert.Equal("Original", vm.CropRatio);
@@ -143,7 +143,7 @@ public sealed class CropRatioViewModelTests
     [AvaloniaFact]
     public async Task FrameCacheFollowsGeometryAndIdentityButNotDraftChanges()
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, scope) =>
         {
             var preview = vm.PreviewImage!;
             var identity = vm.ImageService.Previews.TryGetPreviewRenderIdentity(preview)!;
@@ -206,9 +206,9 @@ public sealed class CropRatioViewModelTests
     [AvaloniaFact]
     public async Task PickerLockResetAndCancelFollowDraft()
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             var picker = scope.Window!.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == "CropRatioPicker");
@@ -250,9 +250,9 @@ public sealed class CropRatioViewModelTests
     [InlineData("Custom")]
     public async Task RealXSwapsOnlyInCropAndNeverRejectsDisabledSwap(string ratio)
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             var window = scope.Window!;
             window.Focus();
@@ -286,7 +286,7 @@ public sealed class CropRatioViewModelTests
     [AvaloniaFact]
     public async Task MissingFrameDisablesPickerAndSquareOriginalSwapDoesNothing()
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, _) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, _) =>
         {
             vm.PreviewImage = null;
             Assert.False(vm.CanChooseCropRatio);

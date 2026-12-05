@@ -15,7 +15,7 @@ public sealed class DevelopControlBarShowcaseTests
     [InlineData("develop-bar-overflow", 800, 600, ImageFlag.Rejected, 0)]
     public async Task RenderScene(string scene, int width, int height, ImageFlag flag, int rating)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, (vm, scope) =>
         {
             vm.SelectedImage!.Flag = flag;
             vm.SelectedImage.Rating = rating;

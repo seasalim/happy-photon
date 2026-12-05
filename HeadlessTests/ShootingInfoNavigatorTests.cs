@@ -16,13 +16,13 @@ public sealed class ShootingInfoNavigatorTests
     [InlineData(true)]
     public async Task ShootingInfoPreservesColumnsAndPlotAcrossMetadataAndScopes(bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, (vm, scope) =>
         {
             using var theme = new TestUiScope(theme: gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark);
-            // test-teardown-policy: allow - WithScene owns the MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var panel = window.FindControl<DevelopEditPanel>("DevelopEditPanel")!;
             var box = panel.FindControl<Border>("DevelopScopeBox")!;
             var row = panel.FindControl<Grid>("ShootingInfoRow")!;
@@ -34,7 +34,7 @@ public sealed class ShootingInfoNavigatorTests
             // Scope band: 4px padding + 24px header + 4px gap + 80px plot in a 4px well + 8px padding + 1px divider.
             Assert.Equal(129, baseHeight);
             SetExif(vm.SelectedImage!);
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.True(row.IsVisible);
             Assert.Equal(new[] { "ISO 200", "50 mm", "f/3.2", "1/200 s" }, cells.Select(c => c.Text));
             Assert.Equal(plot, histogram.Bounds);
@@ -44,7 +44,7 @@ public sealed class ShootingInfoNavigatorTests
             var bounds = cells.Select(c => c.Bounds).ToArray();
             var rowBounds = row.Bounds;
             vm.SelectedImage.FNumber = null;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.True(string.IsNullOrEmpty(cells[2].Text));
             Assert.Equal(bounds, cells.Select(c => c.Bounds));
             vm.SelectedImage.FocalLength = 7.1;
@@ -60,23 +60,23 @@ public sealed class ShootingInfoNavigatorTests
                 }
 
                 Assert.True(vm.IsClippingOverlayLatched);
-                ShellPaneLimitsTests.Settle(window);
+                HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
                 Assert.Equal(rowBounds, row.Bounds);
             }
 
             vm.SelectedImage.ApplyMetadata(new ImageMetadata());
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.False(row.IsVisible);
             Assert.Equal(baseHeight, box.Bounds.Height);
             SetExif(vm.SelectedImage);
             Assert.Equal("ISO 200", cells[0].Text);
             var replacement = new ImageFile(vm.SelectedImage.FilePath) { Iso = 800 };
             vm.SelectedImage = replacement;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.Equal("ISO 800", cells[0].Text);
             Assert.True(string.IsNullOrEmpty(cells[1].Text));
             vm.SelectedImage = null;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.False(row.IsVisible);
 
             return Task.CompletedTask;
@@ -86,12 +86,12 @@ public sealed class ShootingInfoNavigatorTests
     [AvaloniaFact]
     public async Task NavigatorTracksZoomModesSelectionAndNarrowBar()
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns the MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var readout = window.FindControl<TextBlock>("NavigatorZoomReadout")!;
             var header = window.FindControl<Grid>("NavigatorHeader")!;
             var label = (TextBlock)header.Children[0];
@@ -107,7 +107,7 @@ public sealed class ShootingInfoNavigatorTests
                 vm.ApplyFitZoom(.5);
                 Assert.Equal("Fit", readout.Text);
                 vm.ManualZoomLevel = 1.5;
-                ShellPaneLimitsTests.Settle(window);
+                HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
                 Assert.Equal(string.Format("{0:P0}", 1.5), readout.Text);
                 Assert.Equal(slider.FindControl<TextBlock>("ValueText")!.Text, readout.Text);
                 vm.ApplyFitZoom(.5);
@@ -115,7 +115,7 @@ public sealed class ShootingInfoNavigatorTests
             }
 
             vm.IsLoupeMode = false;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.Equal(string.Empty, readout.Text);
             Assert.Equal(headerBounds, header.Bounds);
             // The label keeps its original position and height; the first column also
@@ -127,11 +127,11 @@ public sealed class ShootingInfoNavigatorTests
             vm.IsDevelopMode = true;
             window.Width = 1000;
             vm.ManualZoomLevel = 1.5;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.False(slider.IsVisible);
             Assert.Equal(string.Format("{0:P0}", 1.5), readout.Text);
             vm.SelectedImage = null;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             Assert.Equal(string.Empty, readout.Text);
             vm.ApplyFitZoom(.5);
             Assert.Equal(string.Empty, readout.Text);

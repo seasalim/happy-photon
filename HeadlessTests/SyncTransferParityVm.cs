@@ -55,9 +55,7 @@ internal sealed class SyncTransferParityVm : IAsyncDisposable
     internal async Task<ImageFile> ImageAsync(string name, EditSettings settings)
     {
         var extension = settings.RawProfile == null ? "jpg" : "dng";
-        var image = new ImageFile(_fixture.Path($"{name}.{extension}")) { EditSettings = settings.Clone() };
-        image.CatalogId = await Catalog.GetOrCreateImageAsync(image.FilePath);
-        await Catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
+        var image = await DevelopScene.SeedAsync(Catalog, _fixture.Path($"{name}.{extension}"), settings.Clone());
 
         return image;
     }

@@ -34,7 +34,7 @@ public sealed class HistoryGeometryGateBaselineTests : IDisposable
         var rotate = await RowsAddedAsync(vm, async () =>
         {
             vm.RotateRightCommand.Execute(null);
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
         });
 
         var horizonDrag = await RowsAddedAsync(vm, async () =>
@@ -43,32 +43,32 @@ public sealed class HistoryGeometryGateBaselineTests : IDisposable
             foreach (var degrees in new[] { 0.5, 1.0, 1.5 })
             {
                 vm.HorizonRotation = degrees;
-                await SettleDebounceAsync(vm, clock);
+                await HeadlessSettle.DebounceAsync(vm, clock);
             }
             vm.OnSliderEditCompleted();
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
         });
 
         var cropApplied = await RowsAddedAsync(vm, async () =>
         {
             await vm.ToggleCropModeCommand.ExecuteAsync(null);
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
             vm.HorizonRotation = 2.0;
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
             vm.CurrentCrop = new CropRegion { Left = .1, Top = .1, Right = .9, Bottom = .9 };
             await vm.ApplyCropCommand.ExecuteAsync(null);
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
         });
 
         var cropCancelled = await RowsAddedAsync(vm, async () =>
         {
             await vm.ToggleCropModeCommand.ExecuteAsync(null);
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
             vm.HorizonRotation = 3.0;
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
             vm.CurrentCrop = new CropRegion { Left = .2, Top = .2, Right = .8, Bottom = .8 };
             await vm.CancelCropCommand.ExecuteAsync(null);
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
         });
 
         Console.WriteLine(
@@ -103,16 +103,7 @@ public sealed class HistoryGeometryGateBaselineTests : IDisposable
         Action change)
     {
         change();
-        await SettleDebounceAsync(vm, clock);
-    }
-
-    private static async Task SettleDebounceAsync(
-        MainWindowViewModel vm,
-        TestTimeProvider clock)
-    {
-        clock.Advance(TimeSpan.FromMilliseconds(200));
-        if (vm.PendingPreviewDebounceTask is { } debounce) await debounce;
-        if (vm.PendingHistoryCommitTask is { } pending) await pending;
+        await HeadlessSettle.DebounceAsync(vm, clock);
     }
 
     private MainWindowViewModel CreateViewModel(

@@ -25,10 +25,7 @@ public sealed partial class LocalsViewModelTests
         Assert.True(stroke.Points.Count > 6);
         var overlay = new LocalsOverlayControl { DataContext = vm };
         overlay.Measure(new Size(640, 480)); overlay.Arrange(new Rect(0, 0, 640, 480));
-        using var target = new RenderTargetBitmap(new PixelSize(640, 480), new Vector(96, 96));
-        using (var context = target.CreateDrawingContext()) overlay.Render(context);
-        var pixels = new byte[640 * 480 * 4];
-        unsafe { fixed (byte* p = pixels) target.CopyPixels(new PixelRect(0, 0, 640, 480), (nint)p, pixels.Length, 640 * 4); }
+        var pixels = TestPixels.DrawBgra(overlay, new PixelSize(640, 480));
         var frame = vm.LocalsFrame!.Value;
         var radius = stroke.Radius * 640 / frame.CropWidth * frame.LongEdge / frame.Width;
         Assert.True(radius > 12);

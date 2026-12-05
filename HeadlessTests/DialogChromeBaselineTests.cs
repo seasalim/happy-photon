@@ -65,13 +65,13 @@ public sealed class DialogChromeBaselineTests(ITestOutputHelper output)
 
                 try
                 {
-                    Settle(dialog);
+                    SettleTickBeforeLastDrain(dialog);
                     var focused = dialog.FocusManager?.GetFocusedElement();
                     Assert.Equal(destructive ? cancelLabel : confirmLabel, Assert.IsType<Button>(focused).Content);
                     var focus = focused is Button button ? $"Button({button.Content})" : focused?.GetType().Name ?? "none";
                     dialog.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);
                     if (dialog.IsVisible) dialog.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
-                    Settle(dialog);
+                    SettleTickBeforeLastDrain(dialog);
                     Assert.True(result.IsCompletedSuccessfully);
                     Assert.Equal(key == Key.Enter && !destructive, result.Result);
                     Assert.False(dialog.IsVisible);
@@ -99,14 +99,14 @@ public sealed class DialogChromeBaselineTests(ITestOutputHelper output)
             var input = new TextInputDialog("Text input", "Enter a name", "Example");
             using var confirmationScope = new TestUiScope(confirmation);
             using var inputScope = new TestUiScope(input);
-            Settle(confirmation);
-            Settle(input);
+            SettleTickBeforeLastDrain(confirmation);
+            SettleTickBeforeLastDrain(input);
             ReportColours(confirmation, run, "Dark");
             ReportColours(input, run, "Dark");
             // test-teardown-policy: allow - using theme restores the prior application variant.
             Application.Current!.RequestedThemeVariant = HappyPhotonThemes.MidGray;
-            Settle(confirmation);
-            Settle(input);
+            SettleTickBeforeLastDrain(confirmation);
+            SettleTickBeforeLastDrain(input);
             ReportColours(confirmation, run, "Middle Gray");
             ReportColours(input, run, "Middle Gray");
         }
@@ -116,7 +116,7 @@ public sealed class DialogChromeBaselineTests(ITestOutputHelper output)
         List<(string Name, double Height, double MinWidth)> samples)
     {
         using var scope = new TestUiScope(dialog);
-        Settle(dialog);
+        SettleTickBeforeLastDrain(dialog);
         var buttons = dialog.GetLogicalDescendants().OfType<Button>()
             .Where(button => labels.Contains(button.Content?.ToString())).ToArray();
         Assert.Equal(labels.Length, buttons.Length);
@@ -157,7 +157,7 @@ public sealed class DialogChromeBaselineTests(ITestOutputHelper output)
 
     private static double Median(IEnumerable<double> values) => values.Order().ElementAt(Runs / 2);
 
-    internal static void Settle(Window window)
+    internal static void SettleTickBeforeLastDrain(Window window)
     {
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();

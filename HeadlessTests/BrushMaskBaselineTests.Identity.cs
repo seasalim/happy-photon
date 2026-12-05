@@ -24,13 +24,8 @@ public sealed partial class BrushMaskBaselineTests
             Locals = [new() { Type = "brush", Luminance = new() { Enabled = true, Lower = .1 },
                 Strokes = [new() { Points = [new(8192, 8192)] }] }]
         };
-        var image = new ImageFile(fixture.Path("synthetic.jpg")) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.IsHistoryLoaded && vm.PreviewImage != null);
+        var image = await DevelopScene.SeedAsync(catalog, fixture.Path("synthetic.jpg"), settings);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         await vm.PendingLocalMaskTask.WaitAsync(TestWaits.Condition);
         var first = vm.LocalRangeMask;

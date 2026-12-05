@@ -33,9 +33,7 @@ public sealed class BuiltInLookVmTests
             EditSettingsLook.Apply(look.Settings, settings);
         }
 
-        var image = new ImageFile(fixture.Path("photo.jpg")) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
+        var image = await DevelopScene.SeedAsync(catalog, fixture.Path("photo.jpg"), settings);
         Set(vm, "_selectedImage", image);
         Set(vm, "_hasSelectedImage", true);
         Set(vm, "_isLoadingImage", true);
@@ -110,9 +108,7 @@ public sealed class BuiltInLookVmTests
             timeProvider: new TestTimeProvider());
         var settings = SyncTransferParityCorpus.CreateLook();
         settings.AppliedPresetId = null;
-        var image = new ImageFile(fixture.Path("photo.jpg")) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
+        var image = await DevelopScene.SeedAsync(catalog, fixture.Path("photo.jpg"), settings);
         Set(vm, "_selectedImage", image);
         Set(vm, "_hasSelectedImage", true);
         Set(vm, "_isLoadingImage", true);

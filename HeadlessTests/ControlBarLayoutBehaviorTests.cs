@@ -115,7 +115,7 @@ public sealed class ControlBarLayoutBehaviorTests(ITestOutputHelper output)
             ControlBarGateScene.Mode(window, vm, "browse-grid");
             window.Width = 800;
             window.Height = 500;
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             var bar = ControlBarGateScene.Bar(window, false);
             var full = ControlBarGateScene.Full(bar);
             var right = ControlBarGateScene.Named<StackPanel>(bar, "ThumbnailSizePanel");
@@ -166,7 +166,7 @@ public sealed class ControlBarLayoutBehaviorTests(ITestOutputHelper output)
                 vm.SelectedImage!.Flag = flag;
                 vm.SelectedImage.Rating = rating;
                 vm.SelectedImage.ColorLabel = label;
-                ControlBarGateScene.Settle(window);
+                ControlBarGateScene.SettleTwoLayoutPasses(window);
                 clusterDelta = Math.Max(clusterDelta, Difference(clusterBounds, ControlBarGateScene.Bounds(full, bar)));
 
                 for (var index = 0; index < neighbours.Length; index++)

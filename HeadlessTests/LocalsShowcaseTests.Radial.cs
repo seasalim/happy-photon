@@ -44,10 +44,7 @@ public sealed partial class LocalsShowcaseTests
         control.Arrange(new Rect(size));
         using var bitmap = new RenderTargetBitmap(new PixelSize(800, 547), new Vector(96, 96));
         bitmap.Render(control);
-        var bytes = new byte[800 * 547 * 4];
-        var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-        try { bitmap.CopyPixels(new PixelRect(0, 0, 800, 547), handle.AddrOfPinnedObject(), bytes.Length, 800 * 4); }
-        finally { handle.Free(); }
+        var bytes = TestPixels.CopyBgra(bitmap);
         var spatialError = 0d;
         for (var y = 2; y < 545; y += 7) for (var x = 2; x < 798; x += 7)
         {

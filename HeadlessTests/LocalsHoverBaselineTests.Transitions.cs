@@ -119,15 +119,15 @@ public sealed partial class LocalsHoverBaselineTests
         Assert.Equal("linear", vm.SelectedLocal?.Type);
         Assert.Equal("Hand", CursorName(overlay));
         viewer.ZoomLevel = 1;
-        Settle();
+        HeadlessSettle.RenderTick();
         Report("zoom");
         AssertStationary();
         viewer.FindControl<ScrollViewer>("ScrollViewer")!.Offset += new Vector(80, 40);
-        Settle();
+        HeadlessSettle.RenderTick();
         Report("pan");
         AssertStationary();
         window.Width += 200;
-        Settle();
+        HeadlessSettle.RenderTick();
         Report("resize");
         AssertStationary();
 

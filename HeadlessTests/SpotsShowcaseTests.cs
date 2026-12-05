@@ -35,10 +35,7 @@ public sealed class SpotsShowcaseTests
         image.CatalogId = await catalog.GetOrCreateImageAsync(path);
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleSpotsModeCommand.ExecuteAsync(null);
         vm.SelectedSpot = vm.Spots.FirstOrDefault();
         var window = new MainWindow();

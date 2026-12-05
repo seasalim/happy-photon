@@ -31,10 +31,7 @@ public sealed class MixerHoverShowcaseTests
         await using var vm = fixture.CreateViewModel(catalog, new BaseLoaderRouter(new RawBaseLoader(), new StandardBaseLoader()), _ => Task.CompletedTask);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var image = new ImageFile(path) { CatalogId = await catalog.GetOrCreateImageAsync(path) };
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         var window = new MainWindow { Width = 1200, Height = 700 };
         using var scope = TestUiScope.ForMainWindow(window, vm, show: false);
         var theme = gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark;

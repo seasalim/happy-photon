@@ -19,13 +19,13 @@ public sealed class DevelopHeaderBaselineTests(ITestOutputHelper output)
     [AvaloniaFact]
     public async Task MeasureUnifiedLayout()
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, async (vm, scope) =>
         {
             using var theme = new TestUiScope(theme: Avalonia.Styling.ThemeVariant.Dark);
-            // test-teardown-policy: allow - WithScene owns and disposes this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes this MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var panel = window.GetVisualDescendants().OfType<DevelopEditPanel>().Single();
             var global = panel.GetVisualDescendants().OfType<StackPanel>()
                 .Single(c => c.Classes.Contains("global-edits"));
@@ -76,7 +76,7 @@ public sealed class DevelopHeaderBaselineTests(ITestOutputHelper output)
             MeasureEnabled(global, "normal");
             MeasureFocus(window, global, "normal");
             await vm.ToggleCropModeCommand.ExecuteAsync(null);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.True(vm.IsToolActive);
             var saturation = panel.FindControl<PresenceEditGroup>("PresenceEditGroup")!.FindControl<CompactSlider>("SaturationSlider")!;
             MeasureOpacity(saturation, "SaturationSlider");
@@ -93,7 +93,7 @@ public sealed class DevelopHeaderBaselineTests(ITestOutputHelper output)
             MeasureFocus(window, global, "crop");
 
             using var gray = new TestUiScope(theme: HappyPhotonThemes.MidGray);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             MeasurePresets(window, "MidGray");
             // FIXES-DEVELOP-WP11 G7: owner-accepted at 1544 (+10 from 1534: 32 px blocks with 8/4 content spacing replace 43 px headers).
             Assert.InRange(normalExtent, 1543.5, 1544.5);
@@ -315,15 +315,6 @@ public sealed class DevelopHeaderBaselineTests(ITestOutputHelper output)
         var origin = control.TranslatePoint(default, relative)!.Value;
 
         return new Rect(origin, control.Bounds.Size);
-    }
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
     }
 
     private sealed record Group(string Name, Control Owner, TextBlock Title, Control[] Content);

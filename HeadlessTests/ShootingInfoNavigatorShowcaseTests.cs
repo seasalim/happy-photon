@@ -17,7 +17,7 @@ public sealed class ShootingInfoNavigatorShowcaseTests
     [InlineData("shell-panes-at-max")]
     public async Task RenderScene(string scene)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, (vm, scope) =>
         {
             ShootingInfoNavigatorTests.SetExif(vm.SelectedImage!);
             var manual = scene == "develop-navigator-zoom";
@@ -39,7 +39,7 @@ public sealed class ShootingInfoNavigatorShowcaseTests
                         vm.ZoomFitCommand!.Execute(null);
                     }
 
-                    ShellPaneLimitsTests.Settle(window);
+                    HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
                     window.FindControl<DevelopEditPanel>("DevelopEditPanel")!
                         .FindControl<ScrollViewer>("DevelopControlsScrollViewer")!.Offset = default;
 

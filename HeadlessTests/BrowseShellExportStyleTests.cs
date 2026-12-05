@@ -123,13 +123,13 @@ public sealed class BrowseShellExportStyleTests
     [MemberData(nameof(ThemeResourceTests.Variants), MemberType = typeof(ThemeResourceTests))]
     public async Task ProductionMenusKeepSharedTypographyAndKeyboardFocus(ThemeVariant theme)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, async (vm, scope) =>
         {
             using var themeScope = new TestUiScope(theme: theme);
             vm.RestoreAppTheme(theme == HappyPhotonThemes.MidGray ? AppTheme.MidGray : AppTheme.Dark);
             var window = scope.Window!;
             vm.SwitchToBrowseCommand.Execute(null);
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             var browse = window.FindControl<BrowseGridView>("BrowseGridView")!;
             var tile = browse.GetVisualDescendants().OfType<Border>()

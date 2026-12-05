@@ -101,16 +101,11 @@ public sealed class ControlBarTooltipTests(ITestOutputHelper output)
 
             try
             {
-                ControlBarGateScene.Settle(window);
+                ControlBarGateScene.SettleTwoLayoutPasses(window);
                 var tip = window.GetVisualDescendants().OfType<ToolTip>().Single();
                 ShowcaseTestHelper.Settle(() => tip.Opacity == 1, "Fit tooltip fade-in");
                 Assert.True(fit.IsPointerOver);
-                using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame);
-                Assert.Equal(new PixelSize(1200, 700), frame.PixelSize);
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
-                frame.Save(Path.Combine(directory, "develop-bar-tooltip-fit.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.CaptureShot(window, "develop-bar-tooltip-fit.png", new PixelSize(1200, 700));
             }
             finally
             {

@@ -34,7 +34,7 @@ public sealed class BrowseShellExportHitTargetBaselineTests(ITestOutputHelper ou
         using var windowScope = TestUiScope.ForMainWindow(window, vm);
         vm.EnterLoupeCommand.Execute(null);
         await vm.SetRatingCommand.ExecuteAsync(0);
-        Settle(window);
+        SettleThenTickRender(window);
 
         Assert.Empty(vm.Browse.VisibleImages);
         Assert.True(vm.IsLoupeMode);
@@ -80,7 +80,7 @@ public sealed class BrowseShellExportHitTargetBaselineTests(ITestOutputHelper ou
             using var themeScope = new TestUiScope(theme: theme);
             using var windowScope = TestUiScope.ForMainWindow(window, vm);
             vm.Browse.MinimumRating = 1;
-            Settle(window);
+            SettleThenTickRender(window);
             var browse = window.FindControl<BrowseGridView>("BrowseGridView")!;
             Report(window, browse.FindControl<Button>("FilteredEmptyClearButton")!,
                 theme, run, "Browse filtered-empty state", samples);
@@ -95,14 +95,14 @@ public sealed class BrowseShellExportHitTargetBaselineTests(ITestOutputHelper ou
             Assert.Equal(0, vm.Browse.MinimumRating);
             Assert.Single(vm.Browse.VisibleImages);
             vm.SelectedImage = image;
-            Settle(window);
+            SettleThenTickRender(window);
             var review = window.FindControl<BrowseReviewPane>("BrowseReviewPane")!;
             Report(window, review.FindControl<Button>("ReviewMapLink")!,
                 theme, run, "Browse review pane with GPS metadata", samples);
 
             vm.ExportSettings.ShowProof = true;
             vm.SwitchToExportCommand.Execute(null);
-            Settle(window);
+            SettleThenTickRender(window);
             var export = window.FindControl<ExportPreviewPane>("ExportPreviewPane")!;
             Report(window, export.FindControl<ToggleButton>("ExportProofToggle")!,
                 theme, run, "Export preview pane", samples);
@@ -251,7 +251,7 @@ public sealed class BrowseShellExportHitTargetBaselineTests(ITestOutputHelper ou
         values.Add(value);
     }
 
-    private static void Settle(Window window)
+    private static void SettleThenTickRender(Window window)
     {
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();

@@ -28,10 +28,7 @@ public sealed partial class SpotHoverBaselineTests(ITestOutputHelper output)
             _ => Task.CompletedTask, timeProvider: new TestTimeProvider());
         var image = new ImageFile(path) { CatalogId = await catalog.GetOrCreateImageAsync(path) };
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleSpotsModeCommand.ExecuteAsync(null);
         var overlay = new SpotsOverlayControl { DataContext = vm, Width = 600, Height = 400 };
         var window = new Window { Width = 800, Height = 600, Content = overlay };

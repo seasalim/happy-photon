@@ -43,13 +43,8 @@ public sealed partial class BrushMaskBaselineTests(ITestOutputHelper output)
                 Luminance = restricted ? new() { Enabled = true, Lower = .1 } : null, Strokes =
                 [new() { Radius = .04, Feather = 0, Points = [new(3277, 3277)] }] }]
         };
-        var image = new ImageFile(fixture.Path("synthetic.jpg")) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.IsHistoryLoaded && vm.PreviewImage != null);
+        var image = await DevelopScene.SeedAsync(catalog, fixture.Path("synthetic.jpg"), settings);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         vm.SelectedLocal = vm.Locals[0];
         vm.ShowLocalMask = true;
@@ -88,7 +83,7 @@ public sealed partial class BrushMaskBaselineTests(ITestOutputHelper output)
             Assert.True(vm.IsLocalMaskVisible);
             Assert.True(overlay.IsVisible);
             Assert.True(vm.CanEditLocals);
-            var pixels = Draw(overlay);
+            var pixels = TestPixels.DrawBgra(overlay, new PixelSize(400, 200));
             var blank = vm.LocalRangeMask == null && vm.LiveBrushStroke == null;
             frames++;
 
@@ -127,7 +122,7 @@ public sealed partial class BrushMaskBaselineTests(ITestOutputHelper output)
                 var onlyNew = vm.SelectedLocal! with { Strokes = [stroke], Luminance = null };
                 using var reference = LocalRangeMaskRenderer.Render(null, vm.LocalsFrame!.Value,
                     settings, onlyNew, new PixelSize(400, 200), 0xffffff, CancellationToken.None);
-                expected = Bytes(reference);
+                expected = TestPixels.CopyBgra(reference);
                 expectedPixels = Enumerable.Range(0, 400 * 200).Count(i => expected[i * 4 + 3] != 0);
                 Assert.True(expectedPixels > 0);
                 Frame("painting");
@@ -201,30 +196,6 @@ public sealed partial class BrushMaskBaselineTests(ITestOutputHelper output)
             hold.TrySetResult();
             overlay.DataContext = null;
         }
-    }
-
-    private static byte[] Draw(LocalsOverlayControl overlay)
-    {
-        using var target = new RenderTargetBitmap(new PixelSize(400, 200), new Vector(96, 96));
-
-        using (var context = target.CreateDrawingContext())
-        {
-            overlay.Render(context);
-        }
-
-        return Bytes(target);
-    }
-
-    private static unsafe byte[] Bytes(Bitmap bitmap)
-    {
-        var pixels = new byte[400 * 200 * 4];
-
-        fixed (byte* p = pixels)
-        {
-            bitmap.CopyPixels(new PixelRect(0, 0, 400, 200), (nint)p, pixels.Length, 400 * 4);
-        }
-
-        return pixels;
     }
 
     private sealed class BaselineLoader(string? changedOutcome = null) : IBaseImageLoader

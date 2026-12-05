@@ -65,9 +65,7 @@ internal static class PasteGateSupport
     internal static async Task<ImageFile> StoreAsync(CatalogService catalog,
         string path, EditSettings settings)
     {
-        var image = new ImageFile(path) { EditSettings = settings.Clone() };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(path);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
+        var image = await DevelopScene.SeedAsync(catalog, path, settings.Clone());
 
         return image;
     }

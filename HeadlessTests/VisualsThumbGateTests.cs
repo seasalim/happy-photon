@@ -32,13 +32,13 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
                 var slider = global.GetVisualDescendants().OfType<CompactSlider>()
                     .Single(control => control.Label == label);
                 slider.BringIntoView();
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
 
                 foreach (var fraction in new[] { 0d, .5, 1d })
                 {
                     var requested = slider.Minimum + fraction * (slider.Maximum - slider.Minimum);
                     slider.SetCurrentValue(CompactSlider.ValueProperty, requested);
-                    Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
                     Assert.Equal(requested, slider.Value, 8);
                     var track = slider.FindControl<Grid>("TrackGrid")!;
                     var mark = slider.FindControl<Avalonia.Controls.Shapes.Path>("ThumbMark")!;
@@ -52,10 +52,10 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
             }
 
             await OpenRange(vm);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var range = panel.GetVisualDescendants().OfType<DualRangeTrack>().Single();
             range.BringIntoView();
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var canvas = range.GetVisualDescendants().OfType<Canvas>().Single();
             var marks = canvas.Children.OfType<Avalonia.Controls.Shapes.Path>().ToArray();
             Assert.Equal(2, marks.Length);
@@ -65,7 +65,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
                 vm.LocalLuminanceUpper = 100;
                 vm.LocalLuminanceLower = value;
                 vm.LocalLuminanceUpper = value;
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.Equal(value, range.Lower);
                 Assert.Equal(value, range.Upper);
 
@@ -87,11 +87,11 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
         await WithPane(260, async (vm, panel, window, clock) =>
         {
             await OpenRange(vm);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var range = panel.GetVisualDescendants().OfType<DualRangeTrack>().Single();
             range.Width = 200;
             range.BringIntoView();
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var canvas = range.GetVisualDescendants().OfType<Canvas>().Single();
             Assert.Equal(200, canvas.Bounds.Width);
             Assert.True(range.IsEffectivelyEnabled && range.IsEffectivelyVisible);
@@ -122,7 +122,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
             var enable = panel.GetVisualDescendants().OfType<CheckBox>()
                 .Single(control => control.Name == "LocalLuminanceEnabled");
             enable.BringIntoView();
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.True(enable.Focus());
             var endpointStops = 0;
             var entered = false;
@@ -131,7 +131,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
             {
                 window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
                 window.KeyRelease(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 var focused = window.FocusManager!.GetFocusedElement() as Control;
                 var inside = focused is not null && focused.GetVisualAncestors().Contains(range);
 
@@ -166,7 +166,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
                 vm.OnSliderEditCompleted("Luminance Range");
 
                 await Drain(vm, clock);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.Equal(lower, range.Lower);
                 Assert.Equal(upper, range.Upper);
             }
@@ -174,7 +174,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
             void Drag(double x, double delta)
             {
                 range.BringIntoView();
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 var start = canvas.TranslatePoint(new Point(x, 12), window)!.Value;
                 var end = start + new Vector(delta, 0);
 
@@ -182,7 +182,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
                 window.MouseDown(start, MouseButton.Left);
                 window.MouseMove(end, RawInputModifiers.LeftMouseButton);
                 window.MouseUp(end, MouseButton.Left);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
             }
         });
     }
@@ -209,7 +209,7 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
         var panel = new DevelopEditPanel { DataContext = vm };
         var window = new Window { Width = width, Height = 2400, Content = panel, CanResize = false };
         using var scope = new TestUiScope(window, ThemeVariant.Dark);
-        Settle(window);
+        HeadlessSettle.LayoutThenFrame(window);
         await observe(vm, panel, window, clock);
     }
 
@@ -234,14 +234,5 @@ public sealed class VisualsThumbGateTests(ITestOutputHelper output)
         {
             await history.WaitAsync(TestWaits.Condition);
         }
-    }
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
     }
 }

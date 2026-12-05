@@ -53,11 +53,29 @@ internal static class ShowcaseTestHelper
             Dispatcher.UIThread.RunJobs();
         }
 
+        CaptureShot(window, $"{scene}.png", pixelSize, outputDirectory);
+    }
+
+    // Renders a window the caller has already staged, checks the frame (and its size when
+    // given) and saves it with SaveShot. The caller keeps the window and its scope.
+    public static void CaptureShot(Window window, string fileName, PixelSize? size = null, string? directory = null)
+    {
         using var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        Assert.Equal(pixelSize, frame.PixelSize);
-        Directory.CreateDirectory(outputDirectory);
-        frame.Save(outputPath, PngBitmapEncoderOptions.Default);
+        if (size is { } expected) Assert.Equal(expected, frame.PixelSize);
+        SaveShot(frame, fileName, directory);
+    }
+
+    // Saves a frame the caller captured from a window it owns, as artifacts/shots/<fileName>
+    // unless another directory is given; returns the file's path.
+    public static string SaveShot(Bitmap frame, string fileName, string? directory = null)
+    {
+        directory ??= Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, fileName);
+        frame.Save(path, PngBitmapEncoderOptions.Default);
+
+        return path;
     }
 
     /// <summary>Pumps rendering and dispatcher timers until the observed state settles.</summary>

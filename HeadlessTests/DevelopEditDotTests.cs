@@ -18,7 +18,7 @@ public sealed class DevelopEditDotTests(ITestOutputHelper output)
     [AvaloniaFact]
     public async Task D2D5D6TruthTableAccessibilityAndBounds()
     {
-        await DevelopEditDotBaselineTests.WithScene(new EditSettings(), (vm, window) =>
+        await DevelopScene.WithEditsAsync(new EditSettings(), (vm, window) =>
         {
             var groups = window.GetVisualDescendants().OfType<DevelopGroup>().ToArray();
             Assert.Equal(10, groups.Length);
@@ -33,7 +33,7 @@ public sealed class DevelopEditDotTests(ITestOutputHelper output)
                 foreach (var expanded in new[] { false, true })
                 {
                     vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(group => group.Name, _ => expanded));
-                    DevelopCollapseBaselineTests.Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
 
                     for (var i = 0; i < groups.Length; i++)
                     {
@@ -71,7 +71,7 @@ public sealed class DevelopEditDotTests(ITestOutputHelper output)
     [AvaloniaFact]
     public async Task D4LookNotesUseSharedChecks()
     {
-        await DevelopEditDotBaselineTests.WithScene(new EditSettings(), (_, _) =>
+        await DevelopScene.WithEditsAsync(new EditSettings(), (_, _) =>
         {
             var edited = DevelopEditDotBaselineTests.AllGroupsEdited();
             var model = new PasteSettingsViewModel("source.jpg", 3, new Dictionary<string, bool>(),
@@ -92,7 +92,7 @@ public sealed class DevelopEditDotTests(ITestOutputHelper output)
     [AvaloniaFact]
     public async Task D7SteadyAndTransitionRefreshCost()
     {
-        await DevelopEditDotBaselineTests.WithScene(DevelopEditDotBaselineTests.AllGroupsEdited(), (vm, window) =>
+        await DevelopScene.WithEditsAsync(DevelopEditDotBaselineTests.AllGroupsEdited(), (vm, window) =>
         {
             Assert.True(vm.CanEditSelectedImage);
             Assert.True(vm.IsDevelopMode);
@@ -100,7 +100,7 @@ public sealed class DevelopEditDotTests(ITestOutputHelper output)
             vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(group => group.Name, _ => false));
             vm.RefreshDevelopGroupEdits();
             Assert.All(vm.DevelopGroupList, group => Assert.True(group.HasEdits));
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
 
             // WP2: all four Presence fields must be neutral for the unedited half.
             vm.SelectedImage!.EditSettings.Vibrance = 0;
@@ -160,7 +160,7 @@ public sealed class DevelopEditDotTests(ITestOutputHelper output)
     [AvaloniaFact]
     public async Task DevelopGroupsEditDotsShowcase()
     {
-        await DevelopEditDotBaselineTests.WithSceneScope(new EditSettings
+        await DevelopScene.WithEditsScopeAsync(new EditSettings
         {
             Texture = 12,
             Detail = new DetailSettings { LuminanceNr = 15 }

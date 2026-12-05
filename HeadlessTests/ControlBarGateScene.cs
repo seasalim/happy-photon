@@ -37,7 +37,7 @@ internal static class ControlBarGateScene
         await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
         var window = new MainWindow { Width = 1900, Height = 900 };
         using var scope = TestUiScope.ForMainWindow(window, vm);
-        Settle(window);
+        SettleTwoLayoutPasses(window);
         await measure(window, vm);
     }
 
@@ -50,7 +50,7 @@ internal static class ControlBarGateScene
             vm.ToggleLoupeCommand.Execute(null);
         }
 
-        Settle(window);
+        SettleTwoLayoutPasses(window);
     }
 
     internal static void ViewerWidth(MainWindow window, Control bar, double width)
@@ -60,13 +60,13 @@ internal static class ControlBarGateScene
         for (var attempt = 0; attempt < 4; attempt++)
         {
             window.Width += width - bar.Bounds.Width;
-            Settle(window);
+            SettleTwoLayoutPasses(window);
         }
 
         Assert.Equal(width, bar.Bounds.Width, precision: 3);
     }
 
-    internal static void Settle(Window window)
+    internal static void SettleTwoLayoutPasses(Window window)
     {
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();

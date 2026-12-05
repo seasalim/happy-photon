@@ -46,10 +46,7 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         image.EditSettings.Locals = Locals(mixed).Take(count).ToList();
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         vm.SelectedLocal = vm.Locals[0];
         vm.ShowLocalMask = false;
@@ -57,10 +54,10 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         var window = new MainWindow { Width = 1200, Height = 700 };
         using var theme = new TestUiScope(theme: ThemeVariant.Dark);
         using var scope = TestUiScope.ForMainWindow(window, vm);
-        Settle();
+        HeadlessSettle.RenderTick();
         window.GetVisualDescendants().OfType<ScrollViewer>()
             .Single(c => c.Name == "DevelopControlsScrollViewer").Offset = default;
-        Settle();
+        HeadlessSettle.RenderTick();
         var list = window.GetVisualDescendants().OfType<ListBox>().Single(c => c.Name == "LocalList");
         Assert.Equal(count, list.ItemCount);
         Assert.True(list.IsEffectivelyVisible);
@@ -70,22 +67,15 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         if (mixed)
         {
             list.GetVisualDescendants().OfType<ScrollViewer>().Single().Offset = default;
-            Settle();
+            HeadlessSettle.RenderTick();
             ShowcaseTestHelper.Capture("develop-locals-list", scope, new PixelSize(1200, 700), ThemeVariant.Dark);
         }
-    }
-
-    private static void Settle()
-    {
-        Dispatcher.UIThread.RunJobs();
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
     }
 
     private static ListBoxItem Row(ListBox list, int index)
     {
         list.ScrollIntoView(index);
-        Settle();
+        HeadlessSettle.RenderTick();
 
         return Assert.IsType<ListBoxItem>(list.ContainerFromIndex(index));
     }
@@ -210,10 +200,10 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         var deleted = ((LocalRowViewModel)first.DataContext!).Local;
         window.MouseMove(center);
         window.MouseDown(center, MouseButton.Left, RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.True(button.IsPressed);
         window.MouseUp(center, MouseButton.Left, RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.Equal(5, vm.Locals.Count);
         Assert.DoesNotContain(deleted, vm.Locals);
         Assert.False(bar.IsEffectivelyVisible);
@@ -235,16 +225,16 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         var point = list.TranslatePoint(new Point(100, 60), window)!.Value;
         window.MouseMove(point);
         window.MouseWheel(point, new Vector(0, -1), RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
         output.WriteLine($"W6 wheel offset={scroll.Offset.Y:F3}");
         Assert.True(scroll.Offset.Y > 0);
         window.MouseWheel(point, new Vector(0, 1), RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.Equal(0, scroll.Offset.Y);
 
         var start = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
         window.MouseMove(start);
-        Settle();
+        HeadlessSettle.RenderTick();
         output.WriteLine($"W6 hover width={bar.Bounds.Width:F3}; thumb={thumb.Bounds}");
         Assert.InRange(bar.Bounds.Width, 1, 8);
         Assert.InRange(thumb.Bounds.Width, 1, 8);
@@ -252,14 +242,14 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         window.MouseDown(start, MouseButton.Left, RawInputModifiers.None);
         var end = start + new Vector(0, 15);
         window.MouseMove(end, RawInputModifiers.LeftMouseButton);
-        Settle();
+        HeadlessSettle.RenderTick();
         output.WriteLine($"W6 drag offset={scroll.Offset.Y:F3}; width={bar.Bounds.Width:F3}");
         Assert.True(scroll.Offset.Y > 0);
         Assert.InRange(bar.Bounds.Width, 1, 8);
         Assert.InRange(thumb.Bounds.Width, 1, 8);
         AssertBrush(thumbBorder, "TextSecondary", thumbBorder.Background);
         window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
 
         Assert.True(Row(list, 0).Focus());
 
@@ -267,7 +257,7 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         {
             window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.None, null);
             window.KeyRelease(Key.Down, RawInputModifiers.None, PhysicalKey.None, null);
-            Settle();
+            HeadlessSettle.RenderTick();
         }
 
         output.WriteLine($"W6 keyboard offset={scroll.Offset.Y:F3}; selected={list.SelectedIndex}");
@@ -319,21 +309,21 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
         // The scrollbar gutter leaves the center of the hit area unobstructed.
         var point = delete.TranslatePoint(new Point(10, 10), window)!.Value;
         window.MouseMove(point);
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.True(delete.IsPointerOver);
         AssertBrush(presenter, "ControlHover", presenter.Background);
         AssertBrush(glyph, "TextPrimary", glyph.Stroke);
         window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.True(delete.IsPressed);
         AssertBrush(presenter, "ButtonBackgroundPressed", presenter.Background);
         window.MouseMove(new Point(0, 0));
         window.MouseUp(new Point(0, 0), MouseButton.Left, RawInputModifiers.None);
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.Equal(6, vm.Locals.Count);
         Assert.True(Row(list, 0).Focus());
         Assert.True(delete.Focus(NavigationMethod.Tab));
-        Settle();
+        HeadlessSettle.RenderTick();
         Assert.True(delete.IsKeyboardFocusWithin);
         Assert.Contains(":focus-visible", delete.Classes);
         var layer = Assert.IsType<AdornerLayer>(AdornerLayer.GetAdornerLayer(delete));
@@ -398,14 +388,14 @@ public sealed class MaskListBaselineTests(ITestOutputHelper output)
             target.MouseMove(point);
             target.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
             target.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
-            Settle();
+            HeadlessSettle.RenderTick();
         }
 
         void KeyInput(Key key)
         {
             window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);
             window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
-            Settle();
+            HeadlessSettle.RenderTick();
             State(key.ToString());
         }
 

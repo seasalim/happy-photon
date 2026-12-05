@@ -22,7 +22,7 @@ public sealed class DevelopGroupBlockTests
         {
             using var theme = new TestUiScope(theme: gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark);
             scroll.Offset = default;
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             ShowcaseTestHelper.SettleExpanderChevrons(window);
             var tools = window.GetVisualDescendants().OfType<StackPanel>()
                 .Single(control => control.Name == "DevelopToolRow");
@@ -48,7 +48,7 @@ public sealed class DevelopGroupBlockTests
                 group.IsExpanded = false;
             }
 
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
 
             for (var i = 1; i < groups.Length; i++)
             {
@@ -80,7 +80,7 @@ public sealed class DevelopGroupBlockTests
         await DevelopCollapseBaselineTests.WithWindow(async (vm, window, groups, scroll) =>
         {
             await vm.ToggleCropModeCommand.ExecuteAsync(null);
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.True(window.TryFindResource("DisabledOpacity", window.ActualThemeVariant, out var disabled));
 
             foreach (var group in groups)
@@ -120,16 +120,16 @@ public sealed class DevelopGroupBlockTests
             var headerBand = clear.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("pane-bottom-band"));
             // Model the populated list's layout, then its collapse, without creating edits.
             list.Height = 48;
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.Equal(new Thickness(0), headerBand.BorderThickness);
             Assert.Equal(32, headerBand.Bounds.Height);
             list.IsVisible = false;
             list.Height = 0;
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             AssertBand(headerBand);
 
             vm.IsDevelopMode = false;
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var sync = Named<Button>(window, "SyncSettingsButton");
             var previous = Named<BrowseGridFooter>(window, "BrowseGridFooter").FindControl<Button>("PreviousImageButton")!;
             Assert.Equal(1190, Bounds(sync, window).Right);

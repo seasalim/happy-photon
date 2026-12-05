@@ -196,7 +196,7 @@ public sealed partial class LocalsViewModelTestsGeometry
         {
             target.BringIntoView();
             Dispatcher.UIThread.RunJobs();
-            SettleHit(window, target);
+            HeadlessSettle.Hit(window, target, "expansion and scroll");
         }
         Assert.True(targets[0].Focus());
         var reached = new HashSet<Control> { targets[0] };

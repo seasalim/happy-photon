@@ -71,7 +71,7 @@ public sealed partial class LocalsViewModelTestsGeometry
         if (zoom is > 1 and < 2) Assert.True(Math.Abs(oracle.X - .5) > .0001);
         var button = section.FindControl<Button>("CenterLocalInViewButton")!;
         Assert.True(button.IsEffectivelyEnabled);
-        SettleHit(window, button);
+        HeadlessSettle.Hit(window, button, "expansion and scroll");
         var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         var hit = window.InputHitTest(point) as Visual;
         Assert.True(ReferenceEquals(hit, button) || hit!.GetVisualAncestors().Contains(button));
@@ -110,7 +110,7 @@ public sealed partial class LocalsViewModelTestsGeometry
         Dispatcher.UIThread.RunJobs();
         window.GetVisualDescendants().OfType<ScrollViewer>()
             .Single(control => control.Name == "DevelopControlsScrollViewer").Offset = default;
-        SettleHit(window, disclosure);
+        HeadlessSettle.Hit(window, disclosure, "expansion and scroll");
         Click(window, disclosure);
         Assert.True(vm.IsLocalGeometryExpanded);
         var controls = section.GetVisualDescendants().OfType<Control>()
@@ -122,7 +122,7 @@ public sealed partial class LocalsViewModelTestsGeometry
             Assert.True(control.IsEffectivelyEnabled);
             control.BringIntoView();
             Dispatcher.UIThread.RunJobs();
-            SettleHit(window, control);
+            HeadlessSettle.Hit(window, control, "expansion and scroll");
             var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
             var hit = window.InputHitTest(point) as Visual;
             Assert.True(ReferenceEquals(hit, control) || hit!.GetVisualAncestors().Contains(control),

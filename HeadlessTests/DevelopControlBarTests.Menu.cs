@@ -28,7 +28,7 @@ public sealed partial class DevelopControlBarTests
             var button = pane.FindControl<Button>("DevelopViewActionsButton")!;
             var menu = Assert.IsType<MenuFlyout>(button.Flyout);
             Click(button);
-            Settle(window);
+            HeadlessSettle.Layout(window);
 
             try
             {
@@ -73,7 +73,7 @@ public sealed partial class DevelopControlBarTests
                 foreach (var change in changes)
                 {
                     change();
-                    Settle(window);
+                    HeadlessSettle.Layout(window);
 
                     for (var i = 0; i < items.Length; i++)
                     {
@@ -113,22 +113,22 @@ public sealed partial class DevelopControlBarTests
             {
                 pane.Focus();
                 Click(button);
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 Assert.True(menu.IsOpen);
                 var first = menu.Items.Cast<MenuItem>().First();
                 Assert.True(first.Focus());
                 Press(window, Key.Escape);
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 Assert.False(menu.IsOpen);
                 Assert.True(vm.IsDevelopMode);
                 AssertViewerShortcuts(window, pane, vm);
 
                 Click(button);
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 var before = vm.IsColorAssessmentMode;
                 Assert.True(menu.Items.Cast<MenuItem>().Single(item => Equals(item.Header, "Assess")).Focus());
                 Press(window, Key.Enter);
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 Assert.Equal(!before, vm.IsColorAssessmentMode);
                 Assert.False(menu.IsOpen);
                 AssertViewerShortcuts(window, pane, vm);
@@ -159,7 +159,7 @@ public sealed partial class DevelopControlBarTests
                 var button = pane.FindControl<Button>("DevelopViewActionsButton")!;
                 var menu = Assert.IsType<MenuFlyout>(button.Flyout);
                 Click(button);
-                Settle(window);
+                HeadlessSettle.Layout(window);
 
                 try
                 {
@@ -187,7 +187,7 @@ public sealed partial class DevelopControlBarTests
                 Click(pane.FindControl<Button>("FullScreenButton")!);
             }
 
-            Settle(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsFullScreenMode);
             Assert.False(pane.IsEffectivelyVisible);
 
@@ -235,7 +235,7 @@ public sealed partial class DevelopControlBarTests
             var menu = Assert.IsType<MenuFlyout>(button.Flyout);
             vm.IsZoomFitMode = index != 0;
             Click(button);
-            Settle(window);
+            HeadlessSettle.Layout(window);
 
             try
             {
@@ -252,7 +252,7 @@ public sealed partial class DevelopControlBarTests
                     Click(item);
                 }
 
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 Assert.False(menu.IsOpen);
                 Assert.True(index switch
                 {

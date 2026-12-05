@@ -38,9 +38,7 @@ public sealed class SpotsAlignmentTests
             Geometry = new GeometrySettings { Vertical = 12, Horizontal = -8, Distortion = 15 },
             Repairs = [spot]
         };
-        var image = new ImageFile(fixture.Path("synthetic.jpg")) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
+        var image = await DevelopScene.SeedAsync(catalog, fixture.Path("synthetic.jpg"), settings);
         vm.IsDevelopMode = true;
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;

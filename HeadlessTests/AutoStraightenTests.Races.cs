@@ -61,19 +61,19 @@ public sealed partial class AutoStraightenTests
 
                     if (change == "base")
                     {
-                        await SettleAsync(vm);
+                        await WaitForPreviewAndHistoryCommitAsync(vm);
                     }
 
                     break;
 
                 case "exposure":
                     vm.Exposure = .4;
-                    await SettleAsync(vm);
+                    await WaitForPreviewAndHistoryCommitAsync(vm);
                     break;
 
                 case "geometry":
                     vm.GeometryAspect = 100;
-                    await SettleAsync(vm);
+                    await WaitForPreviewAndHistoryCommitAsync(vm);
                     break;
 
                 case "crop":

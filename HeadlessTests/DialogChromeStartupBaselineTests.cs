@@ -41,15 +41,12 @@ public sealed class DialogChromeStartupBaselineTests(ITestOutputHelper output)
         await window.InitializeApplicationAsync(vm, catalog, service,
             migrator, pictures).WaitAsync(TestWaits.Condition);
         Assert.Equal(pointerRecovery ? StartupGateState.PointerRecovery : StartupGateState.Error, vm.StartupGateState);
-        DialogChromeBaselineTests.Settle(window);
+        DialogChromeBaselineTests.SettleTickBeforeLastDrain(window);
         using var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
         Assert.Equal(new PixelSize(1200, 700), frame.PixelSize);
         var scene = pointerRecovery ? "pointer-recovery" : "catalog-error";
-        var shotDirectory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-        var shotPath = Path.Combine(shotDirectory, $"wp9-startup-{scene}-after-{run}.png");
-        Directory.CreateDirectory(shotDirectory);
-        frame.Save(shotPath, PngBitmapEncoderOptions.Default);
+        var shotPath = ShowcaseTestHelper.SaveShot(frame, $"wp9-startup-{scene}-after-{run}.png");
         output.WriteLine($"StartupGate run={run}: state={vm.StartupGateState}; pixels={frame.PixelSize}; path={shotPath}; " +
             $"catalogOverride={roots.Catalog}; cacheOverride={roots.Cache}; pointer={service.PointerPath}");
         Assert.Equal(pointerRecovery, File.Exists(service.PointerPath));

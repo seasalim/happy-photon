@@ -17,21 +17,21 @@ public sealed class DevelopScopeHeightTests
     [InlineData(450, 152)]
     public async Task ScopeHeightFollowsTheRightColumn(int column, double expected)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns the MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the MainWindow scope.
             scope.Show();
             var window = scope.Window!;
             var shell = (Grid)window.FindControl<Border>("WorkspaceLeftPanel")!.Parent!;
             shell.ColumnDefinitions[4].Width = new GridLength(column);
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var panel = window.FindControl<DevelopEditPanel>("DevelopEditPanel")!;
             var histogram = panel.FindControl<HistogramView>("DevelopHistogram")!;
             var band = panel.FindControl<Border>("DevelopScopeBox")!;
             var toolRow = panel.FindControl<StackPanel>("DevelopToolRow")!;
             var scroll = panel.FindControl<ScrollViewer>("DevelopControlsScrollViewer")!;
             scroll.Offset = default;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var profile = panel.GetVisualDescendants().OfType<DevelopGroup>().First();
 
             Assert.Equal(column, shell.ColumnDefinitions[4].ActualWidth);
@@ -43,7 +43,7 @@ public sealed class DevelopScopeHeightTests
             var waveformButton = panel.FindControl<ScopeSelectorRow>("ScopeSelector")!
                 .FindControl<ToggleButton>("WaveformScopeButton")!;
             waveformButton.Command!.Execute(waveformButton.CommandParameter);
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var waveform = panel.FindControl<WaveformView>("DevelopWaveform")!;
             var image = waveform.FindControl<Image>("WaveformImage")!;
 
@@ -52,7 +52,7 @@ public sealed class DevelopScopeHeightTests
             Assert.Equal(bandHeight, band.Bounds.Height);
 
             vm.IsDevelopMode = false;
-            ShellPaneLimitsTests.Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var review = window.FindControl<BrowseReviewPane>("BrowseReviewPane")!;
             var browseBand = review.FindControl<Border>("BrowseHistogramBox")!;
             var content = (Control)review.GetVisualDescendants().OfType<ScrollViewer>().First().Content!;

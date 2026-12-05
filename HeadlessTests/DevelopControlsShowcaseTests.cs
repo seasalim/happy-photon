@@ -29,7 +29,7 @@ public sealed class DevelopControlsShowcaseTests
     [InlineData("bottom-band-browse", true)]
     public async Task GroupBlocksAndBottomBands(string scene, bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, (vm, scope) =>
         {
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
 
@@ -92,7 +92,7 @@ public sealed class DevelopControlsShowcaseTests
             source.Write(sourcePath);
         }
 
-        await DevelopToolsBaselineTests.WithScene("crop", size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", size.Width, size.Height, async (vm, scope) =>
         {
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
             vm.CurrentCrop = new CropRegion { Left = .1, Right = .71, Top = .2, Bottom = .9 };
@@ -133,7 +133,7 @@ public sealed class DevelopControlsShowcaseTests
     public async Task ScopeBandScenes(string mode, bool gray)
     {
         var size = new PixelSize(1200, 700);
-        await DevelopToolsBaselineTests.WithScene("normal", size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", size.Width, size.Height, async (vm, scope) =>
         {
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
             ShootingInfoNavigatorTests.SetExif(vm.SelectedImage!);
@@ -173,7 +173,7 @@ public sealed class DevelopControlsShowcaseTests
     public async Task ScopeHeightScenes(string mode, int column, bool gray)
     {
         var size = new PixelSize(1200, 700);
-        await DevelopToolsBaselineTests.WithScene("normal", size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", size.Width, size.Height, async (vm, scope) =>
         {
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
             ShootingInfoNavigatorTests.SetExif(vm.SelectedImage!);
@@ -208,7 +208,7 @@ public sealed class DevelopControlsShowcaseTests
     [InlineData(true)]
     public async Task ExpandedLocalsRemainReadable(bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("locals", 1200, 700, async (vm, mainScope) =>
+        await DevelopScene.WithToolsAsync("locals", 1200, 700, async (vm, mainScope) =>
         {
             vm.IsLocalGeometryExpanded = true;
             vm.IsLocalLuminanceExpanded = true;
@@ -245,7 +245,7 @@ public sealed class DevelopControlsShowcaseTests
     public async Task DevelopScenes(string scene, string mode, bool gray)
     {
         var size = new PixelSize(2200, 1260);
-        await DevelopToolsBaselineTests.WithScene(mode, size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync(mode, size.Width, size.Height, async (vm, scope) =>
         {
             var theme = gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark;
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
@@ -309,7 +309,7 @@ public sealed class DevelopControlsShowcaseTests
     public async Task ViewerScenes(string scene, bool gray)
     {
         var size = new PixelSize(2200, 1260);
-        await DevelopToolsBaselineTests.WithScene("normal", size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", size.Width, size.Height, async (vm, scope) =>
         {
             var theme = gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark;
             vm.AppTheme = gray ? AppTheme.MidGray : AppTheme.Dark;
@@ -342,7 +342,7 @@ public sealed class DevelopControlsShowcaseTests
     [InlineData(200, true)]
     public async Task CropLockFitsAndToggles(int width, bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, mainScope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, mainScope) =>
         {
             var panel = new DevelopEditPanel { DataContext = vm };
             var window = new Window { Width = width, Height = 660, Content = panel };
@@ -388,13 +388,7 @@ public sealed class DevelopControlsShowcaseTests
 
                     return ReferenceEquals(hit, toggle) || hit?.GetVisualAncestors().Contains(toggle) == true;
                 }, "Crop lock hit target");
-                using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame);
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
-                Assert.Equal(new PixelSize(width, 660), frame.PixelSize);
-                frame.Save(Path.Combine(directory,
-                    $"06-develop-crop-wp7-{width}-{(gray ? "gray" : "dark")}-{(locked ? "locked" : "unlocked")}.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.CaptureShot(window, $"06-develop-crop-wp7-{width}-{(gray ? "gray" : "dark")}-{(locked ? "locked" : "unlocked")}.png", new PixelSize(width, 660));
                 var position = toggle.TranslatePoint(new Point(12, 12), window)!.Value;
                 window.MouseMove(position);
                 window.MouseDown(position, MouseButton.Left);

@@ -17,7 +17,7 @@ public sealed class DevelopAssessmentBarShowcaseTests
     [InlineData("develop-bar-empty", 1200, 900, ImageFlag.Unflagged, 0, ColorLabel.None)]
     public async Task RenderScene(string scene, int width, int height, ImageFlag flag, int rating, ColorLabel label)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, (vm, scope) =>
         {
             vm.SelectedImage!.Flag = flag;
             vm.SelectedImage.Rating = rating;

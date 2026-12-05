@@ -102,7 +102,7 @@ public sealed partial class LocalsViewModelTests
         var window = scope.Window!;
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var overlay = viewer.FindControl<LocalsOverlayControl>("LocalsOverlay")!;
-        SettleHit(window, overlay);
+        HeadlessSettle.Hit(window, overlay, "expansion and scroll");
         var point = overlay.TranslatePoint(new Point(overlay.Bounds.Width * .6, overlay.Bounds.Height * .6), window)!.Value;
         window.MouseDown(point, MouseButton.Left);
         clock.Advance(TimeSpan.FromMilliseconds(200));

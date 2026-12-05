@@ -159,12 +159,7 @@ public sealed class DevelopReviewStateTests(ITestOutputHelper output)
             Assert.Equal(ThemeResourceTests.Brush("ControlActive", theme).Color, ColorOf(presenter.Background));
         }
 
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
-        var shots = System.IO.Directory.CreateDirectory(
-            System.IO.Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots"));
-        frame.Save(System.IO.Path.Combine(shots.FullName,
-            $"wp7-review-toggle-hover-{(gray ? "gray" : "dark")}.png"), PngBitmapEncoderOptions.Default);
+        ShowcaseTestHelper.CaptureShot(window, $"wp7-review-toggle-hover-{(gray ? "gray" : "dark")}.png");
     }
 
     [AvaloniaTheory]

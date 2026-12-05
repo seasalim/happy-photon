@@ -15,7 +15,7 @@ public sealed class SignedReadoutBaselineTests
     [InlineData("signed-readouts-values-before", true)]
     public async Task CaptureMixedValuesShowcase(string scene, bool baseFormats)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1200, 700, async (vm, scope) =>
         {
             vm.Exposure = .35;
             vm.Contrast = 15;
@@ -26,13 +26,7 @@ public sealed class SignedReadoutBaselineTests
             vm.Texture = 10;
             vm.Clarity = -12;
 
-            if (vm.PendingPreviewDebounceTask is { } pending)
-            {
-                await pending.WaitAsync(TestWaits.Condition);
-            }
-
-            await TestWaits.UntilAsync(() => vm.CaptureBackgroundActivitySnapshot().PreviewCount == 0
-                && !vm.IsBackgroundActivityStatusVisible);
+            await DevelopScene.WaitPreviewIdleAsync(vm);
             ShowcaseTestHelper.Capture(scene, scope, new PixelSize(1200, 700), ThemeVariant.Dark, window =>
             {
                 var panel = window.GetVisualDescendants().OfType<DevelopEditPanel>().Single();

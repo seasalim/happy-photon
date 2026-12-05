@@ -27,7 +27,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                     var before = vm.DevelopGroupList.Select(item => item.IsExpanded).ToArray();
                     var header = Header(group);
                     header.BringIntoView();
-                    Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
 
                     if (input == "click") Click(window, header);
                     else
@@ -36,7 +36,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                         Press(window, input == "Space" ? Key.Space : Key.Enter);
                     }
 
-                    Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
                     Assert.Equal(!before[Array.IndexOf(groups, group)], group.IsExpanded);
                     Assert.Equal(group.IsExpanded, vm.DevelopGroupList[Array.IndexOf(groups, group)].IsExpanded);
                     Assert.Single(groups.Where((item, i) => item.IsExpanded != before[i]));
@@ -60,15 +60,15 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
             {
                 vm.RestoreDevelopGroups(new Dictionary<string, bool>());
                 scroll.Offset = default;
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 var header = Header(group);
                 var origin = header.TranslatePoint(default, scroll)!.Value.Y;
                 scroll.Offset = new Vector(0, origin - scroll.Viewport.Height / 2);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 var before = header.TranslatePoint(default, scroll)!.Value.Y;
                 var beforeSaves = saves;
                 Click(window, header, RawInputModifiers.Alt);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.All(groups, item => Assert.Equal(item == group, item.IsExpanded));
                 Assert.Equal(beforeSaves + 1, saves);
                 var after = header.TranslatePoint(default, scroll)!.Value.Y;
@@ -98,7 +98,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                 else if (tool == "locals") await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
                 else await vm.ToggleSpotsModeCommand.ExecuteAsync(null);
 
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
 
                 foreach (var group in groups)
                 {
@@ -106,7 +106,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                     Assert.False(header.IsEffectivelyEnabled);
                     Assert.False(header.Focus());
                     header.BringIntoView();
-                    Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
                     Click(window, header);
                     Click(window, header, RawInputModifiers.Alt);
                     header.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Space });
@@ -117,7 +117,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                 else if (tool == "locals") vm.CloseLocalsCommand.Execute(null);
                 else vm.CloseSpotsCommand.Execute(null);
 
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.Equal(expected, vm.CaptureDevelopGroups());
                 Assert.All(groups, group => Assert.True(Header(group).IsEffectivelyEnabled));
             }
@@ -153,7 +153,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
         await WithWindow((vm, window, groups, scroll) =>
         {
             vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(item => item.Name, _ => false));
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.True(Header(groups[0]).Focus());
 
             foreach (var group in groups.Skip(1))
@@ -176,7 +176,7 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                 HappyPhoton.Services.BitmapConversionService.ConvertToBitmap(pixels)!,
                 new HappyPhoton.Models.HistogramData(), hasHistogram: true, rawHistogram: null,
                 vm.LatestPreviewOutcomeGeneration, isRawSource: true, isMonochrome: true);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.False(vm.IsColorEditingEnabled);
 
             foreach (var group in groups.Take(2))
@@ -185,9 +185,9 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                 var header = Header(group);
                 Assert.True(header.IsEffectivelyEnabled);
                 header.BringIntoView();
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Click(window, header);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.False(group.IsExpanded);
                 Assert.True(header.Focus());
                 Press(window, Key.Space);
@@ -207,12 +207,12 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
             {
                 vm.RestoreDevelopGroups(vm.DevelopGroupList.Select((item, i) => (item.Name, Expanded: i % 2 == 0))
                     .ToDictionary(item => item.Name, item => item.Expanded));
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 var header = Header(group);
                 header.BringIntoView();
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Click(window, header, RawInputModifiers.Alt);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.All(groups, item => Assert.Equal(item == group, item.IsExpanded));
             }
 
@@ -229,10 +229,10 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
             vm.IsDevelopMode = false;
             window.FocusManager!.Focus(null);
             Press(window, Key.Enter);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.True(vm.IsLoupeMode);
             Press(window, Key.Enter);
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             Assert.True(vm.IsDevelopMode);
             Assert.False(vm.IsLoupeMode);
             Assert.Equal(expected, vm.CaptureDevelopGroups());
@@ -262,10 +262,10 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
             foreach (var point in points)
             {
                 header.BringIntoView();
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 var location = header.TranslatePoint(point, window)!.Value;
                 window.MouseMove(location);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.True(header.IsPointerOver, $"Header must receive pointer at {point}");
                 Assert.Equal(ThemeResourceTests.Brush("ControlHover", window.ActualThemeVariant).Color,
                     Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(fill.Background).Color);
@@ -273,14 +273,14 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
                     Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(chevron.Background).Color);
                 var before = group.IsExpanded;
                 window.MouseDown(location, MouseButton.Left);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.True(header.IsPressed);
                 Assert.Equal(ThemeResourceTests.Brush("SurfaceHighest", window.ActualThemeVariant).Color,
                     Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(fill.Background).Color);
                 Assert.Equal(Avalonia.Media.Colors.Transparent,
                     Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(chevron.Background).Color);
                 window.MouseUp(location, MouseButton.Left);
-                Settle(window);
+                HeadlessSettle.LayoutThenFrame(window);
                 Assert.Equal(!before, group.IsExpanded);
                 Assert.Equal(new Size(250, 32), fill.Bounds.Size);
                 Assert.Equal(new CornerRadius(0), header.CornerRadius);
@@ -291,13 +291,13 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
     }
 
     internal static Task WithWindow(Func<MainWindowViewModel, Window, DevelopGroup[], ScrollViewer, Task> run) =>
-        DevelopToolsBaselineTests.WithScene("normal", 1200, 700, async (vm, scope) =>
+        DevelopScene.WithToolsAsync("normal", 1200, 700, async (vm, scope) =>
         {
             using var theme = new TestUiScope(theme: ThemeVariant.Dark);
-            // test-teardown-policy: allow - WithScene owns and disposes this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes this MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var panel = window.GetVisualDescendants().OfType<DevelopEditPanel>().Single();
             var scroll = panel.FindControl<ScrollViewer>("DevelopControlsScrollViewer")!;
             var groups = panel.GetVisualDescendants().OfType<DevelopGroup>().ToArray();
@@ -327,14 +327,5 @@ public sealed class DevelopCollapseBaselineTests(ITestOutputHelper output)
         };
         window.KeyPress(key, RawInputModifiers.None, physical, null);
         window.KeyRelease(key, RawInputModifiers.None, physical, null);
-    }
-
-    internal static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
     }
 }

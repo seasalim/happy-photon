@@ -178,7 +178,7 @@ public sealed partial class LocalsViewModelTestsGeometry : LocalsViewModelTestBa
         Dispatcher.UIThread.RunJobs();
         slider.BringIntoView();
         Dispatcher.UIThread.RunJobs();
-        SettleHit(window, slider);
+        HeadlessSettle.Hit(window, slider, "expansion and scroll");
         Assert.False(slider.EnableDoubleClickReset);
         IPointer? pointer = null;
         window.AddHandler(InputElement.PointerPressedEvent, (_, args) => pointer = args.Pointer,

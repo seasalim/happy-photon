@@ -23,7 +23,7 @@ public sealed class BatchUndoShowcaseTests
     [InlineData(true, false, 800, 500)]
     public async Task SceneEight(bool gray, bool restored, int width, int height)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, async (vm, scope) =>
         {
             using var themeScope = new TestUiScope(theme: gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark);
             vm.RestoreAppTheme(gray ? AppTheme.MidGray : AppTheme.Dark);
@@ -50,7 +50,7 @@ public sealed class BatchUndoShowcaseTests
                 Assert.Equal("Undo sync (11 photos)", vm.UndoBatchText);
                 if (restored) await vm.UndoBatchCommand.ExecuteAsync(null);
 
-                // test-teardown-policy: allow - WithScene owns the supplied MainWindow scope.
+                // test-teardown-policy: allow - DevelopScene owns the supplied MainWindow scope.
                 scope.Show();
                 Dispatcher.UIThread.RunJobs();
                 var window = scope.Window!;
@@ -80,14 +80,8 @@ public sealed class BatchUndoShowcaseTests
                     }
                 }
 
-                using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame);
-                Assert.Equal(new PixelSize(width, height), frame.PixelSize);
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
                 var suffix = width == 800 ? "-800x500" : "";
-                frame.Save(Path.Combine(directory,
-                    $"syncsettings-8-{(restored ? "restored" : "offered")}-{(gray ? "gray" : "dark")}{suffix}.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.CaptureShot(window, $"syncsettings-8-{(restored ? "restored" : "offered")}-{(gray ? "gray" : "dark")}{suffix}.png", new PixelSize(width, height));
             }
             finally
             {

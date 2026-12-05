@@ -29,11 +29,8 @@ public sealed partial class LocalRangeOverlayGateTests
         using var catalog = await fixture.CreateCatalogAsync();
         await using var vm = fixture.CreateViewModel(catalog, new BaseLoaderRouter(new RawBaseLoader(), new StandardBaseLoader()), _ => Task.CompletedTask);
         var settings = LocalsBrushWorkloads.Settings(true);
-        var image = new ImageFile(path) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(path);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
-        vm.Browse.SetImages([image]); vm.IsDevelopMode = true; vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        var image = await DevelopScene.SeedAsync(catalog, path, settings);
+        await DevelopScene.EnterAsync(vm, image);
         var size = vm.PreviewImage!.PixelSize;
         var edge = Math.Max(size.Width, size.Height);
         var documents = LocalsBrushWorkloads.Create(true, size.Width, size.Height);

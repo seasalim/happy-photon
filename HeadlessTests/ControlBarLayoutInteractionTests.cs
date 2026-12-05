@@ -22,7 +22,7 @@ public sealed class ControlBarLayoutInteractionTests(ITestOutputHelper output)
             ControlBarGateScene.Mode(window, vm, "browse-grid");
             window.Width = 800;
             window.Height = 500;
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             var grid = ControlBarGateScene.Named<BrowseGridView>(window, "BrowseGridView");
             var scroll = ControlBarGateScene.Named<ScrollViewer>(grid, "ThumbnailScrollViewer");
             var images = vm.Browse.VisibleImages.ToArray();
@@ -30,7 +30,7 @@ public sealed class ControlBarLayoutInteractionTests(ITestOutputHelper output)
             vm.SelectedImage = images[start];
             grid.SelectionAnchor = images[start];
             grid.ScrollItemIntoView(start);
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             var initialOffset = scroll.Offset.Y;
             var bar = ControlBarGateScene.Bar(window, false);
             var button = ControlBarGateScene.Named<Button>(bar,
@@ -51,7 +51,7 @@ public sealed class ControlBarLayoutInteractionTests(ITestOutputHelper output)
             var key = previous ? Key.Right : Key.Left;
             window.KeyPress(key, RawInputModifiers.Shift, PhysicalKey.None, null);
             window.KeyRelease(key, RawInputModifiers.Shift, PhysicalKey.None, null);
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             Assert.Equal(previous ? images[..2] : images[1..], vm.Browse.GetSelectedImages());
 
             return Task.CompletedTask;
@@ -121,7 +121,7 @@ public sealed class ControlBarLayoutInteractionTests(ITestOutputHelper output)
             var priorZoom = vm.ZoomLevel;
             window.MouseWheel(pane.Viewer.TranslatePoint(new Point(100, 100), window)!.Value,
                 new Vector(0, 1), RawInputModifiers.None);
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             Assert.True(vm.ZoomLevel > priorZoom);
 
             return Task.CompletedTask;
@@ -134,6 +134,6 @@ public sealed class ControlBarLayoutInteractionTests(ITestOutputHelper output)
         var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseDown(point, MouseButton.Left);
         window.MouseUp(point, MouseButton.Left);
-        ControlBarGateScene.Settle(window);
+        ControlBarGateScene.SettleTwoLayoutPasses(window);
     }
 }

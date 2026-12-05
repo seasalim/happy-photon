@@ -52,7 +52,7 @@ public sealed class PresetTooltipPlacementTests(ITestOutputHelper output)
             using var theme = new TestUiScope(theme: ThemeVariant.Dark);
             window.Width = 1200;
             window.Height = 700;
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             var panel = ControlBarGateScene.Named<PresetsPanel>(window, "PresetsPanel");
             var button = BuiltInLooks(vm, panel).First();
             window.MouseMove(ControlBarGateScene.Bounds(button, window).Center);
@@ -60,16 +60,11 @@ public sealed class PresetTooltipPlacementTests(ITestOutputHelper output)
 
             try
             {
-                ControlBarGateScene.Settle(window);
+                ControlBarGateScene.SettleTwoLayoutPasses(window);
                 var tip = window.GetVisualDescendants().OfType<ToolTip>().Single();
                 ShowcaseTestHelper.Settle(() => tip.Opacity == 1, "Preset tooltip fade-in");
                 Assert.True(button.IsPointerOver);
-                using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame);
-                Assert.Equal(new PixelSize(1200, 700), frame.PixelSize);
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
-                frame.Save(Path.Combine(directory, "develop-preset-tooltip-right.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.CaptureShot(window, "develop-preset-tooltip-right.png", new PixelSize(1200, 700));
             }
             finally
             {
@@ -87,19 +82,19 @@ public sealed class PresetTooltipPlacementTests(ITestOutputHelper output)
             expander.IsExpanded = true;
         }
 
-        ControlBarGateScene.Settle(window);
+        ControlBarGateScene.SettleTwoLayoutPasses(window);
     }
 
     private static void Layout(MainWindow window, Grid grid, string layout)
     {
         grid.ColumnDefinitions[0].Width = new GridLength(240);
         window.Width = layout == "minimum window" ? window.MinWidth : 1440;
-        ControlBarGateScene.Settle(window);
+        ControlBarGateScene.SettleTwoLayoutPasses(window);
 
         if (layout == "widest left pane")
         {
             grid.ColumnDefinitions[0].Width = new GridLength(grid.ColumnDefinitions[0].MaxWidth);
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             Assert.Equal(400, grid.ColumnDefinitions[0].ActualWidth, precision: 3);
         }
 
@@ -127,14 +122,14 @@ public sealed class PresetTooltipPlacementTests(ITestOutputHelper output)
         Assert.Equal(0, ToolTip.GetVerticalOffset(button));
         Assert.False(string.IsNullOrWhiteSpace(ToolTip.GetTip(button) as string));
         button.BringIntoView();
-        ControlBarGateScene.Settle(window);
+        ControlBarGateScene.SettleTwoLayoutPasses(window);
         var pointer = ControlBarGateScene.Bounds(button, window).Center;
         window.MouseMove(pointer);
         ToolTip.SetIsOpen(button, true);
 
         try
         {
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
             Assert.True(button.IsPointerOver);
             var tip = window.GetVisualDescendants().OfType<ToolTip>().Single();
             Assert.True(tip.IsEffectivelyVisible);
@@ -151,7 +146,7 @@ public sealed class PresetTooltipPlacementTests(ITestOutputHelper output)
         finally
         {
             ToolTip.SetIsOpen(button, false);
-            ControlBarGateScene.Settle(window);
+            ControlBarGateScene.SettleTwoLayoutPasses(window);
         }
     }
 

@@ -34,7 +34,7 @@ public sealed class SyncSettingsShowcaseTests
     [InlineData("7-loupe", true, 1600, 1000)]
     public async Task RenderScene(string scene, bool gray, int width, int height)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, async (vm, scope) =>
         {
             var theme = gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark;
             using var themeScope = new TestUiScope(theme: theme);
@@ -80,7 +80,7 @@ public sealed class SyncSettingsShowcaseTests
 
             await Task.CompletedTask;
             var window = scope.Window!;
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
@@ -131,11 +131,7 @@ public sealed class SyncSettingsShowcaseTests
                 }
 
                 window.UpdateLayout();
-                using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame);
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
-                frame.Save(Path.Combine(directory, $"syncsettings-{scene}-{(gray ? "gray" : "dark")}.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.CaptureShot(window, $"syncsettings-{scene}-{(gray ? "gray" : "dark")}.png");
             }
             finally
             {

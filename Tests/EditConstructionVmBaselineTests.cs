@@ -113,9 +113,7 @@ public sealed class EditConstructionVmBaselineTests
                 Location = "C:/profiles/baseline.dcp", ContentHash = new string('a', 64) };
         if (state is "stored-geometry" or "live-geometry" or "transfer")
             settings.Geometry = new GeometrySettings { Vertical = 11, Horizontal = -12, Aspect = 13, Distortion = -14 };
-        var image = new ImageFile(fx.Path("synthetic.jpg")) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(image.FilePath);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
+        var image = await DevelopScene.SeedAsync(catalog, fx.Path("synthetic.jpg"), settings);
         Set(vm, "_selectedImage", image);
         Set(vm, "_hasSelectedImage", true);
         Set(vm, "_isLoadingImage", true);

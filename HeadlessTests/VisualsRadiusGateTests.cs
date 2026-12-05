@@ -21,7 +21,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
     [MemberData(nameof(ThemeResourceTests.Variants), MemberType = typeof(ThemeResourceTests))]
     public async Task ObserveRealizedSurfaceRadii(ThemeVariant theme)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, async (vm, scope) =>
         {
             using var themeScope = new TestUiScope(theme: theme);
             vm.AppTheme = theme == HappyPhotonThemes.MidGray ? AppTheme.MidGray : AppTheme.Dark;
@@ -39,9 +39,9 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             vm.SwitchToBrowseCommand.Execute(null);
             vm.ToggleImageSelection(first);
             vm.ToggleImageSelection(second);
-            // test-teardown-policy: allow - WithScene owns and disposes the supplied scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes the supplied scope.
             scope.Show();
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(first.IsSelected && first.IsActive);
             Assert.True(second.IsSelected);
             var browse = window.FindControl<BrowseGridView>("BrowseGridView")!;
@@ -60,7 +60,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             try
             {
                 menu.Open(tile);
-                Drain(window);
+                HeadlessSettle.Layout(window);
                 Assert.True(menu.IsOpen);
                 AssertRealized(menu);
                 total += Observe(theme, "TileContextMenu", PopupRootFor(menu));
@@ -73,7 +73,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             try
             {
                 ToolTip.SetIsOpen(tile, true);
-                Drain(window);
+                HeadlessSettle.Layout(window);
                 Assert.True(ToolTip.GetIsOpen(tile));
                 var tip = window.GetVisualDescendants().OfType<ToolTip>().Single();
                 AssertRealized(tip);
@@ -85,30 +85,30 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             }
 
             vm.ToggleLoupeCommand.Execute(null);
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsLoupeMode);
             AssertRealized(window.GetVisualDescendants().OfType<LoupeView>().Single());
             total += Observe(theme, "Loupe", window);
             vm.ExitLoupeCommand.Execute(null);
             vm.ToggleCompareCommand.Execute(null);
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsCompareMode);
             AssertRealized(window.GetVisualDescendants().OfType<CompareView>().Single());
             total += Observe(theme, "Compare", window);
             vm.ToggleCompareCommand.Execute(null);
             vm.SwitchToDevelopCommand.Execute(null);
-            Drain(window);
+            HeadlessSettle.Layout(window);
 
             foreach (var group in window.GetVisualDescendants().OfType<DevelopGroup>().ToArray())
             {
                 group.IsExpanded = true;
             }
 
-            Drain(window);
+            HeadlessSettle.Layout(window);
             AssertRealized(window.GetVisualDescendants().OfType<MixerEditGroup>().Single());
             total += Observe(theme, "Develop", window);
             await vm.ToggleCropModeCommand.ExecuteAsync(null);
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsCropMode);
             AssertRealized(window.GetVisualDescendants().OfType<CropOverlayControl>()
                 .Single(control => control.IsEffectivelyVisible));
@@ -116,7 +116,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             await vm.CancelCropCommand.ExecuteAsync(null);
             await vm.ToggleSpotsModeCommand.ExecuteAsync(null);
             await TestWaits.UntilAsync(() => vm.CanEditSpots);
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsSpotsMode);
             var spotsButton = window.GetVisualDescendants().OfType<ToggleButton>()
                 .Single(control => control.Name == "SpotsModeButton");
@@ -128,7 +128,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             await vm.ToggleSpotsModeCommand.ExecuteAsync(null);
             await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
             await TestWaits.UntilAsync(() => vm.CanEditLocals);
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsLocalsMode);
             AssertRealized(window.GetVisualDescendants().OfType<LocalsEditSection>().Single());
             AssertRealized(window.GetVisualDescendants().OfType<LocalsOverlayControl>()
@@ -136,7 +136,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             total += Observe(theme, "DevelopLocals", window);
             await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
             await vm.SwitchToExportCommand.ExecuteAsync(null);
-            Drain(window);
+            HeadlessSettle.Layout(window);
             Assert.True(vm.IsExportMode);
             var export = window.GetVisualDescendants().OfType<ExportSettingsPane>().Single();
             AssertRealized(export);
@@ -146,7 +146,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
             try
             {
                 combo.IsDropDownOpen = true;
-                Drain(window);
+                HeadlessSettle.Layout(window);
                 Assert.True(combo.IsDropDownOpen);
                 var popup = combo.GetTemplateDescendants().OfType<Popup>().Single(popup => popup.IsOpen);
                 AssertRealized(popup.Child!);
@@ -159,7 +159,7 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
 
             var settings = new SettingsDialog(vm);
             using var settingsScope = new TestUiScope(settings, theme, window);
-            Drain(settings);
+            HeadlessSettle.Layout(settings);
             AssertRealized(settings);
             total += Observe(theme, "Settings", settings);
             output.WriteLine($"G1 theme={theme.Key} total={total}");
@@ -259,12 +259,5 @@ public sealed class VisualsRadiusGateTests(ITestOutputHelper output)
         Assert.True(control.Bounds.Width > 0 && control.Bounds.Height > 0);
         Assert.NotNull(TopLevel.GetTopLevel(control));
         Assert.NotEmpty(Walk(control));
-    }
-
-    private static void Drain(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
     }
 }

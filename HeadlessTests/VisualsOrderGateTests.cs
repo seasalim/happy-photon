@@ -16,12 +16,12 @@ public sealed class VisualsOrderGateTests(ITestOutputHelper output)
     [AvaloniaFact]
     public async Task VisualsOrderGateG1RowOrder()
     {
-        await DevelopEditDotBaselineTests.WithScene(new EditSettings(), (vm, window) =>
+        await DevelopScene.WithEditsAsync(new EditSettings(), (vm, window) =>
         {
             Assert.False(vm.SelectedImage!.IsRaw);
             Assert.True(vm.IsColorEditingEnabled);
             vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(group => group.Name, _ => true));
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
 
             foreach (var name in new[] { "Adjustments", "Presence" })
             {
@@ -73,12 +73,12 @@ public sealed class VisualsOrderGateTests(ITestOutputHelper output)
     [InlineData(false)]
     public async Task VisualsOrderGateG3CollapsedDots(bool vibrance)
     {
-        await DevelopEditDotBaselineTests.WithScene(
+        await DevelopScene.WithEditsAsync(
             vibrance ? new EditSettings { Vibrance = 31 } : new EditSettings { Saturation = 19 }, (vm, window) =>
         {
             vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(group => group.Name, _ => false));
             vm.RefreshDevelopGroupEdits();
-            DevelopCollapseBaselineTests.Settle(window);
+            HeadlessSettle.LayoutThenFrame(window);
             var groups = window.GetVisualDescendants().OfType<DevelopGroup>().ToArray();
             Assert.NotEmpty(groups);
 

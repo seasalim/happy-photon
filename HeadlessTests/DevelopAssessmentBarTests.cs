@@ -69,22 +69,22 @@ public sealed partial class DevelopAssessmentBarTests
 
             Press(window, Key.Right);
             Assert.Same(other, vm.SelectedImage);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertState(pane, footer, other);
         });
 
-        await DevelopToolsBaselineTests.WithScene("normal", 1600, 900, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1600, 900, async (vm, scope) =>
         {
             vm.IsDevelopMode = false;
 
-            // test-teardown-policy: allow - WithScene owns the supplied MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns the supplied MainWindow scope.
             scope.Show();
             var window = (MainWindow)scope.Window!;
-            Settle(window);
+            HeadlessSettle.Layout(window);
 
             vm.IsDevelopMode = true;
             await TestWaits.UntilAsync(() => vm.IsHistoryLoaded && vm.PreviewImage != null);
-            Settle(window);
+            HeadlessSettle.Layout(window);
 
             var pane = window.FindControl<DevelopViewerPane>("DevelopViewerPane")!;
             var footer = window.FindControl<BrowseGridView>("BrowseGridView")!
@@ -103,7 +103,7 @@ public sealed partial class DevelopAssessmentBarTests
             Assert.NotEqual(rotation, vm.Rotation);
             await vm.UndoCommand.ExecuteAsync(null);
             Assert.Equal(rotation, vm.Rotation);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertState(pane, footer, vm.SelectedImage!);
         });
     }
@@ -125,7 +125,7 @@ public sealed partial class DevelopAssessmentBarTests
             await TestWaits.UntilAsync(() => !command.IsRunning);
         }
 
-        Settle(window);
+        HeadlessSettle.Layout(window);
     }
 
     private static void Press(Window window, Key key)
@@ -174,13 +174,6 @@ public sealed partial class DevelopAssessmentBarTests
         Assert.Empty(cluster.GetLogicalDescendants().OfType<Button>());
     }
 
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-    }
-
     private static async Task WithWindow(Func<MainWindow, MainWindowViewModel, ImageFile, Task> assertion)
     {
         using var fixture = new CatalogVmFixture("develop-assessment-bar");
@@ -198,10 +191,10 @@ public sealed partial class DevelopAssessmentBarTests
 
         var window = new MainWindow { Width = 1800, Height = 900 };
         using var scope = TestUiScope.ForMainWindow(window, vm);
-        Settle(window);
+        HeadlessSettle.Layout(window);
 
         vm.IsDevelopMode = true;
-        Settle(window);
+        HeadlessSettle.Layout(window);
 
         await assertion(window, vm, other);
     }

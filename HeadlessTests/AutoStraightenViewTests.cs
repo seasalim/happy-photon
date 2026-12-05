@@ -19,7 +19,7 @@ public sealed class AutoStraightenViewTests
     [InlineData("develop-crop-auto-narrow", false, 200)]
     public async Task RenderCropAutoScene(string scene, bool gray, int paneWidth)
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1440, 900, (_, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1440, 900, (_, scope) =>
         {
             ShowcaseTestHelper.Capture(scene, scope, new PixelSize(1440, 900),
                 gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark, window =>
@@ -42,10 +42,10 @@ public sealed class AutoStraightenViewTests
     [InlineData(200, true)]
     public async Task AutoFitsWithoutChangingHorizonTrack(int paneWidth, bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1440, 900, (_, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1440, 900, (_, scope) =>
         {
             using var theme = new TestUiScope(theme: gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark);
-            // test-teardown-policy: allow - WithScene owns and disposes this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes this MainWindow scope.
             scope.Show();
             var window = scope.Window!;
             SetPaneWidth(window, paneWidth);
@@ -74,9 +74,9 @@ public sealed class AutoStraightenViewTests
     [AvaloniaFact]
     public async Task EnterAfterClickingAutoAppliesCrop()
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1440, 900, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1440, 900, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns and disposes this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes this MainWindow scope.
             scope.Show();
             var window = scope.Window!;
             SetPaneWidth(window, 250);

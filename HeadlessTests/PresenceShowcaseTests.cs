@@ -16,7 +16,7 @@ public sealed class PresenceShowcaseTests
     [AvaloniaFact]
     public async Task DevelopAdjustmentsPresence()
     {
-        await DevelopEditDotBaselineTests.WithSceneScope(new EditSettings(), (vm, scope) =>
+        await DevelopScene.WithEditsScopeAsync(new EditSettings(), (vm, scope) =>
         {
             vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(group => group.Name, _ => true));
             ShowcaseTestHelper.Capture("develop-adjustments-presence", scope,
@@ -25,7 +25,7 @@ public sealed class PresenceShowcaseTests
                 {
                     var panel = window.GetVisualDescendants().OfType<DevelopEditPanel>().Single();
                     panel.FindControl<ScrollViewer>("DevelopControlsScrollViewer")!.Offset = default;
-                    DevelopCollapseBaselineTests.Settle(window);
+                    HeadlessSettle.LayoutThenFrame(window);
                 });
 
             return Task.CompletedTask;
@@ -48,10 +48,7 @@ public sealed class PresenceShowcaseTests
         };
 
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
 
         var window = new MainWindow();
         using var scope = TestUiScope.ForMainWindow(window, vm, show: false);

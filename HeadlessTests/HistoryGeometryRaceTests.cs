@@ -71,7 +71,7 @@ public sealed class HistoryGeometryRaceTests : IDisposable
         vm.SelectedImage = image;
         await WaitForReadyPreviewAsync(vm);
         await vm.ToggleCropModeCommand.ExecuteAsync(null);
-        await SettleDebounceAsync(vm, clock);
+        await HeadlessSettle.DebounceAsync(vm, clock);
         vm.CurrentCrop = new CropRegion
         {
             Left = .1,
@@ -149,7 +149,7 @@ public sealed class HistoryGeometryRaceTests : IDisposable
             await initialStarted.Task.WaitAsync(TestWaits.Condition);
             await WaitForHistoryAsync(vm);
             await vm.ToggleCropModeCommand.ExecuteAsync(null);
-            await SettleDebounceAsync(vm, clock);
+            await HeadlessSettle.DebounceAsync(vm, clock);
             var draft = new CropRegion
             {
                 Left = .2,
@@ -188,7 +188,7 @@ public sealed class HistoryGeometryRaceTests : IDisposable
         vm.SelectedImage = image;
         await WaitForReadyPreviewAsync(vm);
         await vm.ToggleCropModeCommand.ExecuteAsync(null);
-        await SettleDebounceAsync(vm, clock);
+        await HeadlessSettle.DebounceAsync(vm, clock);
         var draft = new CropRegion
         {
             Left = .25,
@@ -256,15 +256,6 @@ public sealed class HistoryGeometryRaceTests : IDisposable
             image,
             cached,
             RenderSettingsHash.Compute(image.EditSettings));
-    }
-
-    private static async Task SettleDebounceAsync(
-        MainWindowViewModel vm,
-        TestTimeProvider clock)
-    {
-        clock.Advance(TimeSpan.FromMilliseconds(200));
-        if (vm.PendingPreviewDebounceTask is { } preview) await preview;
-        if (vm.PendingHistoryCommitTask is { } commit) await commit;
     }
 
     private static async Task WaitForReadyPreviewAsync(MainWindowViewModel vm)

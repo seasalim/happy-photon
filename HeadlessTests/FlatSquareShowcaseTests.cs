@@ -28,7 +28,7 @@ public sealed class FlatSquareShowcaseTests
     public async Task RenderScene(string scene)
     {
         var size = new PixelSize(scene == "develop" ? 1600 : 1440, 900);
-        await DevelopToolsBaselineTests.WithScene("normal", size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", size.Width, size.Height, async (vm, scope) =>
         {
             using var theme = new TestUiScope(theme: ThemeVariant.Dark);
             vm.AppTheme = AppTheme.Dark;

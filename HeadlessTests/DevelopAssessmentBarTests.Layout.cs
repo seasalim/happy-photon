@@ -23,7 +23,7 @@ public sealed partial class DevelopAssessmentBarTests
             foreach (var flag in Enum.GetValues<ImageFlag>())
             {
                 vm.SelectedImage!.Flag = flag;
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 full.Measure(Size.Infinity);
                 widest = Math.Max(widest, full.DesiredSize.Width);
             }
@@ -50,13 +50,13 @@ public sealed partial class DevelopAssessmentBarTests
             var controls = views.GetVisualDescendants().OfType<Button>()
                 .Prepend(pane.FindControl<Button>("RotateLeftButton")!).ToArray();
             pane.Width = 1000;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             var emptyWidth = actions.Bounds.Width + views.Bounds.Width + 20;
 
             foreach (var width in new[] { emptyWidth + host.Width + 1, emptyWidth + cluster.Width + 1, emptyWidth })
             {
                 pane.Width = width;
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 var bounds = controls.Select(control => BoundsIn(control, pane)).ToArray();
                 var fullVisible = width > emptyWidth + host.Width;
                 var compactVisible = !fullVisible && width > emptyWidth;
@@ -69,7 +69,7 @@ public sealed partial class DevelopAssessmentBarTests
                     vm.SelectedImage!.Flag = flag;
                     vm.SelectedImage.Rating = rating;
                     vm.SelectedImage.ColorLabel = label;
-                    Settle(window);
+                    HeadlessSettle.Layout(window);
 
                     AssertMode(pane, fullVisible, compactVisible);
                     AssertState(pane, footer, vm.SelectedImage);
@@ -97,19 +97,19 @@ public sealed partial class DevelopAssessmentBarTests
             foreach (var width in new[] { 1300, 800, 600, 1300 })
             {
                 pane.Width = width;
-                Settle(window);
+                HeadlessSettle.Layout(window);
                 AssertMode(pane, width >= 800, width == 600);
             }
 
             // The overflow button leaves enough space for the compact assessment cluster.
             pane.ClearValue(Control.WidthProperty);
             window.Width = 800;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertMode(pane, false, true);
 
             Assert.Empty(pane.FindControl<ImageAssessmentControl>("DevelopImageAssessment")!.Classes);
             vm.SelectedImage = other;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertState(pane, footer, other);
 
             await Task.CompletedTask;
@@ -130,12 +130,12 @@ public sealed partial class DevelopAssessmentBarTests
             // Pane maximums (400/450) bound the viewer, so use a window where they still reach each tier.
             // The no-slider full cluster fits at 735 viewer pixels; compact fits at 479.
             window.Width = 1240;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertMode(pane, true, false);
 
             workspace.ColumnDefinitions[0].Width = new GridLength(400);
             workspace.ColumnDefinitions[4].Width = new GridLength(compact ? 250 : 450);
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertMode(pane, false, compact);
 
             await Task.CompletedTask;

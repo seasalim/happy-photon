@@ -35,7 +35,7 @@ public sealed class BrowseShellExportShowcaseTests
     {
         var narrow = scene.StartsWith("footer-");
         var size = narrow ? new PixelSize(800, 500) : new PixelSize(scaling == 1.5 ? 2202 : 2200, 1260);
-        await DevelopToolsBaselineTests.WithScene("normal", size.Width, size.Height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", size.Width, size.Height, async (vm, scope) =>
         {
             var theme = gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark;
             using var themeScope = new TestUiScope(theme: theme);
@@ -115,7 +115,7 @@ public sealed class BrowseShellExportShowcaseTests
             var window = scope.Window!;
             window.Width = size.Width / scaling;
             window.Height = size.Height / scaling;
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             window.SetRenderScaling(scaling);
             Dispatcher.UIThread.RunJobs();
@@ -147,12 +147,7 @@ public sealed class BrowseShellExportShowcaseTests
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                using var frame = window.CaptureRenderedFrame();
-                Assert.NotNull(frame);
-                Assert.Equal(size, frame.PixelSize);
-                var directory = Path.Combine(GoldenTestPaths.RepositoryRoot, "artifacts", "shots");
-                Directory.CreateDirectory(directory);
-                frame.Save(Path.Combine(directory, $"wp8-{scene}.png"), PngBitmapEncoderOptions.Default);
+                ShowcaseTestHelper.CaptureShot(window, $"wp8-{scene}.png", size);
             }
             finally
             {

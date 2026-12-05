@@ -20,12 +20,12 @@ public sealed class DevelopPaneWidthBaselineTests(ITestOutputHelper output)
     public async Task MeasureViewerFloor(int width, int height, int sample)
     {
         var rows = 0;
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, async (_, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, async (_, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns and disposes the supplied MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes the supplied MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var splitters = window.GetVisualDescendants().OfType<GridSplitter>()
                 .OrderBy(Grid.GetColumn).ToArray();
             var grid = (Grid)splitters[0].Parent!;
@@ -52,12 +52,12 @@ public sealed class DevelopPaneWidthBaselineTests(ITestOutputHelper output)
     public async Task MeasureExpandedPanesThenShrink(int sample)
     {
         var rows = 0;
-        await DevelopToolsBaselineTests.WithScene("normal", 1440, 900, async (_, scope) =>
+        await DevelopScene.WithToolsAsync("normal", 1440, 900, async (_, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns and disposes the supplied MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes the supplied MainWindow scope.
             scope.Show();
             var window = scope.Window!;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             var splitters = window.GetVisualDescendants().OfType<GridSplitter>()
                 .OrderBy(Grid.GetColumn).ToArray();
             var grid = (Grid)splitters[0].Parent!;
@@ -69,7 +69,7 @@ public sealed class DevelopPaneWidthBaselineTests(ITestOutputHelper output)
             RecordStage("right toward 450");
             window.Width = 800;
             window.Height = 600;
-            Settle(window);
+            HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
             RecordStage("shrink to 800x600");
             await Task.CompletedTask;
 
@@ -134,11 +134,11 @@ public sealed class DevelopPaneWidthBaselineTests(ITestOutputHelper output)
         window.MouseMove(start, RawInputModifiers.None);
         window.MouseDown(start, MouseButton.Left, RawInputModifiers.None);
         window.MouseMove(start + new Vector(Math.Sign(delta), 0), RawInputModifiers.LeftMouseButton);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
         window.MouseMove(end, RawInputModifiers.LeftMouseButton);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
         window.MouseUp(end, MouseButton.Left, RawInputModifiers.None);
-        Settle(window);
+        HeadlessSettle.FrameBetweenLayouts(window, assertFrame: false);
         output.WriteLine($"Splitter column={column}: verified pointer target={start}; drag events={dragEvents}");
         Assert.True(dragEvents > 0, "The real pointer drag must reach the splitter.");
     }
@@ -159,14 +159,5 @@ public sealed class DevelopPaneWidthBaselineTests(ITestOutputHelper output)
         }
 
         throw new InvalidOperationException("The splitter has no reachable pointer target.");
-    }
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        using var frame = window.CaptureRenderedFrame();
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 }

@@ -31,8 +31,7 @@ public sealed partial class LocalsShowcaseTests
         }] } };
         image.CatalogId = await catalog.GetOrCreateImageAsync(path);
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
-        vm.Browse.SetImages([image]); vm.IsDevelopMode = true; vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         vm.IsLocalLuminanceExpanded = true; vm.ShowLocalMask = scene.EndsWith("mask");
         await vm.PendingLocalMaskTask;

@@ -39,37 +39,37 @@ public sealed class ExportPathExampleTests
 
         var path = (TextBlock)section.Children[1];
         var help = (TextBlock)section.Children[2];
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.False(more.IsExpanded);
         Assert.False(section.IsEffectivelyVisible);
 
         more.IsExpanded = true;
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.False(section.IsVisible);
         Assert.Single(VisibleTexts(pane), text => text.Text?.Contains("destination") == true);
 
         vm.ExportSettings.OutputFolder = fixture.Path("copies");
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.True(section.IsEffectivelyVisible);
         Assert.EndsWith(".jpg", path.Text);
         Assert.False(help.IsVisible);
 
         vm.ExportSettings.ExportWeb = true;
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.True(help.IsEffectivelyVisible);
         Assert.Equal("Each size gets its own subfolder.", help.Text);
 
         var capture = vm.ActiveExportCapture!;
         vm.ActiveExportCapture = null;
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.False(section.IsVisible);
 
         vm.ActiveExportCapture = capture;
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.True(section.IsEffectivelyVisible);
 
         more.IsExpanded = false;
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.False(section.IsEffectivelyVisible);
     }
 
@@ -90,10 +90,10 @@ public sealed class ExportPathExampleTests
             {
                 var pane = shown.FindControl<ExportSettingsPane>("ExportSettingsPane")!;
                 pane.FindControl<Expander>("ExportMoreOptions")!.IsExpanded = true;
-                Settle(shown);
+                HeadlessSettle.Layout(shown);
                 var section = pane.FindControl<StackPanel>("ExportPathExampleSection")!;
                 section.BringIntoView();
-                Settle(shown);
+                HeadlessSettle.Layout(shown);
                 Assert.True(section.IsEffectivelyVisible);
                 var scroll = pane.FindControl<ScrollViewer>("ExportSettingsScroll")!;
                 var bottom = section.TranslatePoint(new Point(0, section.Bounds.Height), scroll)!.Value.Y;
@@ -103,13 +103,6 @@ public sealed class ExportPathExampleTests
 
     private static IEnumerable<TextBlock> VisibleTexts(Control root) =>
         root.GetLogicalDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible);
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-    }
 
     private static MainWindowViewModel CreateVm(CatalogVmFixture fixture, CatalogService catalog) =>
         fixture.CreateQuietViewModel(catalog, new NullBaseLoader(),

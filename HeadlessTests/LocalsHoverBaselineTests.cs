@@ -35,10 +35,7 @@ public sealed partial class LocalsHoverBaselineTests(ITestOutputHelper output)
         image.EditSettings.Locals = FixtureLocals();
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         vm.SelectedLocal = vm.Locals[0];
         var viewer = new ZoomPanControl
@@ -50,18 +47,11 @@ public sealed partial class LocalsHoverBaselineTests(ITestOutputHelper output)
         var window = new Window { Width = 800, Height = 600, Content = viewer };
         window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Escape), Command = vm.HandleEscapeCommand });
         using var scope = new TestUiScope(window);
-        Settle();
+        HeadlessSettle.RenderTick();
         var overlay = viewer.FindControl<LocalsOverlayControl>("LocalsOverlay")!;
         Assert.True(overlay.IsEffectivelyVisible);
 
         await test(vm, window, viewer, overlay);
-    }
-
-    private static void Settle()
-    {
-        Dispatcher.UIThread.RunJobs();
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
     }
 
     // Independent analytic coordinates, without HitHandle, HitPin, or a press resolver.

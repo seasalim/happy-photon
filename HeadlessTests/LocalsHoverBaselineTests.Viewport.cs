@@ -21,12 +21,12 @@ public sealed partial class LocalsHoverBaselineTests
         fixtureWindow.Hide();
         var window = new MainWindow { Width = 1200, Height = 700 };
         using var scope = TestUiScope.ForMainWindow(window, vm);
-        Settle();
+        HeadlessSettle.RenderTick();
         var overlay = window.GetVisualDescendants().OfType<LocalsOverlayControl>().Single();
         var viewer = overlay.GetVisualAncestors().OfType<ZoomPanControl>().Single();
         viewer.AutoFit = false;
         viewer.ZoomLevel = change == "pan" ? 1 : .5;
-        Settle();
+        HeadlessSettle.RenderTick();
         var frame = vm.LocalsFrame!.Value;
         var position = overlay.TranslatePoint(Canvas(new(.4, .45), frame, overlay), window)!.Value;
         Assert.Same(overlay, window.InputHitTest(position));
@@ -55,7 +55,7 @@ public sealed partial class LocalsHoverBaselineTests
                 break;
         }
 
-        Settle();
+        HeadlessSettle.RenderTick();
         if (change != "frame") Assert.NotEqual(before, window.TranslatePoint(position, overlay));
         var stationary = CursorName(overlay);
         var action = HoverAction(overlay);
@@ -75,9 +75,9 @@ public sealed partial class LocalsHoverBaselineTests
     public Task CapturedExitIntoClippedImage(bool cancel) => WithOverlay(async (vm, window, viewer, overlay) =>
     {
         viewer.ZoomLevel = 1;
-        Settle();
+        HeadlessSettle.RenderTick();
         viewer.FindControl<ScrollViewer>("ScrollViewer")!.Offset = new Vector(200, 100);
-        Settle();
+        HeadlessSettle.RenderTick();
         var start = overlay.TranslatePoint(Canvas(new(.4, .45), vm.LocalsFrame!.Value, overlay), window)!.Value;
         window.MouseMove(start);
         window.MouseDown(start, MouseButton.Left);

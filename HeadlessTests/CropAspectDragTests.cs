@@ -127,9 +127,9 @@ public sealed class CropAspectDragTests
     [AvaloniaFact]
     public async Task UnlockedPointerDragUpdatesDerivedLabelThroughViewer()
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             var window = scope.Window!;
@@ -153,9 +153,9 @@ public sealed class CropAspectDragTests
     [AvaloniaFact]
     public async Task HoverMovesReuseOneCursorPerHandleKind()
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             var window = scope.Window!;

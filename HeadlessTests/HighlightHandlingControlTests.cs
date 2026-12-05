@@ -31,7 +31,7 @@ public sealed class HighlightHandlingControlTests : IDisposable
         using var scope = ShowPanel(panel);
         var window = scope.Window!;
         vm.RestoreDevelopGroups(vm.DevelopGroupList.ToDictionary(group => group.Name, _ => true));
-        DevelopCollapseBaselineTests.Settle(window);
+        HeadlessSettle.LayoutThenFrame(window);
 
         var adjustments = panel.GetVisualDescendants().OfType<DevelopGroup>()
             .Single(group => Equals(group.Header, "Adjustments"));

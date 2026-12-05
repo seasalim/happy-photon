@@ -21,8 +21,7 @@ public sealed partial class LocalRangeOverlayGateTests
         await using var vm = fixture.CreateViewModel(catalog, new BaseLoaderRouter(new RawBaseLoader(), new StandardBaseLoader()), _ => Task.CompletedTask);
         var image = new ImageFile(path);
         image.CatalogId = await catalog.GetOrCreateImageAsync(path);
-        vm.Browse.SetImages([image]); vm.IsDevelopMode = true; vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         // The neutral Canon high-ISO fixture has no accepted point on a 199x199 scan.
         // Keep it for all renderer gates; use this pinned saturated Pentax point for accepted RAW sampling.
         var point = standard ? new Point(.5, .5) : new Point(.35, .345);
@@ -51,8 +50,7 @@ public sealed partial class LocalRangeOverlayGateTests
         using var catalog = await fixture.CreateCatalogAsync();
         await using var vm = fixture.CreateViewModel(catalog, new RawBaseLoader(), _ => Task.CompletedTask);
         var image = new ImageFile(path) { CatalogId = await catalog.GetOrCreateImageAsync(path) };
-        vm.Browse.SetImages([image]); vm.IsDevelopMode = true; vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         using var lease = vm.ImageService.Previews.AcquireLocalRangeBase(image, image.EditSettings, 1600, vm.PreviewImage);
         Assert.NotNull(lease);
         var reasons = new SortedDictionary<string, int>();

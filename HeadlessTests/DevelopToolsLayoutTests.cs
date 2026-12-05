@@ -30,10 +30,10 @@ public sealed class DevelopToolsLayoutTests
     [MemberData(nameof(Frames))]
     public async Task FixedToolsRemainReachable(string mode, bool gray, int width, int height)
     {
-        await DevelopToolsBaselineTests.WithScene(mode, width, height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync(mode, width, height, async (vm, scope) =>
         {
             using var theme = new TestUiScope(theme: gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark);
-            // test-teardown-policy: allow - WithScene owns and disposes this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             // Enter tools after the window's initial focus/layout, as a user does.
@@ -127,7 +127,7 @@ public sealed class DevelopToolsLayoutTests
     [InlineData(true)]
     public async Task CropRatioRemainsReadableWhenPaneResizes(bool gray)
     {
-        await DevelopToolsBaselineTests.WithScene("crop", 1200, 700, async (vm, _) =>
+        await DevelopScene.WithToolsAsync("crop", 1200, 700, async (vm, _) =>
         {
             var panel = new DevelopEditPanel { DataContext = vm };
             var window = new Window { Width = 250, Height = 660, Content = panel };
@@ -169,9 +169,9 @@ public sealed class DevelopToolsLayoutTests
     [AvaloniaFact]
     public async Task LocalColorTracksAndRowGapsMatchTheSection()
     {
-        await DevelopToolsBaselineTests.WithScene("locals", 1200, 700, async (_, scope) =>
+        await DevelopScene.WithToolsAsync("locals", 1200, 700, async (_, scope) =>
         {
-            // test-teardown-policy: allow - WithScene owns and disposes this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns and disposes this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             var section = scope.Window!.GetVisualDescendants().OfType<LocalsEditSection>().Single();

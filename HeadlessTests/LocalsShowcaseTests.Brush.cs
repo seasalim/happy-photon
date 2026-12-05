@@ -24,8 +24,7 @@ public sealed partial class LocalsShowcaseTests
             timeProvider: new TestTimeProvider());
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
         var image = new ImageFile(path) { CatalogId = await catalog.GetOrCreateImageAsync(path) };
-        vm.Browse.SetImages([image]); vm.IsDevelopMode = true; vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleLocalsModeCommand.ExecuteAsync(null);
         vm.AddBrushCommand.Execute(null);
         if (scene != "brush-armed")

@@ -46,7 +46,7 @@ public sealed partial class DevelopControlBarTests
 
             // At widths below the overflow group's floor, only edge clipping is permitted.
             pane.Width = 0;
-            Settle(window);
+            HeadlessSettle.Layout(window);
             AssertGeometry(pane, allowClipping: true);
 
             return Task.CompletedTask;
@@ -90,7 +90,7 @@ public sealed partial class DevelopControlBarTests
                 foreach (var change in changes)
                 {
                     change();
-                    Settle(window);
+                    HeadlessSettle.Layout(window);
                     AssertTier(pane, tier);
                     Assert.Equal(bounds, buttons.Select(button => BoundsIn(button, pane)).ToArray());
                 }
@@ -173,19 +173,12 @@ public sealed partial class DevelopControlBarTests
     private static void Resize(MainWindow window, DevelopViewerPane pane, double viewerWidth)
     {
         window.Width += viewerWidth - pane.Bounds.Width;
-        Settle(window);
+        HeadlessSettle.Layout(window);
         Assert.Equal(viewerWidth, pane.Bounds.Width, 5);
     }
 
     private static Rect BoundsIn(Control control, Control parent) =>
         new(control.TranslatePoint(default, parent)!.Value, control.Bounds.Size);
-
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-    }
 
     private static async Task WithWindow(int width, Func<MainWindow, MainWindowViewModel, Task> assertion)
     {
@@ -207,7 +200,7 @@ public sealed partial class DevelopControlBarTests
         vm.IsDevelopMode = true;
         var window = new MainWindow { Width = width, Height = 700 };
         using var scope = TestUiScope.ForMainWindow(window, vm);
-        Settle(window);
+        HeadlessSettle.Layout(window);
 
         await assertion(window, vm);
     }

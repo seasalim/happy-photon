@@ -27,7 +27,7 @@ public sealed partial class SpotHoverBaselineTests
     {
         if (change == "scroll") viewer.ZoomLevel = 1;
 
-        SettleViewport();
+        HeadlessSettle.RenderTick();
         var normalized = create ? new Point(.2, .25) : new Point(.3125, .375);
         var position = overlay.TranslatePoint(overlay.ToCanvas(normalized), window)!.Value;
         window.MouseMove(position);
@@ -49,7 +49,7 @@ public sealed partial class SpotHoverBaselineTests
                 break;
         }
 
-        SettleViewport();
+        HeadlessSettle.RenderTick();
         var after = window.TranslatePoint(position, overlay)!.Value;
         Assert.NotEqual(before, after);
         Assert.Same(overlay, window.InputHitTest(position));
@@ -83,9 +83,9 @@ public sealed partial class SpotHoverBaselineTests
     public Task ZoomedGestureEndsOutsideViewport(bool cancel, bool outsideWindow) => WithViewport(async (vm, window, viewer, overlay) =>
     {
         viewer.ZoomLevel = 1;
-        SettleViewport();
+        HeadlessSettle.RenderTick();
         viewer.FindControl<ScrollViewer>("ScrollViewer")!.Offset = new Vector(200, 100);
-        SettleViewport();
+        HeadlessSettle.RenderTick();
         var start = overlay.TranslatePoint(overlay.ToCanvas(new(.3125, .375)), window)!.Value;
         window.MouseMove(start);
         window.MouseDown(start, MouseButton.Left);
@@ -127,10 +127,10 @@ public sealed partial class SpotHoverBaselineTests
         var cursor = overlay.Cursor;
         var target = Target(overlay);
         viewer.ZoomLevel = 1;
-        SettleViewport();
+        HeadlessSettle.RenderTick();
         viewer.FindControl<ScrollViewer>("ScrollViewer")!.Offset += new Vector(80, 40);
         window.Width += 200;
-        SettleViewport();
+        HeadlessSettle.RenderTick();
         Assert.Same(cursor, overlay.Cursor);
         Assert.Equal(target, Target(overlay));
         AssertHighlight(overlay, vm, target.Spot, target.Handle);
@@ -149,13 +149,6 @@ public sealed partial class SpotHoverBaselineTests
         ((SpotHandle, Repair?))typeof(SpotsOverlayControl)
             .GetField("_target", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(overlay)!;
 
-    private static void SettleViewport()
-    {
-        Dispatcher.UIThread.RunJobs();
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-    }
-
     private static async Task WithViewport(Func<MainWindowViewModel, Window, ZoomPanControl, SpotsOverlayControl, Task> test)
     {
         using var fixture = new CatalogVmFixture("spot-hover-viewport");
@@ -168,10 +161,7 @@ public sealed partial class SpotHoverBaselineTests
         image.EditSettings.Repairs = FixtureSpots();
         await catalog.SaveEditSettingsAsync(image.CatalogId, image.EditSettings);
         vm.ShowWorkspaceReady(MainWindowViewModel.CurrentFirstRunExperienceVersion);
-        vm.Browse.SetImages([image]);
-        vm.IsDevelopMode = true;
-        vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        await DevelopScene.EnterAsync(vm, image);
         await vm.ToggleSpotsModeCommand.ExecuteAsync(null);
         vm.SelectedSpot = vm.Spots[0];
         var viewer = new ZoomPanControl
@@ -182,7 +172,7 @@ public sealed partial class SpotHoverBaselineTests
         var window = new Window { Width = 800, Height = 600, Content = viewer };
         window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Escape), Command = vm.HandleEscapeCommand });
         using var scope = new TestUiScope(window);
-        SettleViewport();
+        HeadlessSettle.RenderTick();
 
         await test(vm, window, viewer, viewer.FindControl<SpotsOverlayControl>("SpotsOverlay")!);
     }

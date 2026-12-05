@@ -34,11 +34,8 @@ public sealed partial class LocalRangeOverlayGateTests(ITestOutputHelper output)
         var settings = new EditSettings { Locals = [new() { Type = "radial", Rx = .3, Ry = .2,
             Angle = 30, Feather = .5, Hue = hue ? new() { Enabled = true, Center = 350 } : null, Luminance = new() { Enabled = true, Lower = .47 } }] };
         if (eight) settings = EightRangeSettings();
-        var image = new ImageFile(path) { EditSettings = settings };
-        image.CatalogId = await catalog.GetOrCreateImageAsync(path);
-        await catalog.SaveEditSettingsAsync(image.CatalogId, settings);
-        vm.Browse.SetImages([image]); vm.IsDevelopMode = true; vm.SelectedImage = image;
-        await TestWaits.UntilAsync(() => vm.PreviewImage != null && vm.IsHistoryLoaded);
+        var image = await DevelopScene.SeedAsync(catalog, path, settings);
+        await DevelopScene.EnterAsync(vm, image);
         var size = vm.PreviewImage!.PixelSize;
         var edge = Math.Max(size.Width, size.Height);
         if (!eight)

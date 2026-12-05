@@ -26,7 +26,7 @@ public sealed class SyncSettingsLayoutGateTests(ITestOutputHelper output)
     [InlineData(1200, 700, true, true)]
     public async Task G2_SyncButtonAndLocationDetailsFit(int width, int height, bool gray, bool loupe)
     {
-        await DevelopToolsBaselineTests.WithScene("normal", width, height, async (vm, scope) =>
+        await DevelopScene.WithToolsAsync("normal", width, height, async (vm, scope) =>
         {
             var theme = gray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark;
             using var themeScope = new TestUiScope(theme: theme);
@@ -54,7 +54,7 @@ public sealed class SyncSettingsLayoutGateTests(ITestOutputHelper output)
 
             await Task.CompletedTask;
             var window = scope.Window!;
-            // test-teardown-policy: allow - WithScene owns this MainWindow scope.
+            // test-teardown-policy: allow - DevelopScene owns this MainWindow scope.
             scope.Show();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
