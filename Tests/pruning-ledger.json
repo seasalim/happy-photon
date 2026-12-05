@@ -510,39 +510,32 @@
       "result": "existing"
     },
     {
-      "kind": "trimmed-cases",
+      "kind": "duplicate",
       "project": "HeadlessTests/HappyPhoton.Headless.Tests.csproj",
       "removed": "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor",
-      "method": "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor",
-      "removedCases": [
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor(width: 1440, height: 900, sample: 2)",
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor(width: 1440, height: 900, sample: 3)",
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor(width: 800, height: 600, sample: 2)",
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor(width: 800, height: 600, sample: 3)"
-      ],
-      "keptCases": [
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor(width: 1440, height: 900, sample: 1)",
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureViewerFloor(width: 800, height: 600, sample: 1)"
-      ],
-      "reference": "sample only labels diagnostic output; samples 2 and 3 repeat the identical pointer workload and assertions. Keep sample 1 at both 800x600 and 1440x900 layout boundaries.",
-      "wp": "TESTSUITE-WP3",
-      "date": "2026-10-26"
+      "reference": "Log-only: its assertions are \"Assert.True(dragEvents > 0, ...)\" and \"Assert.Equal(3, rows)\" over the same DevelopScene.WithToolsAsync(\"normal\") scene, default theme, 1440x900 and 800x600 sizes and +/-width*2 splitter drags as SplittersStopAtPaneMaximumsOrViewerMinimum, which asserts \"Assert.True(dragEvents > 0)\" plus the column widths it only logs (400/450 at 1440x900; 300 viewer and 498 panes at 800x600) and containment of the same five controls. Supersedes the TESTSUITE-WP3 (2026-10-26) trim of samples 2-3.",
+      "wp": "TESTSLIM-WP4",
+      "date": "2026-12-05",
+      "survivor": [
+        {
+          "project": "HeadlessTests/HappyPhoton.Headless.Tests.csproj",
+          "test": "HappyPhoton.Tests.ShellPaneLimitsTests.SplittersStopAtPaneMaximumsOrViewerMinimum"
+        }
+      ]
     },
     {
-      "kind": "trimmed-cases",
+      "kind": "duplicate",
       "project": "HeadlessTests/HappyPhoton.Headless.Tests.csproj",
       "removed": "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureExpandedPanesThenShrink",
-      "method": "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureExpandedPanesThenShrink",
-      "removedCases": [
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureExpandedPanesThenShrink(sample: 2)",
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureExpandedPanesThenShrink(sample: 3)"
-      ],
-      "keptCases": [
-        "HappyPhoton.Tests.DevelopPaneWidthBaselineTests.MeasureExpandedPanesThenShrink(sample: 1)"
-      ],
-      "reference": "sample only labels diagnostic output; samples 2 and 3 repeat the same expanded-pane and window-shrink workload. Keep sample 1 as the single representative.",
-      "wp": "TESTSUITE-WP3",
-      "date": "2026-10-26"
+      "reference": "Log-only: its assertions are \"Assert.True(dragEvents > 0, ...)\" and \"Assert.Equal(4, rows)\" for expanding both panes at 1440x900 then shrinking to 800x600 in the same DevelopScene.WithToolsAsync(\"normal\") scene; ShrinkYieldsRightPaneBeforeLeftAndKeepsEverythingInside expands both panes (ExpandPanes asserts 400/450 and drag events), shrinks to 800x600 and asserts the widths (250/248) and containment it only logs. Supersedes the TESTSUITE-WP3 (2026-10-26) trim of samples 2-3.",
+      "wp": "TESTSLIM-WP4",
+      "date": "2026-12-05",
+      "survivor": [
+        {
+          "project": "HeadlessTests/HappyPhoton.Headless.Tests.csproj",
+          "test": "HappyPhoton.Tests.ShellPaneLimitsTests.ShrinkYieldsRightPaneBeforeLeftAndKeepsEverythingInside"
+        }
+      ]
     },
     {
       "kind": "trimmed-cases",
