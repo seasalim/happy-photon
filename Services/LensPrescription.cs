@@ -34,6 +34,7 @@ internal sealed record LensPrescriptionReadResult(
             Camera = Summary.Camera,
             CompatibleLenses = Summary.CompatibleLenses,
             IsManual = Summary.IsManual,
+            ManualChoice = Summary.ManualChoice,
             LensName = Summary.IsManual ? Summary.LensName : prescription?.LensName
         };
     }
@@ -130,6 +131,10 @@ public sealed record LensPrescriptionSummary(
     public string? Camera { get; init; }
     public IReadOnlyList<string> CompatibleLenses { get; init; } = [];
     public bool IsManual { get; init; }
+
+    // The menu name a manual pick resolves to; differs from LensName after a rename.
+    public string? ManualChoice { get; init; }
+
     public bool HasAny => HasDistortion || HasChromaticAberration || HasVignetting;
 }
 

@@ -25,12 +25,21 @@ public partial class MainWindowViewModel
 
     public IReadOnlyList<string> LensChoices { get; private set; } = ["Automatic"];
     public bool HasLensChoices => LensPrescription?.Camera != null;
+    // A saved pick of a renamed lens shows the renamed menu entry; the saved name stays
+    // until the user chooses another lens.
     public string SelectedLensName
     {
-        get => LensProfileOverride ?? "Automatic";
+        get => LensProfileOverride == null
+            ? "Automatic"
+            : LensPrescription is { IsManual: true, ManualChoice: { } choice } summary &&
+                summary.LensName == LensProfileOverride
+                ? choice
+                : LensProfileOverride;
         set
         {
-            if (value != null) LensProfileOverride = value == "Automatic" ? null : value;
+            if (value == null || value == SelectedLensName) return;
+
+            LensProfileOverride = value == "Automatic" ? null : value;
         }
     }
 
@@ -60,8 +69,9 @@ public partial class MainWindowViewModel
             _lensChoicesSource = value?.CompatibleLenses;
             LensChoices = ["Automatic", .. value?.CompatibleLenses ?? []];
             OnPropertyChanged(nameof(LensChoices));
-            OnPropertyChanged(nameof(SelectedLensName));
         }
+
+        OnPropertyChanged(nameof(SelectedLensName));
         OnPropertyChanged(nameof(HasLensChoices));
         OnPropertyChanged(nameof(HasLensDistortion));
         OnPropertyChanged(nameof(HasLensChromaticAberration));

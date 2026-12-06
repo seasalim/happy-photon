@@ -33,6 +33,16 @@ internal sealed partial class LensfunDatabase
         return ($"{camera.Maker} {camera.Model}", lenses);
     }
 
+    // The menu name of the entry a lens name matches exactly, when the menu offers it.
+    internal string? OfferedChoice(IReadOnlyList<string> choices, string lensName)
+    {
+        var key = Normalize(lensName);
+
+        return _lenses.Where(lens => LensModelMatches(lens, key))
+            .Select(DisplayName)
+            .FirstOrDefault(choices.Contains);
+    }
+
     // Menu names always carry the maker: Lensfun omits it from some model
     // strings (most Sigma entries), and the matcher accepts either form.
     private static string DisplayName(LensfunLens lens)

@@ -26,7 +26,7 @@ dependency manifest enumerates transitive packages and their locked versions.
 ## Lensfun database
 
 Happy Photon includes a Lensfun database snapshot from upstream git master at
-commit `1c8b8f0`. The database is copyright its individual contributors and is
+commit `698cc51`. The database is copyright its individual contributors and is
 licensed under Creative Commons Attribution-ShareAlike 3.0 Unported. The
 complete license text is distributed with the snapshot as
 [`data/lensfun/COPYING.CC_BY-SA_3.0`](data/lensfun/COPYING.CC_BY-SA_3.0).

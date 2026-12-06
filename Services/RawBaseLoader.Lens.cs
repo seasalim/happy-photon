@@ -53,6 +53,19 @@ public sealed partial class RawBaseLoader
                     if (lensfun.Status != LensPrescriptionStatus.None) break;
                 }
             }
+
+            // A saved manual pick keeps its name; a renamed entry resolves through
+            // the same-optics table, as automatic matching does.
+            if (profileOverride != null && lensfun.Status == LensPrescriptionStatus.None &&
+                LensIdentityResolver.ResolveAlias(
+                    profileOverride, metadata.NormalizedMake ?? metadata.Make) is { } successor)
+            {
+                lensfun = reader.Read(
+                    metadata with { Lens = successor },
+                    checked((int)dimensions.VisibleWidth),
+                    checked((int)dimensions.VisibleHeight));
+            }
+
             prescription = LensfunPrescriptionReader.Merge(
                 prescription, lensfun.Prescription);
         }
@@ -81,6 +94,10 @@ public sealed partial class RawBaseLoader
                 Camera = choices.Camera,
                 CompatibleLenses = choices.Lenses,
                 IsManual = profileOverride != null,
+                ManualChoice = profileOverride == null ? null : reader.CurrentLensChoice(
+                    new CameraIdentity(metadata.NormalizedMake ?? metadata.Make,
+                        metadata.NormalizedModel ?? metadata.Model),
+                    profileOverride, choices.Lenses),
                 LensName = profileOverride ?? prescription?.LensName
             }
         };

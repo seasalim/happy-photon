@@ -21,8 +21,8 @@ public sealed partial class LensfunPrescriptionReaderTests : IDisposable
         Assert.Equal(56, expected);
         Assert.True(database.CameraCount > 1000);
         Assert.True(database.LensCount > 1500);
-        Assert.Equal(615, database.EnglishAliasCameraCount);
-        Assert.Equal(684, database.EnglishAliasLensCount);
+        Assert.Equal(621, database.EnglishAliasCameraCount);
+        Assert.Equal(697, database.EnglishAliasLensCount);
         Assert.True(File.Exists(Path.Combine(path, "COPYING.CC_BY-SA_3.0")));
     }
 

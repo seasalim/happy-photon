@@ -1,5 +1,6 @@
 # Same-optics aliases; source name<TAB>Lensfun primary model.
-# Curated AF/AF-D optical carry-overs and one Samyang brand alias.
+# Curated AF/AF-D optical carry-overs, one Samyang brand alias, names Lensfun
+# renamed, and English names Lensfun now gives two calibrations.
 # Provenance and exclusions: docs/pipeline/OPTICS.md, Same-optics aliases.
 AF Nikkor 20mm f/2.8	Nikon AF Nikkor 20mm f/2.8D
 AF Nikkor 24mm f/2.8	Nikon AF Nikkor 24mm f/2.8D
@@ -10,3 +11,16 @@ AF Nikkor 50mm f/1.8 N	Nikon AF Nikkor 50mm f/1.8D
 AF Nikkor 85mm f/1.8	Nikon AF Nikkor 85mm f/1.8D
 AF Nikkor 180mm f/2.8 IF-ED	Nikon AF Nikkor 180mm f/2.8D IF-ED
 Rokinon 20mm f/1.8 ED AS UMC	Samyang 20mm f/1.8 ED AS UMC
+E PZ 16-50mm f/3.5-5.6 OSS	E PZ 16-50mm f/3.5-5.6 OSS I/II
+Sony E PZ 16-50mm f/3.5-5.6 OSS	E PZ 16-50mm f/3.5-5.6 OSS I/II
+E 16-50mm f/3.5-5.6 OSS PZ	E PZ 16-50mm f/3.5-5.6 OSS I/II
+Sony E 16-50mm f/3.5-5.6 OSS PZ	E PZ 16-50mm f/3.5-5.6 OSS I/II
+E 17-70mm F2.8 B070	Tamron 17-70mm F2.8 B070 Z/RF/X/E
+Tamron E 17-70mm F2.8 B070	Tamron 17-70mm F2.8 B070 Z/RF/X/E
+Nikkor AF 80-400mm f/4.5-5.6D ED VR	Nikon AF Zoom-Nikkor 80-400mm f/4.5-5.6D ED VR 183
+Nikon Nikkor AF 80-400mm f/4.5-5.6D ED VR	Nikon AF Zoom-Nikkor 80-400mm f/4.5-5.6D ED VR 183
+Tamron 70-180mm F/2.8 Di III VC VXD G2	E 70-180mm F2.8 A065
+70-180mm F/2.8 Di III VC VXD G2	E 70-180mm F2.8 A065
+Tamron 70-300mm F4.5-6.3 Di III RXD	E 70-300mm F4.5-6.3 A047
+70-300mm F4.5-6.3 Di III RXD	E 70-300mm F4.5-6.3 A047
+M.Zuiko Digital ED 12-45mm f/4.0 Pro	OLYMPUS OM 12-45mm F4.0

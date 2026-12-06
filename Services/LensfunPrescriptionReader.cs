@@ -42,6 +42,20 @@ internal sealed class LensfunPrescriptionReader
         }
     }
 
+    // The menu name a saved manual pick stands for: itself while offered, else the
+    // renamed entry its same-optics row names. The saved name itself is never rewritten.
+    internal string? CurrentLensChoice(CameraIdentity identity, string savedName,
+        IReadOnlyList<string> choices)
+    {
+        if (choices.Contains(savedName)) return savedName;
+
+        var successor = new LensIdentityResolver().ResolveAlias(savedName, identity.Make);
+
+        return successor == null || choices.Count == 0
+            ? null
+            : _database.Value.OfferedChoice(choices, successor);
+    }
+
     internal static bool ForceSource { get; set; }
 
     internal LensPrescriptionReadResult Read(

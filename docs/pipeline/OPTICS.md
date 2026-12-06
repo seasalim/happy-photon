@@ -42,6 +42,11 @@ The AF 28mm f/2.8 is deliberately excluded: its D successor changed optical desi
 The Rokinon row is the Samyang 20mm f/1.8 ED AS UMC sold under the Rokinon brand;
 see the distributor's [brand information](https://rokinon.com/pages/about-us) and
 [20mm specification](https://rokinon.com/products/20mm-f1-8-full-frame-wide-angle).
+Rows for Sony `E PZ 16-50mm f/3.5-5.6 OSS` and Tamron `E 17-70mm F2.8 B070` follow Lensfun
+renames. English names Lensfun now gives two calibrations (Nikkor AF 80-400mm D ED VR,
+Tamron 70-180mm G2, Tamron 70-300mm RXD, M.Zuiko 12-45mm f/4.0 Pro) stay on the calibration
+they matched before.
+A saved manual pick that reads no profile retries once through this table; it is never rewritten.
 
 Develop offers Automatic and mount-compatible logical Lensfun names, consolidating
 calibration variants and ranking them as automatic matching does. Decode supplies the

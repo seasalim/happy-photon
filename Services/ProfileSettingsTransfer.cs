@@ -80,14 +80,17 @@ internal static class ProfileSettingsTransfer
         return source.Camera.Identity.Normalized == target.Identity.Normalized ? null : "different camera";
     }
 
-    private static string? LensReason(string lens, PhotoCameraFacts? target)
+    internal static string? LensReason(string lens, PhotoCameraFacts? target)
     {
         if (target?.IsMonochrome == true) return "monochrome";
         if (target?.Identity == null) return "facts unavailable";
 
-        var choices = new LensfunPrescriptionReader().ListCompatibleLenses(target.Identity);
+        var reader = new LensfunPrescriptionReader();
+        var choices = reader.ListCompatibleLenses(target.Identity);
         if (choices.Camera == null) return "facts unavailable";
 
-        return choices.Lenses.Contains(lens) ? null : "outside the lens mount";
+        return reader.CurrentLensChoice(target.Identity, lens, choices.Lenses) != null
+            ? null
+            : "outside the lens mount";
     }
 }

@@ -114,6 +114,36 @@ public sealed class LensPickerControlTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task SavedPickOfARenamedLensShowsItsMenuEntryAndKeepsTheSavedName()
+    {
+        const string saved = "Sony E PZ 16-50mm f/3.5-5.6 OSS";
+        const string current = "Sony E PZ 16-50mm f/3.5-5.6 OSS I/II";
+        using var catalog = await _fx.CreateCatalogAsync();
+        await using var vm = _fx.CreateViewModel(catalog, new NullBaseLoader(),
+            loadMetadataAsync: _ => Task.CompletedTask);
+        var metadata = new LibRawMetadata("SONY", "ILCE-6000", "Sony", "ILCE-6000",
+            "Unidentified lens", 100, 0.01f, 8, 20, null, null, 1,
+            new LibRawGpsFacts(false, null, null, null));
+        var summary = await Task.Run(() => RawBaseLoader.ReadLensPrescription(
+            new ImageFile("missing.arw"), metadata, null,
+            new LibRawDimensions(0, 0, 6000, 4000, 0, 0, 1), saved).Summary!);
+        vm.LensProfileOverride = saved;
+        vm.ApplyLensPrescription(true, summary);
+        var optics = new LensEditGroup { DataContext = vm };
+        var window = new Window { Width = 800, Height = 500, Content = optics };
+        using var scope = new TestUiScope(window, ThemeVariant.Dark);
+        Dispatcher.UIThread.RunJobs();
+        var picker = optics.FindControl<ComboBox>("LensPicker")!;
+
+        Assert.Equal(current, picker.SelectedItem);
+        Assert.Equal(saved, vm.LensProfileOverride);
+
+        picker.SelectedItem = "Automatic";
+        Assert.Null(vm.LensProfileOverride);
+        optics.DataContext = null;
+    }
+
+    [AvaloniaFact]
     public async Task NikonFixtureSelectionsRedecodeAndInstallMatchingManualSummaries()
     {
         using var catalog = await _fx.CreateCatalogAsync();
