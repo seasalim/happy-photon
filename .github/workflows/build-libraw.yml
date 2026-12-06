@@ -32,18 +32,18 @@ jobs:
       - name: Reject reruns
         if: ${{ github.run_attempt != 1 }}
         run: |
-          echo "::error::Reruns would repack revision 0.22.2.${{ github.run_number }}; dispatch a fresh run instead."
+          echo "::error::Reruns would repack revision 0.22.3.${{ github.run_number }}; dispatch a fresh run instead."
           exit 1
       - name: Check out source
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Allocate 0.22.2.${{ github.run_number }}
+      - name: Allocate 0.22.3.${{ github.run_number }}
         id: allocate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="0.22.2.${{ github.run_number }}"
+          version="0.22.3.${{ github.run_number }}"
           if ls packages/native/HappyPhoton.LibRaw.Native.$version.nupkg 2>/dev/null; then
             echo "::error::$version already exists as a committed package."
             exit 1

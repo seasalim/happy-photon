@@ -2,7 +2,7 @@ namespace HappyPhoton.LibRaw.Interop;
 
 public static class LibRawLensMounts
 {
-    // LibRaw 0.22.2 (0x001602); committed Nikon F fixtures assert this value.
+    // LibRaw 0.22.3 (0x001603); committed Nikon F fixtures assert this value.
     public const uint NikonF = 27;
 }
 

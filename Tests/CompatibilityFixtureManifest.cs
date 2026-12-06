@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -146,6 +147,26 @@ internal sealed class CompatibilityFixture
                 $"{Slug}: reviewed entries require expected.");
             Expected!.Validate(Slug!);
         }
+    }
+
+    internal void VerifyFile(string path)
+    {
+        var length = new FileInfo(path).Length;
+
+        CompatibilityFixtureManifest.Require(
+            length == SizeBytes,
+            $"{Slug}: expected {SizeBytes} bytes, observed {length}.");
+        CompatibilityFixtureManifest.Require(
+            length <= CompatibilityFixtureManifest.MaximumFixtureBytes,
+            $"{Slug}: fixture exceeds the 30 MiB cap.");
+
+        using var stream = File.OpenRead(path);
+        var actual = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+
+        CompatibilityFixtureManifest.Require(
+            actual == Sha256,
+            $"{Slug}: SHA-256 mismatch; expected {Sha256}, " +
+            $"observed {actual}. The cached file was not replaced.");
     }
 
     private void RequireText(string? value, string field) =>

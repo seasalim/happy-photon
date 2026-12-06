@@ -423,7 +423,7 @@
           "nativeText": "Unsupported file format or not RAW file"
         },
         "limitations": [
-          "LibRaw 0.22.2 cannot unpack Nikon Z8 HE; metadata and the embedded browse thumbnail remain available."
+          "LibRaw 0.22.3 cannot unpack Nikon Z8 HE; metadata and the embedded browse thumbnail remain available."
         ]
       },
       "platformOverrides": [],

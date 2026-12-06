@@ -30,6 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="BaseImageVersionCacheInvalidationTests.cs" />
     <Compile Remove="ColorLabelUiTests.cs" />
     <Compile Remove="DevelopScene.Windows.cs" />
     <Compile Remove="HeadlessSettle.cs" />

@@ -79,8 +79,8 @@ int main(int argc, char **argv) {
         Error error;
         auto runtime = output<hplr_runtime_info>();
         check(hplr_runtime(&runtime, &error.value), error);
-        if (runtime.libraw_version_number != 0x001602)
-            throw std::runtime_error("candidate runtime is not LibRaw 0.22.2");
+        if (runtime.libraw_version_number != 0x001603)
+            throw std::runtime_error("candidate runtime is not LibRaw 0.22.3");
         const std::string configuration = argv[2];
         const bool linear = configuration == "linear16-preview";
         if (!linear && configuration != "srgb8-full") return 2;

@@ -37,8 +37,8 @@ def parse_artifacts(values: list[str]) -> dict[str, Path]:
 
 
 def check_version(version: str) -> None:
-    if not re.fullmatch(r"0\.22\.2\.[1-9][0-9]*", version):
-        raise RuntimeError("candidate version must be 0.22.2.N with N greater than zero")
+    if not re.fullmatch(r"0\.22\.3\.[1-9][0-9]*", version):
+        raise RuntimeError("candidate version must be 0.22.3.N with N greater than zero")
 
 
 def main() -> None:
@@ -88,7 +88,7 @@ def main() -> None:
     <id>HappyPhoton.LibRaw.Native</id>
     <version>{args.version}</version>
     <authors>Happy Photon contributors</authors>
-    <description>Pinned Happy Photon LibRaw 0.22.2 native runtime candidate.</description>
+    <description>Pinned Happy Photon LibRaw 0.22.3 native runtime candidate.</description>
     <license type="expression">GPL-3.0-or-later</license>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
   </metadata>

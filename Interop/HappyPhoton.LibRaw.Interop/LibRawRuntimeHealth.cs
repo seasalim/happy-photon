@@ -51,7 +51,7 @@ public sealed record LibRawRuntimeHealth(
 
 public static class LibRawRuntimeHealthEvaluator
 {
-    public const uint SupportedLibRawVersion = 0x001602;
+    public const uint SupportedLibRawVersion = 0x001603;
 
     public static LibRawRuntimeHealth Evaluate(LibRawRuntimeObservations observed)
     {

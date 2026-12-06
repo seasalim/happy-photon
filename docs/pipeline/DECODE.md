@@ -146,11 +146,11 @@ via `scripts/evaluate-highlight-reconstruction.cs`.
 
 ### 2.4 Platform runtime
 
-All supported platforms use `HappyPhoton.LibRaw.Native` 0.22.2.12 through the managed
+All supported platforms use `HappyPhoton.LibRaw.Native` 0.22.3.13 through the managed
 binding; NuGet selects the matching RID assets. The binding resolves the bridge and its
-LibRaw 0.22.2 companion from one package-local directory by absolute path — never a
+LibRaw 0.22.3 companion from one package-local directory by absolute path — never a
 system or PATH copy. `LibRawNativeSupport` performs one process-wide health probe
-requiring bridge ABI 4, numeric LibRaw version `0x001602` exactly, and LibRaw's JPEG
+requiring bridge ABI 4, numeric LibRaw version `0x001603` exactly, and LibRaw's JPEG
 and zlib capability bits; an ABI mismatch stops before the versioned runtime structure
 is queried. Rejections retain bridge-versus-companion attribution, record the safely
 observed ABI, version, version string, and capability mask, and emit one error-level
@@ -172,8 +172,8 @@ cross-platform comparison uses the mean ΔE bound documented in TESTING.md §3.
 
 There is no Magick RAW fallback: Magick.NET's RAW support is itself LibRaw — an older,
 slower, unaudited build invisible to the native health gate, whose pixels are not
-interchangeable with the audited 0.22.2 runtime in shared caches. Every RAW raster
-producer is LibRaw 0.22.2, enforced by construction: no production route decodes a RAW
+interchangeable with the audited 0.22.3 runtime in shared caches. Every RAW raster
+producer is LibRaw 0.22.3, enforced by construction: no production route decodes a RAW
 container through Magick, and `StandardBaseLoader` rejects RAW directly so a router
 change cannot bypass the policy. Consequently `ThumbnailCacheService`'s source-mtime
 validity and `RenderSettingsHash` need no decoder-identity field.
@@ -195,12 +195,12 @@ repairs retain base coordinates, crop and locals use the geometry-corrected fram
 when the base orientation changes; only a user quarter turn remaps Locals as specified
 by the locals coordinate contract.
 
-LibRaw **0.22.2** applies every `sizes.flip` in `dcraw_make_mem_image` through
-[`copy_mem_image`](https://github.com/LibRaw/LibRaw/blob/0.22.2/src/postprocessing/mem_image.cpp#L222-L230)
-and [`flip_index`](https://github.com/LibRaw/LibRaw/blob/0.22.2/src/write/file_write.cpp#L22-L30).
+LibRaw **0.22.3** applies every `sizes.flip` in `dcraw_make_mem_image` through
+[`copy_mem_image`](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/postprocessing/mem_image.cpp#L222-L230)
+and [`flip_index`](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/write/file_write.cpp#L22-L30).
 Happy Photon never sets `user_flip`. The managed facts bridge converts native flip
 codes to EXIF once for dimensions and metadata, using the
-[`tiff.cpp` table](https://github.com/LibRaw/LibRaw/blob/0.22.2/src/metadata/tiff.cpp#L620-L621).
+[`tiff.cpp` table](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/metadata/tiff.cpp#L620-L621).
 Native codes are not EXIF values. `RawBaseLoader.ResolveOrientation` always reports
 already applied, loader identity, and the EXIF frame orientation.
 

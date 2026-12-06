@@ -286,7 +286,7 @@ def main() -> None:
     threading = json.loads(args.thread_comparison.read_text(encoding="utf-8"))
     options = json.loads(args.build_options.read_text(encoding="utf-8"))
     require(probe["bridge_abi"] == 4, "bridge ABI is not 4")
-    require(probe["libraw_version"] == 0x001602, "LibRaw version is not 0.22.2")
+    require(probe["libraw_version"] == 0x001603, "LibRaw version is not 0.22.3")
     require(probe["capabilities"] & JPEG_CAPABILITY, "JPEG capability bit is absent")
     require(probe["capabilities"] & ZLIB_CAPABILITY, "zlib capability bit is absent")
     require(probe["thread_safe"] is thread_safe, "threading variant does not match RID")

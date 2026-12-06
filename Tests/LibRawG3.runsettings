@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opt-in G3 runsettings: lifts HappyPhoton.runsettings' 8-processor cap and leaves OMP_NUM_THREADS unset. -->
+<RunSettings>
+  <RunConfiguration>
+    <TestCaseFilter>Category!=Quarantined</TestCaseFilter>
+  </RunConfiguration>
+</RunSettings>

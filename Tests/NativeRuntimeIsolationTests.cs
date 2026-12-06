@@ -70,7 +70,7 @@ public sealed class NativeRuntimeIsolationTests
         if (mode == "package")
         {
             var runtime = LibRawContext.Runtime;
-            Assert.Equal(0x001602u, runtime.LibRawVersionNumber);
+            Assert.Equal(0x001603u, runtime.LibRawVersionNumber);
             Assert.NotEqual(0u, runtime.Capabilities & LibRawCapabilities.Jpeg);
             Assert.NotEqual(0u, runtime.Capabilities & LibRawCapabilities.Zlib);
             Assert.Equal(
@@ -197,11 +197,11 @@ public sealed class NativeRuntimeIsolationTests
         SHA256.HashData(File.ReadAllBytes(path)));
     private static (string Bridge, string Companion) ExpectedHashes() =>
         OperatingSystem.IsWindows()
-            ? ("0D2B21E9972BB712BB8CCB96C9597E5F91BE1FEFBF865C58CCC40907D45DE4D9",
-               "FF0B8B51E89B13439DB544C45BCA7EAFCAD18AA0EEBF62F3AE9AC5AF5D3487B0")
+            ? ("6D0A20FDA75FFE2070646AC346A3FEDBDB8CBE3BC4F5F785F9776758E49A7575",
+               "C06144E5E3E33AAC6FECF027A07297C816E6D6339A3BA70741EA26607DE50C23")
             : OperatingSystem.IsMacOS()
                 ? ("DF818F7B5D63595ABD7EA8ACC68211FA2B751AB36E8677CA8245F2AE02D3C414",
-                   "7C7551653A0C4F0FCBE0934106CBE0A42599BF7BC615305027DF4F4CF802701E")
+                   "7968849369FA159D146FBD7A89CDBCAC01C49F311FF2345C8D43453E0EE0CDAB")
                 : ("E9E7A25B9E07C6A3368C815C4108B0F12131EDC8CD84F142CD86DBC928AF0AD8",
-                   "C36261B02F438DF9C918597F508D654F9F218CD72E3F7A954912C9702EDFE86D");
+                   "A8D0E39B8EF55CA4B063A903E3DEA885953AD92BB96BC05613D25B8B9D03AB66");
 }

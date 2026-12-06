@@ -122,10 +122,10 @@ def main() -> None:
     parser.add_argument("--artifact-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    require_version = re.fullmatch(r"0\.22\.2\.(0|[1-9][0-9]*)", args.package_version)
+    require_version = re.fullmatch(r"0\.22\.3\.(0|[1-9][0-9]*)", args.package_version)
     if not require_version:
-        raise RuntimeError("package version must be 0.22.2.0 or a unique 0.22.2.N revision")
-    developer_build = args.package_version == "0.22.2.0"
+        raise RuntimeError("package version must be 0.22.3.0 or a unique 0.22.3.N revision")
+    developer_build = args.package_version == "0.22.3.0"
     artifact = args.artifact_dir.resolve()
     installed = args.installed_dir.resolve()
     validation = json.loads((artifact / "validation/validation-report.json").read_text())

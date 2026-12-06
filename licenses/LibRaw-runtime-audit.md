@@ -3,13 +3,13 @@
 ## Current release — redistribution basis and sources
 
 This section always describes the CURRENT shipped release:
-**`HappyPhoton.LibRaw.Native` 0.22.2.12 (LibRaw 0.22.2)**. Component versions
+**`HappyPhoton.LibRaw.Native` 0.22.3.13 (LibRaw 0.22.3)**. Component versions
 come from the package's committed `…provenance.json`, and the notice texts in
 `licenses/` are verbatim copies of the notices produced by that build.
 
 - LibRaw is redistributed under LGPL-2.1-only. The release carries the LGPL
   text and LibRaw copyright/acknowledgements. Corresponding unmodified source:
-  <https://github.com/LibRaw/LibRaw/tree/0.22.2>.
+  <https://github.com/LibRaw/LibRaw/tree/0.22.3>.
 - libjpeg-turbo **3.2.0** uses its IJG and modified 3-clause BSD license
   combination — note that 3.x carries TWO compatible BSD-style licenses,
   not the three described for the 2.1.x line. Notice:
@@ -768,3 +768,38 @@ It is now required for all image decoding, including JPEG, because ImageMagick
 also links it. Missing libgomp prevents both decoders from loading. Native Linux
 limits and platform pixel hashes require CI qualification; Windows native-limit
 checks do not establish Linux behavior.
+
+## 2026-12-05 — LibRaw 0.22.3 (0.22.3.13)
+
+`HappyPhoton.LibRaw.Native` 0.22.3.13 updates the bundled LibRaw runtime to the
+official `LibRaw-0.22.3.tar.gz` release archive across `win-x64`, `linux-x64`,
+and `osx-arm64`.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `LibRaw-0.22.3.tar.gz` | 1,689,119 | `789F3C33466210A1A0907F747A97C715D21BBF4AF712F257FCBBD90111B227E4` |
+| `HappyPhoton.LibRaw.Native.0.22.3.13.nupkg` | 2,616,857 | `69EC5B84270FAB3F82365EC85E37B18C627AB167B1C5C909B7891F5F4D8038DC` |
+
+Archive SHA-512 (pinned in `native/libraw/ports/libraw/portfile.cmake` and
+`packages/native/HappyPhoton.LibRaw.Native.0.22.3.13.provenance.json`):
+
+```
+69d463ffc896b7226807a9e926308dba1c0579e4e9bc759ceabba39eb5bdfe98091a4a7402b992b754fdc7a232bdfc2d4b1bae863fe7a689da8d019e5ae2e4f0
+```
+
+- **Contract:** bridge ABI 4, LibRaw `0x001603`, capability mask `0x000000C0`;
+  all three RIDs passed build validation and CTest (4/4, including the
+  hardening-defaults native test); ASan/UBSan native tests ran on `linux-x64`.
+- **Symbol contract vs `0.22.2.12`:** exports are identical on all RIDs;
+  `linux-x64` and `osx-arm64` imports are identical; `win-x64` gains
+  `kernel32!IsProcessorFeaturePresent` in all five DLLs (toolchain) and
+  `raw_r.dll` gains `_dclass`/`_fdclass` (0.22.3 `isnan`/`isinf` checks).
+- **Hardening defaults:** native tests pin wavelet-denoise `threshold` at `0`,
+  chromatic-aberration `aber` scaling at `1.0`, and
+  `LIBRAW_RAWOPTIONS_PENTAX_PS_ALLFRAMES` off, keeping CVE-2026-135176 and
+  CVE-2026-135177 unreachable.
+- **Open on 0.22.3:** CVE-2026-135167 (Sony YCbCr; not a regression).
+
+The superseded `0.22.2.12` package and provenance file are removed from
+`packages/native/` (their entries above remain the historical record) and
+`0.22.3.13` is committed with its provenance file.

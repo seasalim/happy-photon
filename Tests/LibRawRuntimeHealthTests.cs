@@ -81,7 +81,7 @@ public sealed class LibRawRuntimeHealthTests
     private static LibRawRuntimeObservations Healthy() => new(
         LibRawOutputConfiguration.Version,
         LibRawRuntimeHealthEvaluator.SupportedLibRawVersion,
-        "0.22.2-Release",
+        "0.22.3-Release",
         LibRawCapabilities.Jpeg | LibRawCapabilities.Zlib);
 
     private static LibRawRuntimeHealth Reject(LibRawRuntimeObservations observed)

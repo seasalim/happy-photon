@@ -76,7 +76,7 @@ function Write-BuildOptions {
         [bool] $Reentrant, [bool] $Lcms, [bool] $OpenMp, [string] $PackageVersion)
     $options = [ordered]@{
         rid = $Rid
-        candidate = $PackageVersion -ne "0.22.2.0"
+        candidate = $PackageVersion -ne "0.22.3.0"
         configuration = "Release"
         triplet = $Triplet
         reentrant = $Reentrant
@@ -87,8 +87,8 @@ function Write-BuildOptions {
         zlib = if ($Rid -eq "osx-arm64") { "macOS SDK" } else { "vcpkg dynamic" }
         jpeg_linkage = if ($Rid -eq "osx-arm64") { "static" } else { "dynamic" }
         libraw_source = [ordered]@{
-            url = "https://www.libraw.org/data/LibRaw-0.22.2.tar.gz"
-            sha512 = "9333bc667c8e68a3572c336d3e2ecda82c5987e7feecb6ceb4e1df7dc7291747ffe66f6d3e01b121946ba4e2b1be95295c030d2754a5ae1cd638cffc8213141a"
+            url = "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz"
+            sha512 = "69d463ffc896b7226807a9e926308dba1c0579e4e9bc759ceabba39eb5bdfe98091a4a7402b992b754fdc7a232bdfc2d4b1bae863fe7a689da8d019e5ae2e4f0"
         }
         libraw_cmake_revision = "eb98e4325aef2ce85d2eb031c2ff18640ca616d3"
         vcpkg_revision = $script:VcpkgRevision
@@ -147,8 +147,8 @@ function Invoke-LibRawNativeBuild {
         [switch] $Sanitizers)
 
     $vcpkg = Assert-VcpkgCheckout $VcpkgRoot
-    if ($PackageVersion -notmatch '^0\.22\.2\.(0|[1-9][0-9]*)$') {
-        throw "PackageVersion must be 0.22.2.0 for developer output or a unique 0.22.2.N candidate."
+    if ($PackageVersion -notmatch '^0\.22\.3\.(0|[1-9][0-9]*)$') {
+        throw "PackageVersion must be 0.22.3.0 for developer output or a unique 0.22.3.N candidate."
     }
     $python = Get-PythonCommand
     $output = Resolve-RepoPath $OutputRoot

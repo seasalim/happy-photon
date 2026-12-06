@@ -38,6 +38,9 @@ These references are to that archive, whose line numbers differ from GitHub's ta
   filters. The half-size path therefore does not run Markesteijn to restore a
   common sampling position.
 
+LibRaw 0.22.3 selects the X-Trans all-green half-size phase from the CFA layout in
+`src/demosaic/misc_demosaic.cpp`, so this analysis describes the 0.22.2 decoder.
+
 The pinned X30 CFA in `native/libraw/oracle/facts/fujifilm-x30.raf.json` has green
 samples from both rows in seven of its nine half-size blocks. Tracking sample
 positions through the assignments gives the following green-channel centroids,

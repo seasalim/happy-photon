@@ -242,7 +242,7 @@ int main(int argc, char **argv) {
     Error error;
     auto runtime = output<hplr_runtime_info>();
     CHECK(hplr_runtime(&runtime, &error.value) == HPLR_OK);
-    CHECK(runtime.libraw_version_number == 0x001602);
+    CHECK(runtime.libraw_version_number == 0x001603);
     CHECK((runtime.capabilities & jpeg_capability) != 0);
     CHECK((runtime.capabilities & zlib_capability) != 0);
     CHECK(runtime.thread_safe_variant == HPLR_EXPECT_REENTRANT);

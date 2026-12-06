@@ -1,7 +1,7 @@
 vcpkg_download_distfile(LIBRAW_ARCHIVE
-    URLS "https://www.libraw.org/data/LibRaw-0.22.2.tar.gz"
-    FILENAME "LibRaw-0.22.2.tar.gz"
-    SHA512 9333bc667c8e68a3572c336d3e2ecda82c5987e7feecb6ceb4e1df7dc7291747ffe66f6d3e01b121946ba4e2b1be95295c030d2754a5ae1cd638cffc8213141a
+    URLS "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz"
+    FILENAME "LibRaw-0.22.3.tar.gz"
+    SHA512 69d463ffc896b7226807a9e926308dba1c0579e4e9bc759ceabba39eb5bdfe98091a4a7402b992b754fdc7a232bdfc2d4b1bae863fe7a689da8d019e5ae2e4f0
 )
 vcpkg_extract_source_archive(SOURCE_PATH ARCHIVE "${LIBRAW_ARCHIVE}")
 

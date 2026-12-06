@@ -74,9 +74,9 @@ The RID entry points live one directory above this one. Each requires the
 pinned vcpkg checkout and a workflow-allocated package version:
 
 ```powershell
-./native/libraw/build-win-x64.ps1 -VcpkgRoot /path/to/vcpkg -PackageVersion 0.22.2.123
-./native/libraw/build-linux-x64.ps1 -VcpkgRoot /path/to/vcpkg -PackageVersion 0.22.2.123
-./native/libraw/build-osx-arm64.ps1 -VcpkgRoot /path/to/vcpkg -PackageVersion 0.22.2.123
+./native/libraw/build-win-x64.ps1 -VcpkgRoot /path/to/vcpkg -PackageVersion 0.22.3.123
+./native/libraw/build-linux-x64.ps1 -VcpkgRoot /path/to/vcpkg -PackageVersion 0.22.3.123
+./native/libraw/build-osx-arm64.ps1 -VcpkgRoot /path/to/vcpkg -PackageVersion 0.22.3.123
 ```
 
 The scripts reject any vcpkg revision other than
@@ -84,7 +84,7 @@ The scripts reject any vcpkg revision other than
 `runtime/` dependency closure, CTest and validation logs, build options,
 licenses, hashes, and `provenance.json`. Linux sanitizer validation uses the
 same Linux entry point with `-Sanitizers`; it runs CTest and does not produce a
-distributable runtime. Revision `0.22.2.0` is reserved for explicitly
+distributable runtime. Revision `0.22.3.0` is reserved for explicitly
 non-candidate developer builds; workflow candidates must use a positive,
 never-reused `github.run_number` revision.
 
