@@ -23,11 +23,15 @@ typedef struct hplr_test_params {
     int32_t user_flip;
     int32_t use_fuji_rotate;
     int32_t use_p1_correction;
+    float threshold;
+    double aber[4];
+    uint32_t raw_processing_options;
 } hplr_test_params;
 
 #define HPLR_TEST_PRE_MULTIPLIERS UINT32_C(1)
 #define HPLR_TEST_CAMERA_FROM_XYZ UINT32_C(2)
 #define HPLR_TEST_LINEAR_MAX UINT32_C(4)
+#define HPLR_TEST_RAWOPTION_PENTAX_PS_ALLFRAMES UINT32_C(1)
 
 HPLR_API void HPLR_CALL hplr_test_fail_next_image_allocation(void);
 HPLR_API int32_t HPLR_CALL hplr_test_get_params(hplr_handle handle,

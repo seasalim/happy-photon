@@ -90,7 +90,7 @@ void runtime_and_unicode(const std::filesystem::path &fixture) {
     Error error;
     auto runtime = output<hplr_runtime_info>();
     CHECK(hplr_runtime(&runtime, &error.value) == HPLR_OK);
-    CHECK(runtime.libraw_version_number == 0x001602);
+    CHECK(runtime.libraw_version_number == 0x001603);
     CHECK(runtime.version_string_length > 0);
     CHECK(runtime.thread_safe_variant == HPLR_EXPECT_REENTRANT);
 
@@ -372,6 +372,43 @@ void configuration_and_failures(const std::filesystem::path &fixture) {
     }
 }
 
+void check_safe_defaults(const hplr_test_params &params) {
+    CHECK(params.threshold == 0.0f);
+
+    for (const double scale : params.aber) {
+        CHECK(scale == 1.0);
+    }
+
+    CHECK((params.raw_processing_options &
+           HPLR_TEST_RAWOPTION_PENTAX_PS_ALLFRAMES) == 0u);
+}
+
+void hardening_defaults(const std::filesystem::path &fixture) {
+    for (const auto config : {linear(false), linear(true), srgb8()}) {
+        Error error;
+        const auto handle = open(fixture);
+
+        hplr_test_params opened{};
+        CHECK(hplr_test_get_params(handle, &opened, &error.value) == HPLR_OK);
+        check_safe_defaults(opened);
+
+        CHECK(hplr_unpack(handle, &error.value) == HPLR_OK);
+        CHECK(hplr_configure_output(handle, &config, &error.value) == HPLR_OK);
+
+        hplr_test_params configured{};
+        CHECK(hplr_test_get_params(handle, &configured, &error.value) == HPLR_OK);
+        check_safe_defaults(configured);
+
+        CHECK(hplr_process(handle, &error.value) == HPLR_OK);
+
+        hplr_test_params processed{};
+        CHECK(hplr_test_get_params(handle, &processed, &error.value) == HPLR_OK);
+        check_safe_defaults(processed);
+
+        CHECK(hplr_close(handle, &error.value) == HPLR_OK);
+    }
+}
+
 void concurrent_rejection(const std::filesystem::path &fixture) {
     Error worker_error;
     Error caller_error;
@@ -434,6 +471,7 @@ int main(int argc, char **argv) {
     optional_camera_facts(fixture);
     configuration_and_failures(fixture);
     abi_v3_configuration(fixture);
+    hardening_defaults(fixture);
     concurrent_rejection(fixture);
     unsupported_mosaic(fixture);
     variant_serialization(fixture);

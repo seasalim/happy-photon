@@ -18,5 +18,5 @@ Sdcb runtime package named in the runtime audit, verifies its package SHA-256
 before extraction, and stages it outside every NuGet project graph.
 
 `oracle/ports` deliberately pins the LibRaw 0.21.x port for this extractor and
-diverges from `native/libraw/ports` (the 0.22.2 production port); the two
+diverges from `native/libraw/ports` (the 0.22.3 production port); the two
 overlays are not duplicates.

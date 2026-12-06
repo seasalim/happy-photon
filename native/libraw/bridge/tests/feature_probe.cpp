@@ -158,7 +158,7 @@ void print_camera_facts(const CameraFacts &facts) {
 
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
-    if (LibRaw::versionNumber() != 0x001602) return 3;
+    if (LibRaw::versionNumber() != 0x001603) return 3;
     const auto capabilities = LibRaw::capabilities();
     if ((capabilities & jpeg_capability) == 0 ||
         (capabilities & zlib_capability) == 0) return 4;

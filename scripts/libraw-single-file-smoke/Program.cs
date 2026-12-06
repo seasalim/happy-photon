@@ -35,9 +35,9 @@ try
 {
     var runtime = LibRawContext.Runtime;
 
-    if (runtime.LibRawVersionNumber != 0x001602)
+    if (runtime.LibRawVersionNumber != 0x001603)
     {
-        return Fail($"Expected LibRaw 0.22.2, observed {runtime.LibRawVersion}.");
+        return Fail($"Expected LibRaw 0.22.3, observed {runtime.LibRawVersion}.");
     }
 
     using var context = LibRawContext.Open(fixture);

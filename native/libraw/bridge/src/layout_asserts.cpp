@@ -7,7 +7,7 @@
 
 static_assert(LIBRAW_MAJOR_VERSION == 0);
 static_assert(LIBRAW_MINOR_VERSION == 22);
-static_assert(LIBRAW_PATCH_VERSION == 2);
+static_assert(LIBRAW_PATCH_VERSION == 3);
 static_assert(LIBRAW_CBLACK_SIZE == HPLR_CBLACK_COUNT);
 
 #define HPLR_FIELD(type, field, bytes) \

@@ -202,6 +202,9 @@ extern "C" int32_t HPLR_CALL hplr_runtime(hplr_runtime_info *out_info,
 #if defined(HPLR_TESTING)
 #include "../tests/test_hooks.h"
 
+static_assert(HPLR_TEST_RAWOPTION_PENTAX_PS_ALLFRAMES ==
+              static_cast<uint32_t>(LIBRAW_RAWOPTIONS_PENTAX_PS_ALLFRAMES));
+
 extern "C" void HPLR_CALL hplr_test_fail_next_image_allocation(void) {
     hplr::fail_next_allocation.store(true);
 }
@@ -212,10 +215,13 @@ extern "C" int32_t HPLR_CALL hplr_test_get_params(hplr_handle handle,
         if (!out_value)
             return hplr::fail(error, HPLR_E_ARGUMENT, HPLR_ERROR_PROGRAMMING, 0,
                               "test params output is null");
+
         std::unique_ptr<hplr::Operation> operation;
         auto status = hplr::begin(handle, operation, error);
         if (status != HPLR_OK) return status;
+
         const auto &params = operation->get().raw.imgdata.params;
+        const auto &rawparams = operation->get().raw.imgdata.rawparams;
         std::copy(std::begin(params.gamm), std::end(params.gamm),
                   std::begin(out_value->gamma));
         std::copy(std::begin(params.user_mul), std::end(params.user_mul),
@@ -236,6 +242,11 @@ extern "C" int32_t HPLR_CALL hplr_test_get_params(hplr_handle handle,
         out_value->user_flip = params.user_flip;
         out_value->use_fuji_rotate = params.use_fuji_rotate;
         out_value->use_p1_correction = params.use_p1_correction;
+        out_value->threshold = params.threshold;
+        std::copy(std::begin(params.aber), std::end(params.aber),
+                  std::begin(out_value->aber));
+        out_value->raw_processing_options = static_cast<uint32_t>(rawparams.options);
+
         return static_cast<int32_t>(HPLR_OK);
     });
 }
