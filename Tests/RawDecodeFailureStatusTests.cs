@@ -165,7 +165,7 @@ public sealed class RawDecodeFailureStatusTests : IDisposable
         LibRawRuntimeHealthEvaluator.Evaluate(new(
             LibRawOutputConfiguration.Version,
             LibRawRuntimeHealthEvaluator.SupportedLibRawVersion,
-            "0.22.2-Release",
+            "0.22.3-Release",
             LibRawCapabilities.Jpeg | LibRawCapabilities.Zlib));
 
     private static LibRawRuntimeHealth RejectedHealth() =>

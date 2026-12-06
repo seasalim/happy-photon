@@ -92,13 +92,13 @@ public sealed class RenderDeterminismTests
     [Fact]
     public void SettingsHash_MatchesPinnedCanonicalValue()
     {
-        // Base v23 deliberately re-keys both canonical and compatibility hashes.
+        // Base v24 deliberately re-keys both canonical and compatibility hashes.
         const string previousExpected =
-            "247602dcf944dea2ce2ceaca449eb78929fc04f072ebea1c449881ee6594d5a8";
+            "0fd8cf6d6a57d48959a6f6911121f348ed2c256617c82ee3e4ea4c245eba0a38";
         // Settings v4 and render v14 deliberately re-key canonical hashes for Locals;
         // render v15 re-keys them again for curve tangents measured in x.
         const string expected =
-            "048b57a2a8673d5507e9afbb61877d35d00095d7ad0f9e339cc013b54a9148cd";
+            "37d4e41b97722c60a8bec19902dd7ea6482ebafc465a2fd34ddc097cfbf65f42";
         var settings = CreateSettings();
         var canonical = EditSettingsJson.Serialize(settings);
         var actual = RenderSettingsHash.Compute(settings);

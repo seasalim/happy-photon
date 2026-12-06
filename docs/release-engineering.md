@@ -186,11 +186,11 @@ gh workflow run build-libraw.yml --ref <build branch>
 ```
 
 The checkout and provenance retain the exact feature-branch commit. Candidate
-version `0.22.2.N` takes `N` from the immutable `github.run_number`, so every
+version `0.22.3.N` takes `N` from the immutable `github.run_number`, so every
 dispatch consumes its revision whether it succeeds or fails. Attempts other
 than 1 are rejected; use a fresh dispatch instead of rerunning. Preflight also
 rejects an existing committed package or candidate artifact with that version.
-Version `0.22.2.0` is reserved for developer-local builds and is never a
+Version `0.22.3.0` is reserved for developer-local builds and is never a
 distributable candidate.
 
 The run uploads the isolated `baseline-0211-{rid}` logs and, after successful

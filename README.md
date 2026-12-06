@@ -76,7 +76,7 @@ and gesture also has a visible control, so nothing hides behind a key you have t
 Standard formats include JPEG, PNG, BMP, GIF, TIFF, and WebP. RAW support
 is verified for CR2/CR3, NEF, ARW, DNG, RAF, and RW2. NRW, ORF, and PEF
 open through the same decoder but are not part of the verified set. RAW
-decoding uses the bundled, audited [LibRaw 0.22.2](https://www.libraw.org/news/libraw-0-22-2-release)
+decoding uses the bundled, audited [LibRaw 0.22.3](https://www.libraw.org/news/libraw-0-22-3-release)
 generation, so a listed extension does not guarantee support
 for every camera model or compression variant—especially newer bodies. The
 in-app workflow provides global adjustments, linear, radial, and brush masks, and spot removal. Lens corrections apply to

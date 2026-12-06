@@ -16,7 +16,7 @@ pinned by the committed package lock files.
 | Microsoft.Data.Sqlite | 10.0.15 | MIT |
 | Microsoft.NET.ILLink.Tasks | 10.0.15 | MIT |
 | SQLitePCLRaw.bundle_e_sqlite3 | 3.0.5 | Apache-2.0 |
-| HappyPhoton.LibRaw.Native | 0.22.2.12 | GPL-3.0-or-later; bundled components retain their own terms |
+| HappyPhoton.LibRaw.Native | 0.22.3.13 | GPL-3.0-or-later; bundled components retain their own terms |
 
 The canonical Apache-2.0 text is distributed in
 [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt). MIT notices are retained
@@ -59,8 +59,8 @@ binary release archives must include that file.
 
 ## Happy Photon LibRaw native package
 
-`HappyPhoton.LibRaw.Native` 0.22.2.12 supplies the Happy Photon bridge and
-LibRaw 0.22.2 runtimes selected by NuGet for Windows x64, Linux x64, and Apple
+`HappyPhoton.LibRaw.Native` 0.22.3.13 supplies the Happy Photon bridge and
+LibRaw 0.22.3 runtimes selected by NuGet for Windows x64, Linux x64, and Apple
 Silicon macOS. The package was built from the audited sources and provenance
 recorded in [`licenses/LibRaw-runtime-audit.md`](licenses/LibRaw-runtime-audit.md).
 
@@ -71,7 +71,7 @@ acknowledgement terms are in
 [`licenses/LibRaw-COPYRIGHT.txt`](licenses/LibRaw-COPYRIGHT.txt).
 
 The corresponding unmodified LibRaw source is available from the
-[LibRaw 0.22.2 source tag](https://github.com/LibRaw/LibRaw/tree/0.22.2).
+[LibRaw 0.22.3 source tag](https://github.com/LibRaw/LibRaw/tree/0.22.3).
 Every binary release must retain a durable corresponding-source path or
 written offer appropriate to the selected LGPL terms.
 

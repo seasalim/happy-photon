@@ -33,8 +33,11 @@ public sealed class ModernCameraCompatibilityTests
             repositoryRoot, "Tests", "compatibility-fixtures.json"));
         ValidateMode(mode, manifest);
         var selected = SelectFixtures(mode, manifest);
-        var cacheDirectory = Path.Combine(
-            repositoryRoot, "artifacts", "compatibility-fixtures");
+        var configuredFixtures = Environment.GetEnvironmentVariable(
+            "HAPPY_PHOTON_COMPAT_FIXTURES_DIR");
+        var cacheDirectory = !string.IsNullOrWhiteSpace(configuredFixtures)
+            ? Path.GetFullPath(configuredFixtures)
+            : Path.Combine(repositoryRoot, "artifacts", "compatibility-fixtures");
         var resultsDirectory = Path.Combine(
             repositoryRoot, "artifacts", "compatibility-results");
         var observations = new List<CompatibilityObservation>();

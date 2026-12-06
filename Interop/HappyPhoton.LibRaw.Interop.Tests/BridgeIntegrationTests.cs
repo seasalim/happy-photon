@@ -34,7 +34,7 @@ public sealed class BridgeIntegrationTests
 
         var runtime = LibRawContext.Runtime;
         Assert.Equal(4u, runtime.BridgeAbiVersion);
-        Assert.Equal(0x001602u, runtime.LibRawVersionNumber);
+        Assert.Equal(0x001603u, runtime.LibRawVersionNumber);
         AssertPathAndHash(bridgeName, staging.Path, bridgeHash);
         AssertPathAndHash(librawName, staging.Path, librawHash);
 

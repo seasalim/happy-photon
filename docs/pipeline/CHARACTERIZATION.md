@@ -48,7 +48,7 @@ All of the following run upstream of `convert_to_rgb` and are therefore
   uncharacterized passthrough. Otherwise, when `cam_mul` is missing/invalid,
   LibRaw falls back to auto-WB from image statistics (lines 123-160) — a
   pre-existing, image-dependent carve-out to the pipeline's no-auto invariant.
-  LibRaw 0.22.2 offers a deterministic daylight fallback
+  LibRaw 0.22.3 offers a deterministic daylight fallback
   (`LIBRAW_RAWOPTIONS_CAMERAWB_FALLBACK_TO_DAYLIGHT`, line 126) that the
   bridge does not currently expose; adopting it is a possible future pin.
 - **Normalization** (lines 199-212): `maximum -= black`, then

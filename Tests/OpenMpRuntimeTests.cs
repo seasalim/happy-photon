@@ -125,7 +125,7 @@ public sealed class OpenMpRuntimeTests
     private static void LoadMagick() { using var image = new MagickImage(MagickColors.Gray, 2, 2); }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void LoadLibRaw() => Assert.Equal(0x001602u, LibRawContext.Runtime.LibRawVersionNumber);
+    private static void LoadLibRaw() => Assert.Equal(0x001603u, LibRawContext.Runtime.LibRawVersionNumber);
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate int GetMaxThreads();
