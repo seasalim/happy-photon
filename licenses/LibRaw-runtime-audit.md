@@ -787,8 +787,9 @@ Archive SHA-512 (pinned in `native/libraw/ports/libraw/portfile.cmake` and
 69d463ffc896b7226807a9e926308dba1c0579e4e9bc759ceabba39eb5bdfe98091a4a7402b992b754fdc7a232bdfc2d4b1bae863fe7a689da8d019e5ae2e4f0
 ```
 
-- **Contract:** bridge ABI 4, LibRaw `0x001603`, capability mask `0x000000C0`,
-  all three RIDs validated with sanitizers.
+- **Contract:** bridge ABI 4, LibRaw `0x001603`, capability mask `0x000000C0`;
+  all three RIDs passed build validation and CTest (4/4, including the
+  hardening-defaults native test); ASan/UBSan native tests ran on `linux-x64`.
 - **Symbol contract vs `0.22.2.12`:** exports are identical on all RIDs;
   `linux-x64` and `osx-arm64` imports are identical; `win-x64` gains
   `kernel32!IsProcessorFeaturePresent` in all five DLLs (toolchain) and

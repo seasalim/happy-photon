@@ -15,8 +15,8 @@ public sealed class BaseImageVersionCacheInvalidationTests
         using var fx = new CatalogVmFixture("base-version-cache");
         var rawPath = fx.Path("canon-eos-350d.cr2");
         File.Copy(GoldenTestPaths.Asset("canon-eos-350d.cr2"), rawPath);
-        var sourceWriteTime = DateTime.UtcNow.AddMinutes(-2);
-        File.SetLastWriteTimeUtc(rawPath, sourceWriteTime);
+        File.SetLastWriteTimeUtc(rawPath, DateTime.UtcNow.AddMinutes(-2));
+        var sourceWriteTime = File.GetLastWriteTimeUtc(rawPath);
 
         using var catalog = await fx.CreateCatalogAsync("catalog");
         var image = new ImageFile(rawPath)
@@ -37,6 +37,23 @@ public sealed class BaseImageVersionCacheInvalidationTests
             image,
             previousHash,
             sourceWriteTime);
+
+        await using (var seedPreviewReader = new PreviewCacheService(catalog))
+        {
+            Assert.True(PreviewCacheMetadata.TryRead(
+                seedPreviewReader.GetMetadataPath(image),
+                out var seededPreviewMetadata));
+            Assert.Equal(previousHash, seededPreviewMetadata.SettingsHash);
+        }
+
+        await using (var seedThumbnailReader = new RenderedThumbnailCacheService(catalog))
+        {
+            using var seededThumbnail = seedThumbnailReader.LoadMatching(
+                image,
+                previousHash);
+            Assert.NotNull(seededThumbnail);
+            Assert.True(IsRed(seededThumbnail));
+        }
 
         var loader = new CountingBlueRawLoader();
         var vm = fx.CreateQuietViewModel(

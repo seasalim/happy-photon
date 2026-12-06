@@ -53,6 +53,7 @@ public sealed class LibRawBaselineTests
             try
             {
                 GoldenTestPaths.RequireReadableFixture(job.Path);
+                job.FixtureEntry.VerifyFile(job.Path);
                 var entry = DecodeAndWrite(job, root, skipPng);
                 outputs.Add(entry);
             }
@@ -142,25 +143,25 @@ public sealed class LibRawBaselineTests
             switch (mode)
             {
                 case "g1a":
-                    if (!isXTrans) jobs.Add(new DecodeJob(fixture.Slug!, path, "full", HalfSize: false));
+                    if (!isXTrans) jobs.Add(new DecodeJob(fixture, path, "full", HalfSize: false));
                     break;
 
                 case "g1b":
                     if (isXTrans)
                     {
-                        jobs.Add(new DecodeJob(fixture.Slug!, path, "full", HalfSize: false));
-                        jobs.Add(new DecodeJob(fixture.Slug!, path, "half", HalfSize: true));
+                        jobs.Add(new DecodeJob(fixture, path, "full", HalfSize: false));
+                        jobs.Add(new DecodeJob(fixture, path, "half", HalfSize: true));
                     }
 
                     break;
 
                 case "g3":
-                    jobs.Add(new DecodeJob(fixture.Slug!, path, "full", HalfSize: false));
+                    jobs.Add(new DecodeJob(fixture, path, "full", HalfSize: false));
                     break;
 
                 case "all":
-                    jobs.Add(new DecodeJob(fixture.Slug!, path, "full", HalfSize: false));
-                    if (isXTrans) jobs.Add(new DecodeJob(fixture.Slug!, path, "half", HalfSize: true));
+                    jobs.Add(new DecodeJob(fixture, path, "full", HalfSize: false));
+                    if (isXTrans) jobs.Add(new DecodeJob(fixture, path, "half", HalfSize: true));
                     break;
             }
         }
@@ -270,7 +271,14 @@ public sealed class LibRawBaselineTests
         throw new InvalidDataException($"Unsupported processed channel count: {channels}.");
     }
 
-    private sealed record DecodeJob(string Fixture, string Path, string Mode, bool HalfSize);
+    private sealed record DecodeJob(
+        CompatibilityFixture FixtureEntry,
+        string Path,
+        string Mode,
+        bool HalfSize)
+    {
+        public string Fixture => FixtureEntry.Slug!;
+    }
 
     private sealed record OutputEntry(
         string File,

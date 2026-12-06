@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Text.Json;
 using HappyPhoton.LibRaw.Interop;
 using HappyPhoton.Services;
@@ -85,14 +84,16 @@ public sealed class ModernCameraCompatibilityTests
 
             try
             {
-                VerifyFixtureFile(fixture, path);
+                GoldenTestPaths.RequireReadableFixture(path);
+                fixture.VerifyFile(path);
                 var observation = await CompatibilityFixtureRunner.RunAsync(
                     fixture,
                     path,
                     resultsDirectory,
                     saveReviewImage: mode == CompatibilityMode.Discovery,
                     CancellationToken.None);
-                VerifyFixtureFile(fixture, path);
+                GoldenTestPaths.RequireReadableFixture(path);
+                fixture.VerifyFile(path);
                 observations.Add(observation);
                 var differences = fixture.Expected == null
                     ? []
@@ -196,25 +197,6 @@ public sealed class ModernCameraCompatibilityTests
             .Where(fixture => mode != CompatibilityMode.Local ||
                 fixture.ExpectationStatus == "reviewed")
             .ToArray();
-
-    private static void VerifyFixtureFile(
-        CompatibilityFixture fixture,
-        string path)
-    {
-        var length = new FileInfo(path).Length;
-        CompatibilityFixtureManifest.Require(
-            length == fixture.SizeBytes,
-            $"{fixture.Slug}: expected {fixture.SizeBytes} bytes, observed {length}.");
-        CompatibilityFixtureManifest.Require(
-            length <= CompatibilityFixtureManifest.MaximumFixtureBytes,
-            $"{fixture.Slug}: fixture exceeds the 30 MiB cap.");
-        using var stream = File.OpenRead(path);
-        var actual = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
-        CompatibilityFixtureManifest.Require(
-            actual == fixture.Sha256,
-            $"{fixture.Slug}: SHA-256 mismatch; expected {fixture.Sha256}, " +
-            $"observed {actual}. The cached file was not replaced.");
-    }
 
     private static List<string> Compare(
         CompatibilityFixture fixture,

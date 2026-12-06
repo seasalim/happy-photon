@@ -10,12 +10,12 @@ and "Preview/full registration". The earlier blocker evidence is retained below.
 
 ## Decoder evidence
 
-The decoder source is the [LibRaw 0.22.3 release archive](https://www.libraw.org/data/LibRaw-0.22.3.tar.gz).
+The decoder source is the [LibRaw 0.22.2 release archive](https://www.libraw.org/data/LibRaw-0.22.2.tar.gz).
 Its SHA-512 was checked against the committed native package provenance and
 `native/libraw/ports/libraw/portfile.cmake`:
 
 ```
-69d463ffc896b7226807a9e926308dba1c0579e4e9bc759ceabba39eb5bdfe98091a4a7402b992b754fdc7a232bdfc2d4b1bae863fe7a689da8d019e5ae2e4f0
+9333bc667c8e68a3572c336d3e2ecda82c5987e7feecb6ceb4e1df7dc7291747ffe66f6d3e01b121946ba4e2b1be95295c030d2754a5ae1cd638cffc8213141a
 ```
 
 These references are to that archive, whose line numbers differ from GitHub's tag:
@@ -37,6 +37,9 @@ These references are to that archive, whose line numbers differ from GitHub's ta
   at line 204), without mixing X-Trans greens, then clear
   filters. The half-size path therefore does not run Markesteijn to restore a
   common sampling position.
+
+LibRaw 0.22.3 selects the X-Trans all-green half-size phase from the CFA layout in
+`src/demosaic/misc_demosaic.cpp`, so this analysis describes the 0.22.2 decoder.
 
 The pinned X30 CFA in `native/libraw/oracle/facts/fujifilm-x30.raf.json` has green
 samples from both rows in seven of its nine half-size blocks. Tracking sample

@@ -196,11 +196,11 @@ when the base orientation changes; only a user quarter turn remaps Locals as spe
 by the locals coordinate contract.
 
 LibRaw **0.22.3** applies every `sizes.flip` in `dcraw_make_mem_image` through
-[`copy_mem_image`](https://github.com/LibRaw/LibRaw/blob/0.22.2/src/postprocessing/mem_image.cpp#L222-L230)
-and [`flip_index`](https://github.com/LibRaw/LibRaw/blob/0.22.2/src/write/file_write.cpp#L22-L30).
+[`copy_mem_image`](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/postprocessing/mem_image.cpp#L222-L230)
+and [`flip_index`](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/write/file_write.cpp#L22-L30).
 Happy Photon never sets `user_flip`. The managed facts bridge converts native flip
 codes to EXIF once for dimensions and metadata, using the
-[`tiff.cpp` table](https://github.com/LibRaw/LibRaw/blob/0.22.2/src/metadata/tiff.cpp#L620-L621).
+[`tiff.cpp` table](https://github.com/LibRaw/LibRaw/blob/0.22.3/src/metadata/tiff.cpp#L620-L621).
 Native codes are not EXIF values. `RawBaseLoader.ResolveOrientation` always reports
 already applied, loader identity, and the EXIF frame orientation.
 

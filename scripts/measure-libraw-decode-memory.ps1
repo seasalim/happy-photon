@@ -24,12 +24,27 @@ if (-not $IsWindows) {
 }
 
 $fixture = [System.IO.Path]::GetFullPath($FixturePath)
+$publishDir = [System.IO.Path]::GetFullPath($PublishDirectory)
+$resultsFile = [System.IO.Path]::GetFullPath($ResultsPath)
+
+if ([string]::Equals($resultsFile, $fixture, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "ResultsPath '$resultsFile' must not resolve to FixturePath '$fixture'."
+}
+
+if (Test-Path -LiteralPath $resultsFile) {
+    throw "ResultsPath '$resultsFile' already exists; refusing to overwrite existing results."
+}
+
 if (-not (Test-Path -LiteralPath $fixture -PathType Leaf)) {
     throw "RAW fixture was not found at '$fixture'."
 }
 
-$publishDir = [System.IO.Path]::GetFullPath($PublishDirectory)
-$resultsFile = [System.IO.Path]::GetFullPath($ResultsPath)
+$hydrationMask = 0x1000 -bor 0x40000 -bor 0x400000
+$fixtureAttributes = [int][System.IO.File]::GetAttributes($fixture)
+if (($fixtureAttributes -band $hydrationMask) -ne 0) {
+    throw "RAW fixture '$fixture' is not available locally (cloud/offline attributes: 0x$($fixtureAttributes.ToString('X')))."
+}
+
 $resultsDir = Split-Path -Parent $resultsFile
 
 if (-not [string]::IsNullOrWhiteSpace($resultsDir) -and -not (Test-Path -LiteralPath $resultsDir)) {
@@ -69,7 +84,24 @@ for ($run = 1; $run -le $Runs; $run++) {
     $peaks.Add([long]$parsed.peakPrivateBytes)
 }
 
-[System.IO.File]::WriteAllLines($resultsFile, $lines, [System.Text.UTF8Encoding]::new($false))
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+$stream = [System.IO.FileStream]::new(
+    $resultsFile,
+    [System.IO.FileMode]::CreateNew,
+    [System.IO.FileAccess]::Write,
+    [System.IO.FileShare]::None)
+try {
+    $writer = [System.IO.StreamWriter]::new($stream, $utf8NoBom)
+    try {
+        foreach ($line in $lines) {
+            $writer.WriteLine($line)
+        }
+    } finally {
+        $writer.Dispose()
+    }
+} finally {
+    $stream.Dispose()
+}
 
 $sorted = @($peaks | Sort-Object)
 $mid = [int][Math]::Floor($sorted.Count / 2)
