@@ -1,12 +1,26 @@
 using System.Diagnostics;
+using System.Text.Json;
 using HappyPhoton.LibRaw.Interop;
 
-if (args.Length != 1)
+if (args.Length is < 1 or > 2)
 {
-    return Fail("Expected one RAW fixture path.");
+    return Fail("Expected one RAW fixture path and optional --measure-full-decode.");
+}
+
+var measureFullDecode = false;
+
+if (args.Length == 2)
+{
+    if (!string.Equals(args[1], "--measure-full-decode", StringComparison.Ordinal))
+    {
+        return Fail($"Unsupported argument '{args[1]}'.");
+    }
+
+    measureFullDecode = true;
 }
 
 var fixture = Path.GetFullPath(args[0]);
+
 if (!File.Exists(fixture))
 {
     return Fail($"RAW fixture was not found at '{fixture}'.");
@@ -20,6 +34,7 @@ if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
 try
 {
     var runtime = LibRawContext.Runtime;
+
     if (runtime.LibRawVersionNumber != 0x001602)
     {
         return Fail($"Expected LibRaw 0.22.2, observed {runtime.LibRawVersion}.");
@@ -30,20 +45,33 @@ try
     context.ConfigureOutput(LibRawOutputConfiguration.Linear(
         LibRawHighlightMode.Clip,
         LibRawFbddMode.Off,
-        halfSize: true));
+        halfSize: !measureFullDecode));
     context.Process();
     using var image = context.MakeProcessedImage();
     var description = image.Description;
+
     if (description.Width == 0 || description.Height == 0 ||
         description.BitsPerSample != 16 || description.Channels != 3)
     {
         return Fail("The published smoke decode returned an invalid image.");
     }
 
+    long peakPrivateBytes = 0;
+    long peakWorkingSetBytes = 0;
+
+    if (measureFullDecode)
+    {
+        using var process = Process.GetCurrentProcess();
+        process.Refresh();
+        peakPrivateBytes = process.PeakPagedMemorySize64;
+        peakWorkingSetBytes = process.PeakWorkingSet64;
+    }
+
     var bridge = FindLoadedModule(BridgeName());
     var companion = FindLoadedModule(CompanionName());
     var bridgeDirectory = Path.GetDirectoryName(bridge)!;
     var companionDirectory = Path.GetDirectoryName(companion)!;
+
     if (!PathEquals(bridgeDirectory, companionDirectory))
     {
         return Fail("The bridge and LibRaw companion loaded from different directories.");
@@ -53,6 +81,7 @@ try
     var searchDirectories = (nativeSearch ?? string.Empty).Split(
         Path.PathSeparator,
         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
     if (!searchDirectories.Any(directory => PathEquals(directory, bridgeDirectory)))
     {
         return Fail("The native modules did not load from a runtime extraction directory.");
@@ -63,9 +92,27 @@ try
         return Fail("The native modules loaded beside the executable instead of extraction.");
     }
 
+    if (measureFullDecode)
+    {
+        var sample = new Dictionary<string, object?>
+        {
+            ["libRawVersion"] = runtime.LibRawVersion,
+            ["width"] = description.Width,
+            ["height"] = description.Height,
+            ["channels"] = description.Channels,
+            ["peakPrivateBytes"] = peakPrivateBytes,
+            ["peakWorkingSetBytes"] = peakWorkingSetBytes,
+            ["OMP_NUM_THREADS"] = Environment.GetEnvironmentVariable("OMP_NUM_THREADS"),
+        };
+
+        Console.WriteLine(JsonSerializer.Serialize(sample));
+        return 0;
+    }
+
     Console.WriteLine(
         $"LibRaw {runtime.LibRawVersion} decoded {description.Width}x{description.Height}; " +
         $"bridge={bridge}; companion={companion}");
+
     return 0;
 }
 catch (Exception exception)
