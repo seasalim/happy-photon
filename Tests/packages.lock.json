@@ -192,16 +192,16 @@
       },
       "Magick.NET-Q16-OpenMP-x64": {
         "type": "Transitive",
-        "resolved": "15.1.0",
-        "contentHash": "tB8OfHWF58cjw1UMlD8UfZZe1/61i7N4RWaBaMEYTP1+FpAZ+hot+2YTwmHeZY4YLtakziXUNyqHkJLfLPlCLQ==",
+        "resolved": "15.1.1",
+        "contentHash": "NQ2IH9S9qj55NQ6epmtztgp0LrYT3dK3UjLhO/wJ/QOZzmIJcnWgO27pitCRJnlBiRY91LF2IgHe1Qyp9REwDA==",
         "dependencies": {
-          "Magick.NET.Core": "15.1.0"
+          "Magick.NET.Core": "15.1.1"
         }
       },
       "Magick.NET.Core": {
         "type": "Transitive",
-        "resolved": "15.1.0",
-        "contentHash": "WIaemRN4tJvw5BNUfsO8/V3LojV5FOCojQ/sQ4ruXme1o2frRYfcvHPhKV5E6TbYoEdVEvtGX+8Wbut0F2lJHg=="
+        "resolved": "15.1.1",
+        "contentHash": "Jb8ph4BtzabDb9PRjXy1bWJVVZIelcOA1WicWzYgHhHeyzaKXbRgYdEq3DBQmFQgT/tw65oiyVTDee+SN1hX4Q=="
       },
       "MetadataExtractor": {
         "type": "Transitive",
@@ -453,7 +453,7 @@
           "Avalonia.Themes.Fluent": "[12.1.6, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "HappyPhoton.LibRaw.Interop": "[1.0.0, )",
-          "Magick.NET-Q16-OpenMP-x64": "[15.1.0, )",
+          "Magick.NET-Q16-OpenMP-x64": "[15.1.1, )",
           "MetadataExtractor": "[2.9.3, )",
           "Microsoft.Data.Sqlite": "[10.0.15, )",
           "SQLitePCLRaw.bundle_e_sqlite3": "[3.0.5, )",

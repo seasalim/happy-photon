@@ -11,7 +11,7 @@ pinned by the committed package lock files.
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.1.6 | MIT |
 | Avalonia.Controls.ItemsRepeater | 12.0.0 | MIT |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT |
-| Magick.NET-Q16-OpenMP-x64 (Windows/Linux), Magick.NET-Q16-AnyCPU (macOS) | 15.1.0 | Apache-2.0 |
+| Magick.NET-Q16-OpenMP-x64 (Windows/Linux), Magick.NET-Q16-AnyCPU (macOS) | 15.1.1 | Apache-2.0 |
 | MetadataExtractor | 2.9.3 | Apache-2.0 |
 | Microsoft.Data.Sqlite | 10.0.15 | MIT |
 | Microsoft.NET.ILLink.Tasks | 10.0.15 | MIT |
@@ -44,7 +44,7 @@ No ExifTool source code or executable code is included or used.
 
 ## Magick.NET and ImageMagick
 
-Happy Photon uses Magick.NET 15.1.0, copyright Dirk Lemstra, under
+Happy Photon uses Magick.NET 15.1.1, copyright Dirk Lemstra, under
 Apache-2.0. Windows/Linux x64 use `Magick.NET-Q16-OpenMP-x64`; macOS uses
 `Magick.NET-Q16-AnyCPU`. Both packages embed ImageMagick and supporting codecs.
 Windows also ships the OpenMP package's Microsoft `vcomp140.dll` app-local,

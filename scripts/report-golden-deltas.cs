@@ -1,4 +1,4 @@
-#:package Magick.NET-Q16-AnyCPU@15.1.0
+#:package Magick.NET-Q16-AnyCPU@15.1.1
 #:property PublishAot=false
 #:property SelfContained=false
 
