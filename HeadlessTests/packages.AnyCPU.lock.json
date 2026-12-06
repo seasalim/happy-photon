@@ -186,8 +186,8 @@
       },
       "HappyPhoton.LibRaw.Native": {
         "type": "Transitive",
-        "resolved": "0.22.2.12",
-        "contentHash": "9MFZM3ikPlHYcUmYcg1TFbbW7KiG6Nc0dkZ/tE6Fy+0SlNUChb/jFyx0Up0aNnbFAIMSHIZg6IouXHV76n5//g=="
+        "resolved": "0.22.3.13",
+        "contentHash": "Pm5SuEO2RXH6H5S8QhT+3Juu50k4L7r3W3MY3yX0nruKO/xsi3bHHXCOwyYJZn0citCRP6o860Xgo7j2l1pgpg=="
       },
       "HarfBuzzSharp": {
         "type": "Transitive",
@@ -491,7 +491,7 @@
       "happyphoton.libraw.interop": {
         "type": "Project",
         "dependencies": {
-          "HappyPhoton.LibRaw.Native": "[0.22.2.12, )"
+          "HappyPhoton.LibRaw.Native": "[0.22.3.13, )"
         }
       }
     }

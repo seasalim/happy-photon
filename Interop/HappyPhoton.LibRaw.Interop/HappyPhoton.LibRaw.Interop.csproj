@@ -22,6 +22,6 @@
     <InternalsVisibleTo Include="HappyPhoton.Headless.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="HappyPhoton.LibRaw.Native" Version="0.22.2.12" />
+    <PackageReference Include="HappyPhoton.LibRaw.Native" Version="0.22.3.13" />
   </ItemGroup>
 </Project>
