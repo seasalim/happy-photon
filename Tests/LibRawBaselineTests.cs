@@ -102,9 +102,12 @@ public sealed class LibRawBaselineTests
 
         if (mode == "g3")
         {
+            // The resolver fills an unset OMP_NUM_THREADS with the production default in-process.
+            var productionThreads = NativeLibraryResolver.GetDefaultOpenMpThreadCount(Environment.ProcessorCount)
+                .ToString(System.Globalization.CultureInfo.InvariantCulture);
             Assert.True(
-                string.IsNullOrWhiteSpace(ompThreads),
-                $"G3 requires OMP_NUM_THREADS to be unset; observed '{ompThreads}'.");
+                string.IsNullOrWhiteSpace(ompThreads) || ompThreads == productionThreads,
+                $"G3 requires production OpenMP threading ({productionThreads}); observed '{ompThreads}'.");
             Assert.True(
                 string.IsNullOrWhiteSpace(dotnetProcessorCount),
                 $"G3 requires DOTNET_PROCESSOR_COUNT to be unset (use Tests/LibRawG3.runsettings or HAPPY_PHOTON_FULL_CPU=1); observed '{dotnetProcessorCount}'.");
