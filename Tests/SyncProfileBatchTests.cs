@@ -33,7 +33,7 @@ public sealed class SyncProfileBatchTests(ITestOutputHelper output)
         using var fixture = new CatalogVmFixture("sync-profiles");
         using var catalog = await fixture.CreateCatalogAsync();
         var originals = SyncProfileGateSupport.ConfirmFixtures();
-        var paths = SyncProfileGateSupport.CopyTargets(fixture.Root, originals);
+        var paths = SyncProfileGateSupport.CopyTargets(fixture.Root, originals, linkDuplicates: true);
         var events = new CullPerfRecorder();
         var loader = new BaseLoaderRouter(new RawBaseLoader { CullPerf = events },
             new StandardBaseLoader { CullPerf = events });

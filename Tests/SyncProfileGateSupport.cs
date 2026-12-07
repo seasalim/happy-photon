@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using HappyPhoton.LibRaw.Interop;
 using HappyPhoton.Services;
@@ -46,20 +47,61 @@ internal static class SyncProfileGateSupport
         return paths;
     }
 
-    internal static string[] CopyTargets(string directory, string[] originals)
+    // With linkDuplicates, each original is copied once and the other targets are hard links to that
+    // copy: 200 full copies wrote 3.6 GB per test. Only tests that read targets by path and never write
+    // them may link; timed tests keep full copies so that 150 aliases do not share one file's cached pages.
+    internal static string[] CopyTargets(string directory, string[] originals, bool linkDuplicates = false)
     {
         var paths = new string[200];
+        var copies = new string?[originals.Length];
 
         for (var index = 0; index < paths.Length; index++)
         {
-            var original = originals[index < 150 ? 0 : index < 180 ? 1 : 2];
+            var group = index < 150 ? 0 : index < 180 ? 1 : 2;
+            var original = originals[group];
             RequireLocal(original);
             paths[index] = Path.Combine(directory, $"target-{index:D3}{Path.GetExtension(original)}");
-            File.Copy(original, paths[index]);
+
+            if (linkDuplicates && copies[group] is { } copy)
+            {
+                CreateHardLink(paths[index], copy);
+            }
+            else
+            {
+                File.Copy(original, paths[index]);
+                copies[group] = paths[index];
+            }
         }
 
         return paths;
     }
+
+    // .NET has no hard-link API.
+    private static void CreateHardLink(string path, string existing)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            if (!CreateHardLinkW(path, existing, IntPtr.Zero))
+            {
+                throw new IOException(
+                    $"Cannot link {path} to {existing}: error {Marshal.GetLastPInvokeError()}");
+            }
+
+            return;
+        }
+
+        if (Link(existing, path) != 0)
+        {
+            throw new IOException($"Cannot link {path} to {existing}: errno {Marshal.GetLastPInvokeError()}");
+        }
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateHardLinkW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreateHardLinkW(string path, string existing, IntPtr securityAttributes);
+
+    [DllImport("libc", EntryPoint = "link", SetLastError = true)]
+    private static extern int Link(string existing, string path);
 
     internal static void RequireLocal(string path) =>
         GoldenTestPaths.RequireReadableFixture(path);
