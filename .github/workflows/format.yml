@@ -40,10 +40,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install .NET SDK 10.0.404
+      - name: Install .NET SDK 10.0.405
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.404
+          dotnet-version: 10.0.405
 
       - name: Install Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -150,10 +150,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install .NET SDK 10.0.404
+      - name: Install .NET SDK 10.0.405
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.404
+          dotnet-version: 10.0.405
 
       - name: Install Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
