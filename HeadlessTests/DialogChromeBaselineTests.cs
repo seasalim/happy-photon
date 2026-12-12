@@ -28,7 +28,7 @@ public sealed class DialogChromeBaselineTests(ITestOutputHelper output)
         for (var run = 1; run <= Runs; run++)
         {
             ObserveFooter(new SettingsDialog(), ["Close"], run, samples);
-            ObserveFooter(new HelpAboutDialog(), ["Close"], run, samples);
+            ObserveFooter(new HelpAboutDialog(null, timeProvider: TestTimeProvider.MidJune()), ["Close"], run, samples);
             ObserveFooter(new PasteSettingsDialog(new PasteSettingsViewModel(
                 "source.jpg", 1, new Dictionary<string, bool>())), ["Cancel", "Paste"], run, samples);
             ObserveFooter(new RestoreBackupDialog(directory.Path),

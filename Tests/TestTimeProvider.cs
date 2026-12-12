@@ -5,13 +5,20 @@ namespace HappyPhoton.Tests;
 /// against it fire on <see cref="Advance"/> and never on wall-clock time, so a
 /// stalled CI runner can neither shorten nor lengthen a hold under test.
 /// </summary>
-internal sealed class TestTimeProvider : TimeProvider
+internal sealed class TestTimeProvider(
+    DateTimeOffset? start = null,
+    TimeZoneInfo? localTimeZone = null) : TimeProvider
 {
     private readonly object _sync = new();
     private readonly List<ScheduledTimer> _timers = [];
-    private DateTimeOffset _now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private DateTimeOffset _now = start ?? new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+    /// <summary>Noon UTC on 15 June 2026: outside the About tab's hint days in every time zone.</summary>
+    public static TestTimeProvider MidJune() => new(new DateTimeOffset(2026, 6, 15, 12, 0, 0, TimeSpan.Zero));
 
     internal int TimerCount { get { lock (_sync) return _timers.Count; } }
+
+    public override TimeZoneInfo LocalTimeZone => localTimeZone ?? base.LocalTimeZone;
 
     public override DateTimeOffset GetUtcNow()
     {

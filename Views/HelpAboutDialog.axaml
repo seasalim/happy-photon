@@ -96,165 +96,191 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="About"
+            <TabItem x:Name="AboutTab"
+                     Header="About"
                      Classes="dialog-tab"
                      AutomationProperties.Name="About Happy Photon">
-                <ScrollViewer Classes="overlay-scrollbar" VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="20,16" Spacing="18" MaxWidth="560">
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <Image Source="/Assets/happy-photon-icon.png"
-                                   Width="64"
-                                   Height="64"
-                                   AutomationProperties.Name="Happy Photon icon"/>
-                            <StackPanel VerticalAlignment="Center" Spacing="5">
-                                <TextBlock x:Name="AboutIdentityText"
-                                           FontFamily="{StaticResource FontHeading}"
-                                           FontSize="{StaticResource FontSizeHeading}"
-                                           FontWeight="SemiBold"
-                                           AutomationProperties.Name="Product name">
-                                    <Run Text="Happy " Foreground="{DynamicResource TextPrimary}"/>
-                                    <Run Text="Photon" Foreground="{DynamicResource ControlActive}"/>
-                                </TextBlock>
-                                <TextBlock Text="A fast, non-destructive photo workflow for RAW and JPEG shoots."
-                                           FontSize="{StaticResource FontSizeLabel}"
-                                           Foreground="{DynamicResource TextSecondary}"
-                                           TextWrapping="Wrap"
-                                           MaxWidth="430"/>
+                <!-- The panel hosts the snow layer over this tab's viewport only. -->
+                <Panel x:Name="AboutSnowHost">
+                    <ScrollViewer Classes="overlay-scrollbar" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="20,16" Spacing="18" MaxWidth="560">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <!-- The panel takes the logo presses and hosts the hat. -->
+                                <Panel x:Name="AboutLogoHost"
+                                       Width="64"
+                                       Height="64"
+                                       Background="Transparent"
+                                       PointerPressed="OnLogoPointerPressed">
+                                    <Image x:Name="AboutLogo"
+                                           Source="/Assets/happy-photon-icon.png"
+                                           Width="64"
+                                           Height="64"
+                                           AutomationProperties.Name="Happy Photon icon"/>
+                                </Panel>
+                                <StackPanel VerticalAlignment="Center" Spacing="5">
+                                    <TextBlock x:Name="AboutIdentityText"
+                                               FontFamily="{StaticResource FontHeading}"
+                                               FontSize="{StaticResource FontSizeHeading}"
+                                               FontWeight="SemiBold"
+                                               AutomationProperties.Name="Product name">
+                                        <Run Text="Happy " Foreground="{DynamicResource TextPrimary}"/>
+                                        <Run Text="Photon" Foreground="{DynamicResource ControlActive}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="A fast, non-destructive photo workflow for RAW and JPEG shoots."
+                                               FontSize="{StaticResource FontSizeLabel}"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               TextWrapping="Wrap"
+                                               MaxWidth="430"/>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
 
-                        <Border Background="{DynamicResource SurfaceMid}"
-                                BorderBrush="{DynamicResource Divider}"
-                                BorderThickness="1"
-                                Padding="16,14">
-                            <StackPanel Spacing="7">
-                                <TextBlock x:Name="VersionText"
-                                           Text="{Binding VersionDisplayText}"
-                                           FontFamily="{StaticResource FontLabel}"
-                                           Foreground="{DynamicResource TextPrimary}"
-                                           AutomationProperties.Name="Application version"/>
-                                <TextBlock x:Name="SourceRevisionText"
-                                           Text="{Binding SourceRevisionDisplayText}"
-                                           FontFamily="{StaticResource FontLabel}"
-                                           Foreground="{DynamicResource TextSecondary}"
-                                           AutomationProperties.Name="Source revision"/>
-                                <TextBlock x:Name="BuildDateText"
-                                           Text="{Binding BuildDateDisplayText}"
-                                           FontFamily="{StaticResource FontLabel}"
-                                           Foreground="{DynamicResource TextSecondary}"
-                                           AutomationProperties.Name="Build date provenance"/>
-                                <TextBlock Text="{Binding CopyrightText}"
-                                           FontSize="{StaticResource FontSizeBody}"
+                            <Border Background="{DynamicResource SurfaceMid}"
+                                    BorderBrush="{DynamicResource Divider}"
+                                    BorderThickness="1"
+                                    Padding="16,14">
+                                <StackPanel Spacing="7">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock x:Name="VersionText"
+                                                   Text="{Binding VersionDisplayText}"
+                                                   FontFamily="{StaticResource FontLabel}"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   AutomationProperties.Name="Application version"/>
+                                        <Path x:Name="SeasonalHintIcon"
+                                              IsVisible="{Binding IsSeasonalHintVisible}"
+                                              Data="{x:Static views:SnowLayer.FlakeGeometry}"
+                                              Width="12"
+                                              Height="12"
+                                              Stretch="Uniform"
+                                              VerticalAlignment="Center"
+                                              Stroke="{DynamicResource TextMuted}"
+                                              StrokeThickness="1"
+                                              StrokeLineCap="Square"
+                                              IsHitTestVisible="False"
+                                              AutomationProperties.AccessibilityView="Raw"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="SourceRevisionText"
+                                               Text="{Binding SourceRevisionDisplayText}"
+                                               FontFamily="{StaticResource FontLabel}"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               AutomationProperties.Name="Source revision"/>
+                                    <TextBlock x:Name="BuildDateText"
+                                               Text="{Binding BuildDateDisplayText}"
+                                               FontFamily="{StaticResource FontLabel}"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               AutomationProperties.Name="Build date provenance"/>
+                                    <TextBlock Text="{Binding CopyrightText}"
+                                               FontSize="{StaticResource FontSizeBody}"
+                                               Foreground="{DynamicResource TextMuted}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="RawRuntimePendingText"
+                                           Text="Checking native RAW support…"
+                                           IsVisible="{Binding ViewModel.IsRawRuntimeHealthPending}"
                                            Foreground="{DynamicResource TextMuted}"
-                                           TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Name="RawRuntimePendingText"
-                                       Text="Checking native RAW support…"
-                                       IsVisible="{Binding ViewModel.IsRawRuntimeHealthPending}"
-                                       Foreground="{DynamicResource TextMuted}"
-                                       FontSize="{StaticResource FontSizeBody}"
-                                       AutomationProperties.Name="RAW runtime check status"/>
-                            <TextBlock x:Name="RawRuntimeStatusText"
-                                       Text="{Binding ViewModel.RawRuntimeStatusText}"
-                                       IsVisible="{Binding ViewModel.IsRawRuntimeDegraded}"
-                                       Foreground="{DynamicResource TextMuted}"
-                                       FontSize="{StaticResource FontSizeBody}"
-                                       TextWrapping="Wrap"
-                                       AutomationProperties.Name="RAW runtime status"/>
-                            <TextBlock x:Name="DisplayProfileStatusText"
-                                       Text="{Binding ViewModel.DisplayProfileStatusText}"
-                                       Foreground="{DynamicResource TextMuted}"
-                                       FontSize="{StaticResource FontSizeBody}"
-                                       TextWrapping="Wrap"
-                                       AutomationProperties.Name="Display color profile status"/>
-                        </StackPanel>
-
-                        <StackPanel Spacing="6">
-                            <Button x:Name="CheckForUpdatesButton"
-                                    Content="Check for updates"
-                                    Command="{Binding ViewModel.CheckForUpdatesCommand}"
-                                    HorizontalAlignment="Left"
-                                    Padding="14,7"
-                                    AutomationProperties.Name="Check for updates"/>
-                            <TextBlock x:Name="UpdateStatusText"
-                                       Text="{Binding ViewModel.UpdateStatusText}"
-                                       MinHeight="16"
-                                       Foreground="{DynamicResource TextMuted}"
-                                       FontSize="{StaticResource FontSizeBody}"
-                                       TextWrapping="Wrap"
-                                       AutomationProperties.Name="Update check status"/>
-                            <StackPanel IsVisible="{Binding ViewModel.IsUpdateAvailable}"
-                                        Spacing="5">
-                                <TextBlock x:Name="UpdateChannelText"
-                                           Text="{Binding ViewModel.UpdateChannelText}"
+                                           FontSize="{StaticResource FontSizeBody}"
+                                           AutomationProperties.Name="RAW runtime check status"/>
+                                <TextBlock x:Name="RawRuntimeStatusText"
+                                           Text="{Binding ViewModel.RawRuntimeStatusText}"
+                                           IsVisible="{Binding ViewModel.IsRawRuntimeDegraded}"
                                            Foreground="{DynamicResource TextMuted}"
                                            FontSize="{StaticResource FontSizeBody}"
                                            TextWrapping="Wrap"
-                                           AutomationProperties.Name="Update channel information"/>
-                                <Button x:Name="UpgradeButton"
-                                        Content="{Binding ViewModel.UpgradeActionText}"
-                                        Classes="about-link"
+                                           AutomationProperties.Name="RAW runtime status"/>
+                                <TextBlock x:Name="DisplayProfileStatusText"
+                                           Text="{Binding ViewModel.DisplayProfileStatusText}"
+                                           Foreground="{DynamicResource TextMuted}"
+                                           FontSize="{StaticResource FontSizeBody}"
+                                           TextWrapping="Wrap"
+                                           AutomationProperties.Name="Display color profile status"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Button x:Name="CheckForUpdatesButton"
+                                        Content="Check for updates"
+                                        Command="{Binding ViewModel.CheckForUpdatesCommand}"
                                         HorizontalAlignment="Left"
-                                        AutomationProperties.Name="Open update destination"
-                                        Click="OnUpgradeClick"/>
-                                <TextBlock x:Name="UpdateActionFeedbackText"
+                                        Padding="14,7"
+                                        AutomationProperties.Name="Check for updates"/>
+                                <TextBlock x:Name="UpdateStatusText"
+                                           Text="{Binding ViewModel.UpdateStatusText}"
+                                           MinHeight="16"
                                            Foreground="{DynamicResource TextMuted}"
                                            FontSize="{StaticResource FontSizeBody}"
+                                           TextWrapping="Wrap"
+                                           AutomationProperties.Name="Update check status"/>
+                                <StackPanel IsVisible="{Binding ViewModel.IsUpdateAvailable}"
+                                            Spacing="5">
+                                    <TextBlock x:Name="UpdateChannelText"
+                                               Text="{Binding ViewModel.UpdateChannelText}"
+                                               Foreground="{DynamicResource TextMuted}"
+                                               FontSize="{StaticResource FontSizeBody}"
+                                               TextWrapping="Wrap"
+                                               AutomationProperties.Name="Update channel information"/>
+                                    <Button x:Name="UpgradeButton"
+                                            Content="{Binding ViewModel.UpgradeActionText}"
+                                            Classes="about-link"
+                                            HorizontalAlignment="Left"
+                                            AutomationProperties.Name="Open update destination"
+                                            Click="OnUpgradeClick"/>
+                                    <TextBlock x:Name="UpdateActionFeedbackText"
+                                               Foreground="{DynamicResource TextMuted}"
+                                               FontSize="{StaticResource FontSizeBody}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Spacing="7">
+                                <TextBlock Text="GPL-3.0-or-later"
+                                           FontFamily="{StaticResource FontBody}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Text="Original images are never modified. Happy Photon has no account, advertising, or product telemetry."
+                                           Foreground="{DynamicResource TextSecondary}"
                                            TextWrapping="Wrap"/>
                             </StackPanel>
-                        </StackPanel>
 
-                        <StackPanel Spacing="7">
-                            <TextBlock Text="GPL-3.0-or-later"
-                                       FontFamily="{StaticResource FontBody}"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Original images are never modified. Happy Photon has no account, advertising, or product telemetry."
-                                       Foreground="{DynamicResource TextSecondary}"
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button x:Name="ProjectLink"
+                                        Content="Project"
+                                        Classes="about-link"
+                                        IsEnabled="{Binding HasProjectUrl}"
+                                        AutomationProperties.Name="Open Happy Photon project"
+                                        Click="OnProjectClick"/>
+                                <Button x:Name="LicenseLink"
+                                        Content="License"
+                                        Classes="about-link"
+                                        IsEnabled="{Binding HasLicenseUrl}"
+                                        AutomationProperties.Name="Open GPL license"
+                                        Click="OnLicenseClick"/>
+                                <Button x:Name="ThirdPartyNoticesLink"
+                                        Content="Third-party notices"
+                                        Classes="about-link"
+                                        IsEnabled="{Binding HasThirdPartyNoticesUrl}"
+                                        AutomationProperties.Name="Open third-party notices"
+                                        Click="OnThirdPartyNoticesClick"/>
+                            </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="ProjectLink"
-                                    Content="Project"
-                                    Classes="about-link"
-                                    IsEnabled="{Binding HasProjectUrl}"
-                                    AutomationProperties.Name="Open Happy Photon project"
-                                    Click="OnProjectClick"/>
-                            <Button x:Name="LicenseLink"
-                                    Content="License"
-                                    Classes="about-link"
-                                    IsEnabled="{Binding HasLicenseUrl}"
-                                    AutomationProperties.Name="Open GPL license"
-                                    Click="OnLicenseClick"/>
-                            <Button x:Name="ThirdPartyNoticesLink"
-                                    Content="Third-party notices"
-                                    Classes="about-link"
-                                    IsEnabled="{Binding HasThirdPartyNoticesUrl}"
-                                    AutomationProperties.Name="Open third-party notices"
-                                    Click="OnThirdPartyNoticesClick"/>
+                            <StackPanel Spacing="6">
+                                <Button x:Name="CopyVersionInfoButton"
+                                        Content="Copy version info"
+                                        HorizontalAlignment="Left"
+                                        Padding="14,7"
+                                        AutomationProperties.Name="Copy version info"
+                                        Click="OnCopyVersionInfoClick"/>
+                                <TextBlock x:Name="CopyFeedbackText"
+                                           MinHeight="16"
+                                           Foreground="{DynamicResource TextMuted}"
+                                           FontSize="{StaticResource FontSizeBody}"
+                                           TextWrapping="Wrap"
+                                           AutomationProperties.Name="Version information action status"/>
+                            </StackPanel>
                         </StackPanel>
-
-                        <StackPanel Spacing="6">
-                            <Button x:Name="CopyVersionInfoButton"
-                                    Content="Copy version info"
-                                    HorizontalAlignment="Left"
-                                    Padding="14,7"
-                                    AutomationProperties.Name="Copy version info"
-                                    Click="OnCopyVersionInfoClick"/>
-                            <TextBlock x:Name="CopyFeedbackText"
-                                       MinHeight="16"
-                                       Foreground="{DynamicResource TextMuted}"
-                                       FontSize="{StaticResource FontSizeBody}"
-                                       TextWrapping="Wrap"
-                                       AutomationProperties.Name="Version information action status"/>
-                        </StackPanel>
-                    </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                </Panel>
             </TabItem>
         </TabControl>
 

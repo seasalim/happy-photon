@@ -38,7 +38,7 @@ public sealed class TipsShowcaseTests
     public async Task CaptureHelpFooter(bool midgray)
     {
         await using var scene = new TipsTestScene();
-        var dialog = new HelpAboutDialog(scene.Vm);
+        var dialog = new HelpAboutDialog(scene.Vm, timeProvider: TestTimeProvider.MidJune());
 
         ShowcaseTestHelper.Capture($"tips-help-{(midgray ? "midgray" : "dark")}", dialog,
             new PixelSize(680, 680), midgray ? HappyPhotonThemes.MidGray : ThemeVariant.Dark,

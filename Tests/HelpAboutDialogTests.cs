@@ -17,7 +17,7 @@ public sealed class HelpAboutDialogTests
     [AvaloniaFact]
     public void Dialog_ConstructsWithShortcutsSelectedAndIdentityPopulated()
     {
-        var dialog = new HelpAboutDialog();
+        var dialog = new HelpAboutDialog(null, timeProvider: TestTimeProvider.MidJune());
 
         var tabs = dialog.FindControl<TabControl>("HelpAboutTabs")!;
         var identity = dialog.FindControl<TextBlock>("AboutIdentityText")!;
@@ -69,7 +69,7 @@ public sealed class HelpAboutDialogTests
             catalog,
             baseLoader: null,
             rawRuntimeHealth: HealthyRuntime());
-        var healthyDialog = new HelpAboutDialog(healthy);
+        var healthyDialog = new HelpAboutDialog(healthy, timeProvider: TestTimeProvider.MidJune());
 
         Assert.False(healthyDialog.FindControl<TextBlock>(
             "RawRuntimeStatusText")!.IsVisible);
@@ -82,7 +82,7 @@ public sealed class HelpAboutDialogTests
             catalog,
             baseLoader: null,
             rawRuntimeHealth: RejectedRuntime());
-        var degradedDialog = new HelpAboutDialog(degraded);
+        var degradedDialog = new HelpAboutDialog(degraded, timeProvider: TestTimeProvider.MidJune());
         var status = degradedDialog.FindControl<TextBlock>("RawRuntimeStatusText")!;
 
         Assert.True(status.IsVisible);
@@ -99,7 +99,7 @@ public sealed class HelpAboutDialogTests
     {
         using var catalog = new CatalogService(NewCatalogPath());
         var vm = new MainWindowViewModel(catalog, baseLoader: null);
-        var dialog = new HelpAboutDialog(vm);
+        var dialog = new HelpAboutDialog(vm, timeProvider: TestTimeProvider.MidJune());
         var status = dialog.FindControl<TextBlock>("RawRuntimeStatusText")!;
         var pending = dialog.FindControl<TextBlock>("RawRuntimePendingText")!;
 
@@ -157,7 +157,7 @@ public sealed class HelpAboutDialogTests
             catalog,
             baseLoader: null,
             updateCheckService: service);
-        var dialog = new HelpAboutDialog(vm);
+        var dialog = new HelpAboutDialog(vm, timeProvider: TestTimeProvider.MidJune());
 
         await vm.CheckForUpdatesCommand.ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
@@ -183,7 +183,7 @@ public sealed class HelpAboutDialogTests
         Dispatcher.UIThread.RunJobs();
 
         var indicator = titleBar.FindControl<Ellipse>("UpdateAvailableIndicator")!;
-        var dialog = new HelpAboutDialog(vm);
+        var dialog = new HelpAboutDialog(vm, timeProvider: TestTimeProvider.MidJune());
 
         Assert.True(indicator.IsVisible);
         Assert.Equal(1, dialog.FindControl<TabControl>("HelpAboutTabs")!.SelectedIndex);
@@ -217,11 +217,14 @@ public sealed class HelpAboutDialogTests
             updateInstallChannel: channel);
         await vm.CheckForUpdatesCommand.ExecuteAsync(null);
         Uri? launched = null;
-        var dialog = new HelpAboutDialog(vm, uri =>
-        {
-            launched = uri;
-            return Task.FromResult(true);
-        });
+        var dialog = new HelpAboutDialog(
+            vm,
+            uri =>
+            {
+                launched = uri;
+                return Task.FromResult(true);
+            },
+            timeProvider: TestTimeProvider.MidJune());
         var button = dialog.FindControl<Button>("UpgradeButton")!;
 
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
