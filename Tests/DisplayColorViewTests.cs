@@ -323,7 +323,7 @@ public sealed class DisplayColorViewTests
             baseLoader: null,
             displayColorManagementService: new DisplayColorManagementService(fake));
         viewModel.ResolveDisplayProfile(1);
-        var dialog = new HelpAboutDialog(viewModel);
+        var dialog = new HelpAboutDialog(viewModel, timeProvider: TestTimeProvider.MidJune());
 
         var text = dialog.FindControl<TextBlock>("DisplayProfileStatusText")!.Text;
         Assert.Contains("MHC2", text);

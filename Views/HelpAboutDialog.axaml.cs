@@ -19,12 +19,16 @@ public partial class HelpAboutDialog : Window
     internal HelpAboutDialog(
         MainWindowViewModel? viewModel,
         Func<Uri, Task<bool>>? launchUriAsync = null,
-        bool showKeyboardShortcuts = false)
+        bool showKeyboardShortcuts = false,
+        TimeProvider? timeProvider = null)
     {
         InitializeComponent();
         ViewModel = viewModel;
         _launchUriAsync = launchUriAsync;
+        _clock = timeProvider ?? TimeProvider.System;
+        IsSeasonalHintVisible = SeasonalHint.IsHintDay(_clock);
         DataContext = this;
+        WatchSnowGesture();
 
         if (!showKeyboardShortcuts && viewModel?.IsUpdateAvailable == true)
         {
@@ -37,6 +41,9 @@ public partial class HelpAboutDialog : Window
     public IReadOnlyList<ShortcutGroup> Groups => ShortcutCatalog.Groups;
 
     public string VersionDisplayText => $"Version · {BuildIdentity.FriendlyVersion}";
+
+    /// <summary>Read once, when the dialog is built: the small snowflake after the version.</summary>
+    public bool IsSeasonalHintVisible { get; }
 
     public string SourceRevisionDisplayText => BuildIdentity.ShortSourceRevision is { } revision
         ? $"Source revision · {revision}"

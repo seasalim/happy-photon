@@ -46,6 +46,9 @@
         <GradientStop Offset="1" Color="{StaticResource LuminanceTrackLightColor}"/>
     </LinearGradientBrush>
     <SolidColorBrush x:Key="Brand" Color="{StaticResource BrandColor}"/>
+    <!-- The one decorative use of hue: the cone of the hat the About logo wears while its
+         snow shows. Invariant across themes and used nowhere else. -->
+    <Color x:Key="SeasonalHatColor">#d32f2f</Color>
     <Color x:Key="WhiteBalanceCoolColor">#74f7ff</Color>
     <Color x:Key="WhiteBalanceNeutralColor">#9df7b0</Color>
     <Color x:Key="WhiteBalanceWarmColor">#f4ff69</Color>

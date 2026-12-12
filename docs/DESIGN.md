@@ -41,6 +41,9 @@ Restore from backup… in Storage stages a restore for the next launch, with Can
 About owns manual update checks and muted inline results. An available release adds
 a muted dot to Help; opening Help then selects About and offers the channel-appropriate
 Store or GitHub action. There are no automatic update requests.
+From 20 December to 1 January a muted snowflake follows the version. On any date, three quick
+presses on the logo, or of Space on the focused About tab, bring a short snowfall and a Santa hat
+on the logo, on this tab only; with OS reduced motion the flakes stand still for ten seconds.
 
 ## Colors
 
@@ -48,6 +51,7 @@ Store or GitHub action. There are no automatic update requests.
 - Browse shows selection by tile tone alone (unselected < hover < selected, at least ΔL\* 8
   apart in both themes) and the active photo by the ring; tiles carry no check badge.
 - The brand colour is reserved for the icon and welcome heading.
+- The one decorative use of hue is the red cone of the About logo's seasonal hat (`SeasonalHatColor`).
 - Semantic color identifies bursts, color labels, mixer bands, white-balance tracks,
   clipping/scope channels, and errors/destructive actions.
 - Reject uses an invariant near-black surface, light glyph and hairline.

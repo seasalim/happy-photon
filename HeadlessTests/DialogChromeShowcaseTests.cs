@@ -41,7 +41,8 @@ public sealed class DialogChromeShowcaseTests
     [InlineData(1, "21-help-about-wp9")]
     public void Help(int tab, string scene)
     {
-        var dialog = new HelpAboutDialog();
+        // 15 June: the About tab is captured off season, without its hint.
+        var dialog = new HelpAboutDialog(null, timeProvider: TestTimeProvider.MidJune());
         dialog.FindControl<TabControl>("HelpAboutTabs")!.SelectedIndex = tab;
 
         ShowcaseTestHelper.Capture(scene, dialog, new PixelSize(680, 680), ThemeVariant.Dark,
