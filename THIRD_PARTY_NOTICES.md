@@ -15,6 +15,7 @@ pinned by the committed package lock files.
 | MetadataExtractor | 2.9.3 | Apache-2.0 |
 | Microsoft.Data.Sqlite | 10.0.16 | MIT |
 | Microsoft.NET.ILLink.Tasks | 10.0.16 | MIT |
+| SQLite | 3.54.1 | Public domain |
 | SQLitePCLRaw.bundle_e_sqlite3 | 3.0.5 | Apache-2.0 |
 | HappyPhoton.LibRaw.Native | 0.22.3.13 | GPL-3.0-or-later; bundled components retain their own terms |
 
@@ -106,9 +107,9 @@ BSD license, preserved in
 
 ## SQLite
 
-Microsoft.Data.Sqlite uses SQLite through SQLitePCLRaw. SQLite is dedicated to
-the public domain. Managed wrappers and bundled native packaging remain under
-the licenses declared by their respective NuGet packages.
+Microsoft.Data.Sqlite uses SQLite 3.54.1 through SQLitePCLRaw. SQLite is
+dedicated to the public domain. Managed wrappers and bundled native packaging
+remain under the licenses declared by their respective NuGet packages.
 
 ## Release requirement
 

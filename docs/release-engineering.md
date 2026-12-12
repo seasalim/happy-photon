@@ -128,6 +128,7 @@ preinstalled SDK, which can bundle an older 10.0 runtime than the one
 `setup-dotnet` `10.0.x` installs.
 Raise the floor when a release must not ship below a given runtime; the
 self-check's `self-check: runtime` line shows what a package carries.
+Its `self-check: sqlite` line shows the bundled SQLite engine.
 
 ## ImageMagick packages and native prerequisites
 

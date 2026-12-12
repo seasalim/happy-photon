@@ -79,6 +79,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.16" PrivateAssets="all" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <!-- Raises SQLitePCLRaw's engine floor; remove once SQLitePCLRaw requires 3.54.1 or later. -->
+    <PackageReference Include="SQLite" Version="3.54.1" />
   </ItemGroup>
 
   <Target Name="RemoveReleasePublishSymbols" AfterTargets="Publish" Condition="'$(Configuration)' == 'Release'">

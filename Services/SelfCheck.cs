@@ -74,6 +74,7 @@ internal static partial class SelfCheck
         using var catalog = new CatalogService(Path.Combine(root, "catalog")) { SkipSnapshotSweep = true };
         Step("catalog");
         await catalog.InitializeAsync();
+        Console.WriteLine($"self-check: sqlite {await catalog.GetSqliteVersionAsync()}");
         var rawId = await CheckCatalogAsync(catalog, raw, edits);
 
         Step("app-settings");

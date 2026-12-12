@@ -197,6 +197,26 @@ public partial class CatalogService : IDisposable
             throw new InvalidOperationException("CatalogService not initialized. Call InitializeAsync() first.");
     }
 
+    /// <summary>Returns the SQLite engine version reported by the open catalog connection.</summary>
+    internal async Task<string> GetSqliteVersionAsync()
+    {
+        EnsureInitialized();
+
+        return await GatedAsync(async connection =>
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT sqlite_version();";
+            var version = await cmd.ExecuteScalarAsync() as string;
+
+            if (string.IsNullOrWhiteSpace(version))
+            {
+                throw new InvalidOperationException("SQLite did not report a version.");
+            }
+
+            return version;
+        });
+    }
+
     /// <summary>Gets or creates an image record by file path.</summary>
     public async Task<long> GetOrCreateImageAsync(string filePath)
     {
