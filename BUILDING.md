@@ -1,6 +1,6 @@
 # Building Happy Photon
 
-Install the .NET 10 SDK, then run:
+Install the .NET 10 SDK, 10.0.405 or later ([`global.json`](global.json) sets the minimum), then run:
 
 ```bash
 dotnet restore HappyPhoton.sln --locked-mode

@@ -2,7 +2,7 @@
 
 `vcomp140.dll` is copyright Microsoft Corporation. All rights reserved.
 Happy Photon ships the unmodified x64 file (14.52.37029.0) supplied by
-`Magick.NET-Q16-OpenMP-x64` 15.1.1 under `runtimes/win-x64/native/`.
+`Magick.NET-Q16-OpenMP-x64` 15.1.2 under `runtimes/win-x64/native/`.
 It is app-local (embedded in the Windows single-file publish) and shared by
 ImageMagick and LibRaw. It is not covered by Magick.NET's Apache-2.0 license.
 
@@ -13,4 +13,6 @@ subject to those terms. See also Microsoft's
 [Visual C++ redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files).
 The release dependency manifest identifies the supplying package and version.
 The pinned DLL SHA-256 is
-`004E6773CF90DBF3433B570B52C67A554A2F121761081BD798C2CF18DE432E09`.
+`41617224D65285273D6DA2BFDAAEC5A018362EF4675CB6B2E996EC314769495A`.
+The package signs the file with its own certificate, so this hash can change
+between Magick.NET releases while the runtime version and code stay the same.

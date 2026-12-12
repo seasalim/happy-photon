@@ -5,7 +5,7 @@
 ﻿Copyright Dirk Lemstra https://github.com/dlemstra/Magick.NET.
 Licensed under the Apache License, Version 2.0.
 
-[ ImageMagick 7.1.2-36 (2026-11-16) (https://github.com/ImageMagick/ImageMagick/tree/dcec873ede2912a1b045a50fd54cd138ee5f3fa4) ]
+[ ImageMagick 7.1.2-37 (2026-12-06) (https://github.com/ImageMagick/ImageMagick/tree/7f2697b5372ddd9ee47a8ee9ddedfa996090b07f) ]
 
 ImageMagick License
              https://imagemagick.org/license/
@@ -2039,7 +2039,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-[openexr 3.5.4 (2026-11-12) (https://github.com/ImageMagick/exr/tree/08b91283fdc428e51f211c4f14d11daceacfac8a)]
+[openexr 3.5.5 (2026-11-23) (https://github.com/ImageMagick/exr/tree/867a34b478227ff8d52aed47ee7dce933eb265d8)]
 
 Copyright (c) Contributors to the OpenEXR Project. All rights reserved.
 
@@ -2053,7 +2053,7 @@ Redistribution and use in source and binary forms, with or without modification,
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-[libffi 3.8.1 (2026-11-14) (https://github.com/ImageMagick/ffi/tree/87567b988d0da8b48bf6b0547698e04650639263)]
+[libffi 3.8.3 (2026-12-04) (https://github.com/ImageMagick/ffi/tree/662eeec64bf7ae658cee7a31f0b05d75c0b3c913)]
 
 libffi - Copyright (c) 1996-2026  Anthony Green, Red Hat, Inc and others.
 See source files for details.
@@ -2077,7 +2077,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-[fontconfig 2.18.3 (2026-08-06) (https://github.com/ImageMagick/fontconfig/tree/943048d94dfa3d7d4a213f36f9ef7af988397cd4)]
+[fontconfig 2.18.4 (2026-11-18) (https://github.com/ImageMagick/fontconfig/tree/3625ade71143eab617de9fb595ab5c8452684cc1)]
 
 fontconfig/COPYING
 
@@ -3966,7 +3966,7 @@ necessary.  Here is a sample; alter the names:
 
 That's all there is to it!
 
-[harfbuzz 15.1.0 (2026-11-04) (https://github.com/ImageMagick/harfbuzz/tree/338e792f58c4256e3db49fffdcfe29c30e824e1f)]
+[harfbuzz 15.2.0 (2026-11-19) (https://github.com/ImageMagick/harfbuzz/tree/684e9ed7c0bb8f31b18721e6e974dad990b42c6c)]
 
 HarfBuzz is licensed under the so-called "Old MIT" license.  Details follow.
 For parts of HarfBuzz that are licensed under different licenses see individual
@@ -5646,7 +5646,7 @@ apply, that proxy's public statement of acceptance of any version is
 permanent authorization for you to choose that version for the
 Library.
 
-[liblzma 5.8.4 (2026-09-09) (https://github.com/ImageMagick/lzma/tree/131e9a49425f51b8dd8710c57fbaa527baed3989)]
+[liblzma 5.8.5 (2026-12-03) (https://github.com/ImageMagick/lzma/tree/68bc9245a921422c7000be4d2fa8f1b949773efc)]
 
 GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999
@@ -7401,7 +7401,7 @@ DAMAGES.
 
 		     END OF TERMS AND CONDITIONS
 
-[librsvg 2.40.20 (2017-12-15) (https://github.com/ImageMagick/rsvg/tree/7415a6765db7554ba6f0f1b3dcb0877f36ff581b)]
+[librsvg 2.40.20 (2017-12-15) (https://github.com/ImageMagick/rsvg/tree/227ecf724e7b972efab84cf654aae23c981bc548)]
 
 GNU LIBRARY GENERAL PUBLIC LICENSE
 		       Version 2, June 1991
@@ -8056,7 +8056,7 @@ Copyright notice:
   Jean-loup Gailly        Mark Adler
   jloup@gzip.org          madler@alumni.caltech.edu
 
-[zstd 1.5.7 (2025-02-19) (https://github.com/ImageMagick/zstd/tree/66a2b4f50b0d5b32a3b9be7e790a5f61606a8ce5)]
+[zstd 1.6.0 (2026-11-23) (https://github.com/ImageMagick/zstd/tree/294aecc30cb5e97efd5736adc77d13927c7ef67e)]
 
 BSD License
 

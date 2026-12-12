@@ -13,7 +13,7 @@ Thank you for helping make a smaller, calmer photo workflow.
 
 ## Development setup
 
-Happy Photon requires the .NET 10 SDK.
+Happy Photon requires the .NET 10 SDK, 10.0.405 or later ([`global.json`](global.json) sets the minimum).
 
 ```bash
 dotnet restore HappyPhoton.sln --locked-mode

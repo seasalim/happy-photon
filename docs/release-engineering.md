@@ -115,9 +115,23 @@ populated grid and by the clean-machine checks below.
 Expected trim warnings are the reflection-JSON IL2026 set and IL2104 for
 `Avalonia.DesignerSupport`; any other is a defect.
 
+## Build SDK and bundled runtime
+
+The packages are self-contained, so the SDK that builds them chooses the bundled
+.NET runtime. `global.json` keeps builds on the newest installed 10.0 SDK at or
+above its floor (`rollForward: latestFeature`) and never on a later major. The
+CLI looks for the file from the working directory upward, so run build and
+packaging commands, `scripts/package-macos.sh` included, from inside the
+checkout, as CI and the release workflow do; started elsewhere, they use the
+newest installed SDK. Without the file, hosted runners build on their newest
+preinstalled SDK, which can bundle an older 10.0 runtime than the one
+`setup-dotnet` `10.0.x` installs.
+Raise the floor when a release must not ship below a given runtime; the
+self-check's `self-check: runtime` line shows what a package carries.
+
 ## ImageMagick packages and native prerequisites
 
-`MagickFlavor` selects `Magick.NET-Q16-OpenMP-x64` 15.1.1 for win-x64 and
+`MagickFlavor` selects `Magick.NET-Q16-OpenMP-x64` 15.1.2 for win-x64 and
 linux-x64, and `Magick.NET-Q16-AnyCPU` for osx-arm64. Without a RID it follows
 the host: OpenMP on x64 Windows/Linux, AnyCPU otherwise. Use
 `-p:MagickFlavor=AnyCPU` or `-p:MagickFlavor=OpenMP-x64` for build-time A/B checks.
