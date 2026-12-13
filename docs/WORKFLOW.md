@@ -517,7 +517,8 @@ keyboard shortcuts in Help & About. Their scopes keep review actions distinct fr
 
 Use the `?` button in the title bar to open **Help & About**. The complete
 shortcut and gesture reference is selected by default, with build and project information
-available on the About tab. Update discovery is manual-only: Happy Photon makes
+available on the About tab. On Keyboard shortcuts, type in the search field to find a shortcut by its action or key.
+Update discovery is manual-only: Happy Photon makes
 no automatic update network requests, and About contacts GitHub only when you
 choose **Check for updates**. Store-packaged Windows installations open the
 Microsoft Store, which manages their updates; other installations open the

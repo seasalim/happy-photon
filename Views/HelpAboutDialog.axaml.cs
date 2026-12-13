@@ -30,6 +30,15 @@ public partial class HelpAboutDialog : Window
         DataContext = this;
         WatchSnowGesture();
 
+        ShowShortcuts(null);
+        ShortcutSearchBox.TextChanged += (_, _) => ShowShortcuts(ShortcutSearchBox.Text);
+
+        // Opened on Keyboard shortcuts, typing searches at once; opened on About, focus is left alone.
+        Opened += (_, _) =>
+        {
+            if (ShortcutsTab.IsSelected) ShortcutSearchBox.Focus();
+        };
+
         if (!showKeyboardShortcuts && viewModel?.IsUpdateAvailable == true)
         {
             HelpAboutTabs.SelectedIndex = 1;
@@ -37,8 +46,6 @@ public partial class HelpAboutDialog : Window
     }
 
     public MainWindowViewModel? ViewModel { get; }
-
-    public IReadOnlyList<ShortcutGroup> Groups => ShortcutCatalog.Groups;
 
     public string VersionDisplayText => $"Version · {BuildIdentity.FriendlyVersion}";
 
@@ -65,12 +72,30 @@ public partial class HelpAboutDialog : Window
     {
         if (e.Key == Key.Escape)
         {
-            Close();
+            // Escape in the search field clears its text first; anywhere else it closes Help.
+            if (ShortcutSearchBox.IsFocused && !string.IsNullOrEmpty(ShortcutSearchBox.Text))
+            {
+                ShortcutSearchBox.Clear();
+            }
+            else
+            {
+                Close();
+            }
+
             e.Handled = true;
             return;
         }
 
         base.OnKeyDown(e);
+    }
+
+    // The rows the query matches, or the miss line; every change of query starts at the top.
+    private void ShowShortcuts(string? query)
+    {
+        var groups = ShortcutSearch.Filter(ShortcutCatalog.Groups, query);
+        ShortcutList.ItemsSource = groups;
+        NoShortcutsText.IsVisible = groups.Count == 0;
+        ShortcutScroll.Offset = default;
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();

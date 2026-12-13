@@ -62,38 +62,56 @@
                     SelectedIndex="0"
                     Background="{DynamicResource SurfaceLow}"
                     AutomationProperties.Name="Help and About sections">
-            <TabItem Header="Keyboard shortcuts"
+            <TabItem x:Name="ShortcutsTab"
+                     Header="Keyboard shortcuts"
                      Classes="dialog-tab"
                      AutomationProperties.Name="Keyboard shortcuts">
-                <ScrollViewer Classes="overlay-scrollbar" VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding Groups}" Margin="20,16">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="views:ShortcutGroup">
-                                <StackPanel Margin="0,0,0,20" Spacing="8">
-                                    <TextBlock Text="{Binding Title}" Classes="section-label"/>
-                                    <ItemsControl ItemsSource="{Binding Entries}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="views:ShortcutEntry">
-                                                <Grid ColumnDefinitions="180,*" Margin="0,2">
-                                                    <Border Grid.Column="0" Classes="key">
-                                                        <TextBlock Text="{Binding Keys}"/>
-                                                    </Border>
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Action}"
-                                                               Margin="12,3,0,0"
-                                                               FontSize="{StaticResource FontSizeLabel}"
-                                                               Foreground="{DynamicResource TextSecondary}"
-                                                               TextWrapping="Wrap"/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                <!-- The search field stays in place above the list, which scrolls under it. -->
+                <Grid RowDefinitions="Auto,*">
+                    <TextBox x:Name="ShortcutSearchBox"
+                             Classes="edit-field clearButton"
+                             Margin="20,16,20,4"
+                             PlaceholderText="Search shortcuts"
+                             AutomationProperties.Name="Search shortcuts"/>
+                    <ScrollViewer x:Name="ShortcutScroll"
+                                  Grid.Row="1"
+                                  Classes="overlay-scrollbar" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="ShortcutList" Margin="20,12,20,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="views:ShortcutGroup">
+                                    <StackPanel Margin="0,0,0,20" Spacing="8">
+                                        <TextBlock Text="{Binding Title}" Classes="section-label"/>
+                                        <ItemsControl ItemsSource="{Binding Entries}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="views:ShortcutEntry">
+                                                    <Grid ColumnDefinitions="180,*" Margin="0,2">
+                                                        <Border Grid.Column="0" Classes="key">
+                                                            <TextBlock Text="{Binding Keys}"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding Action}"
+                                                                   Margin="12,3,0,0"
+                                                                   FontSize="{StaticResource FontSizeLabel}"
+                                                                   Foreground="{DynamicResource TextSecondary}"
+                                                                   TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock x:Name="NoShortcutsText"
+                               Grid.Row="1"
+                               Text="No shortcuts found"
+                               IsVisible="False"
+                               Margin="20,16,20,0"
+                               FontSize="{StaticResource FontSizeLabel}"
+                               Foreground="{DynamicResource TextMuted}"/>
+                </Grid>
             </TabItem>
 
             <TabItem x:Name="AboutTab"
