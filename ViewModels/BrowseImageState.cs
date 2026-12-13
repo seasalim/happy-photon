@@ -48,11 +48,15 @@ public partial class BrowseImageState : ObservableObject
     public bool HasVisibleImages => VisibleCount > 0;
     public bool HasSelectedImages => SelectedCount > 0;
 
+    // Any of the four filter axes set: drives the photo count text and Clear all.
+    public bool HasActiveFilters =>
+        FileTypeFilter != ImageFileTypeFilter.All || FlagFilter != HappyPhoton.Models.FlagFilter.All ||
+        MinimumRating != 0 || ColorLabelFilter != ColorLabelFilter.All;
+
     public string PhotoCountText =>
-        FileTypeFilter == ImageFileTypeFilter.All && FlagFilter == HappyPhoton.Models.FlagFilter.All &&
-        MinimumRating == 0 && ColorLabelFilter == ColorLabelFilter.All
-            ? $"{TotalCount} photos"
-            : $"{VisibleCount} of {TotalCount} photos";
+        HasActiveFilters
+            ? $"{VisibleCount} of {TotalCount} photos"
+            : $"{TotalCount} photos";
 
     public string EmptyMessage =>
         TotalCount == 0
@@ -335,6 +339,7 @@ public partial class BrowseImageState : ObservableObject
         OnPropertyChanged(nameof(VisibleCount));
         OnPropertyChanged(nameof(HasVisibleImages));
         NotifySelectedCountChanged();
+        OnPropertyChanged(nameof(HasActiveFilters));
         OnPropertyChanged(nameof(PhotoCountText));
         OnPropertyChanged(nameof(EmptyMessage));
         StateChanged?.Invoke(this, EventArgs.Empty);

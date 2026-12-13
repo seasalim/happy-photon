@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using CommunityToolkit.Mvvm.Input;
 using HappyPhoton.Models;
 using HappyPhoton.ViewModels;
 
@@ -58,6 +60,27 @@ public partial class BrowseGridView
     {
         if (DataContext is MainWindowViewModel viewModel)
             viewModel.Browse.ClearFilters();
+    }
+
+    // A local binding runs before the window's Enter, which would open Loupe instead.
+    private void ConfigureClearAllFiltersKeys() =>
+        ClearAllFiltersButton.KeyBindings.Add(new KeyBinding
+        {
+            Gesture = new KeyGesture(Key.Enter),
+            Command = new RelayCommand(ClearAllFilters)
+        });
+
+    private void OnClearAllFiltersClick(object? sender, RoutedEventArgs e) =>
+        ClearAllFilters();
+
+    // The button hides as the filters clear, so focus goes to the grid,
+    // where arrow keys and the assessment keys act on photos.
+    private void ClearAllFilters()
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+
+        viewModel.Browse.ClearFilters();
+        Focus();
     }
 
     private void OnFilterRawClick(object? sender, RoutedEventArgs e) =>

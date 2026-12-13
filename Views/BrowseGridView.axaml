@@ -94,6 +94,14 @@
                 <StackPanel x:Name="BrowseActionsPanel"
                             Grid.Column="2" Orientation="Horizontal" Spacing="5"
                             Margin="10,0,0,0">
+                    <!-- Outside the scrolling strip; hidden, it takes no space. -->
+                    <Button x:Name="ClearAllFiltersButton"
+                            Content="Clear all" Classes="filter-clear"
+                            VerticalAlignment="Center" VerticalContentAlignment="Center"
+                            IsVisible="{Binding Browse.HasActiveFilters}"
+                            ToolTip.Tip="Clear all filters"
+                            AutomationProperties.Name="Clear all filters"
+                            Click="OnClearAllFiltersClick"/>
                     <Button x:Name="BrowseActionsButton" Classes="icon-button compact"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             IsEnabled="{Binding Browse.HasVisibleImages}"

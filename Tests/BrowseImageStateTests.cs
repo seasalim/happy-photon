@@ -108,6 +108,72 @@ public sealed class BrowseImageStateTests
         Assert.Equal("1 of 2 photos", state.PhotoCountText);
     }
 
+    [Theory]
+    [InlineData("type")]
+    [InlineData("flag")]
+    [InlineData("rating")]
+    [InlineData("label")]
+    public void HasActiveFilters_FollowsEachAxisAndDrivesPhotoCountText(string axis)
+    {
+        var state = CreateState(CreateImage("a.jpg", rating: 5), CreateImage("b.jpg"));
+        var raised = 0;
+        state.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(BrowseImageState.HasActiveFilters)) raised++;
+        };
+        Assert.False(state.HasActiveFilters);
+        Assert.Equal("2 photos", state.PhotoCountText);
+
+        switch (axis)
+        {
+            case "type":
+                state.FileTypeFilter = ImageFileTypeFilter.Raw;
+                break;
+
+            case "flag":
+                state.FlagFilter = FlagFilter.Rejected;
+                break;
+
+            case "rating":
+                state.MinimumRating = 4;
+                break;
+
+            default:
+                state.ColorLabelFilter = ColorLabelFilter.Red;
+                break;
+        }
+
+        Assert.True(state.HasActiveFilters);
+        Assert.Equal(1, raised);
+        Assert.Equal($"{state.VisibleCount} of 2 photos", state.PhotoCountText);
+
+        state.ClearFilters();
+
+        Assert.False(state.HasActiveFilters);
+        Assert.Equal(2, raised);
+        Assert.Equal("2 photos", state.PhotoCountText);
+    }
+
+    [Fact]
+    public void HasActiveFilters_StaysSetUntilEveryAxisIsClear()
+    {
+        var state = CreateState(CreateImage("a.jpg", rating: 4, flag: ImageFlag.Picked));
+        state.FlagFilter = FlagFilter.Picked;
+        state.MinimumRating = 3;
+
+        Assert.True(state.HasActiveFilters);
+        Assert.Equal("1 of 1 photos", state.PhotoCountText);
+
+        state.FlagFilter = FlagFilter.All;
+
+        Assert.True(state.HasActiveFilters);
+
+        state.MinimumRating = 0;
+
+        Assert.False(state.HasActiveFilters);
+        Assert.Equal("1 photos", state.PhotoCountText);
+    }
+
     [Fact]
     public void EmptyMessage_MentionsRatingThreshold()
     {

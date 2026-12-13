@@ -168,6 +168,7 @@ public partial class BrowseGridView : UserControl
     public BrowseGridView()
     {
         InitializeComponent();
+        ConfigureClearAllFiltersKeys();
         UpdateFilterBar();
         FilterScrollViewer.ScrollChanged += OnFilterScrollChanged;
         FilterScrollViewer.SizeChanged += OnFilterScrollViewerSizeChanged;

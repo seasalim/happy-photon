@@ -320,7 +320,9 @@ public sealed class BrowseSelectionMenuTests
         Assert.IsType<Separator>(items[4]);
         var deleteRejected = Assert.IsType<MenuItem>(items[5]);
 
-        Assert.Equal([actions], panel.Children);
+        var clearAll = control.FindControl<Button>("ClearAllFiltersButton")!;
+        Assert.Equal([clearAll, actions], panel.Children);
+        Assert.False(clearAll.IsVisible);
         Assert.Same(loupeView, thumbnailControls.Children[0]);
         Assert.Same(compareView, thumbnailControls.Children[1]);
         Assert.IsType<Rectangle>(thumbnailControls.Children[2]);

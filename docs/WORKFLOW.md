@@ -161,7 +161,8 @@ swatch ring always describes the active photograph, not the selected target set.
 
 Combine file-type, flag, minimum-rating and color-label filters. For example, Picked
 plus the third star shows picked images rated at least three. Re-click an active
-filter to clear that group; the empty result's Clear resets every group. Assessment
+filter to clear that group; the empty result's Clear resets every group. While any
+filter is set, **Clear all** at the bar's right end resets every group too. Assessment
 changes may remove a photo from the view and advance to the next visible image.
 
 **Delete Rejected** is a separate, destructive cleanup action. After
