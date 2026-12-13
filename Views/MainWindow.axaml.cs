@@ -88,6 +88,7 @@ public partial class MainWindow : Window
             _browseGridView.DevelopModeRequested += OnDevelopModeRequested;
             _browseGridView.DeleteRejectedRequested += OnDeleteRejectedRequested;
             _browseGridView.CopyImagePathsRequested += OnCopyImagePathsRequested;
+            _browseGridView.CopyImageFileNamesRequested += OnCopyImageFileNamesRequested;
             _browseGridView.RevealImageRequested += OnRevealImageRequested;
             _browseGridView.WriteXmpSidecarsRequested += OnWriteXmpSidecarsRequested;
             _browseGridView.DeleteImagesRequested += OnDeleteImagesRequested;
@@ -122,6 +123,9 @@ public partial class MainWindow : Window
 
     private void OnCopyImagePathsRequested(object? sender, EventArgs e) =>
         WithVm(vm => vm.CopyImagePathsCommand.Execute(null));
+
+    private void OnCopyImageFileNamesRequested(object? sender, EventArgs e) =>
+        WithVm(vm => vm.CopyImageFileNamesCommand.Execute(null));
 
     private void OnWriteXmpSidecarsRequested(object? sender, EventArgs e) =>
         WithVm(vm => vm.WriteXmpSidecarsCommand.Execute(null));

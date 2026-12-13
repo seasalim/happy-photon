@@ -141,13 +141,7 @@ public partial class MainWindow
         vm.PresentRestoreNoticeAsync = () => PresentRestoreNoticeAsync(vm);
         vm.CloseApplicationRequested = Close;
         vm.RequestFolderTreeFocus = FocusFolderTree;
-        vm.CopyToClipboardAsync = async text =>
-        {
-            if (Clipboard is { } clipboard)
-            {
-                await clipboard.SetTextAsync(text);
-            }
-        };
+        vm.CopyToClipboardAsync = text => SetClipboardTextAsync(Clipboard, text);
         vm.LaunchUriAsync = uri => Launcher.LaunchUriAsync(uri);
         _presetsPanel?.SetPresetSource(vm.PresetService);
 
@@ -158,6 +152,11 @@ public partial class MainWindow
         ApplyWorkspaceKeyboardState(vm.IsWorkspaceInteractionEnabled);
         UpdateDevelopViewportPublication(vm);
     }
+
+    // No clipboard is a failed copy, which the view model reports like a throwing write.
+    internal static Task SetClipboardTextAsync(IClipboard? clipboard, string text) =>
+        clipboard?.SetTextAsync(text) ??
+        throw new InvalidOperationException("No clipboard is available.");
 
     private async Task TryInitializeApplicationAsync(MainWindowViewModel vm)
     {

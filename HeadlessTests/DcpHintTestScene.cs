@@ -12,9 +12,12 @@ namespace HappyPhoton.Tests;
 
 internal static class DcpHintTestScene
 {
-    internal static MainWindowViewModel Create(CatalogService catalog) => new(catalog,
+    internal static MainWindowViewModel Create(
+        CatalogService catalog,
+        TimeProvider? timeProvider = null) => new(catalog,
         new NullBaseLoader(), _ => Task.CompletedTask,
-        new TestSourceAvailabilityService(SourceAvailability.AvailableLocally))
+        new TestSourceAvailabilityService(SourceAvailability.AvailableLocally),
+        timeProvider: timeProvider)
     {
         DcpHintPlatform = OSPlatform.Windows,
         ProbeDcpProfilesAsync = _ => Task.FromResult(DcpAdobeProfilePresence.Unknown)

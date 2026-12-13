@@ -83,12 +83,13 @@ thumbnail or RAW Develop failure; native installation failure is a global status
 Refresh folder in the Folders header re-reads images/subfolders while preserving
 filters and catalog state for paths that remain.
 
-Right-click thumbnails for Copy path, Reveal, and Versions. New Version from Current
+Right-click thumbnails for Copy path, Copy filename, Reveal, and Versions. New Version from Current
 copies the interpretation into a sibling, up to eight. Rename version label sets an
 optional badge; Delete version removes only V2–V8 catalog/cache state after confirmation.
 Right-click outside the selection selects that photo; inside preserves the selection.
-Copy path copies selected paths in grid order. Reveal selects the active file on
-Windows/macOS or opens its folder on Linux; the folder-tree menu offers Reveal only.
+Copy path copies selected paths in grid order; Copy filename copies their names, one per file.
+Reveal selects the active file on Windows/macOS or opens its folder on Linux; the folder-tree
+menu offers Reveal only.
 
 Delete and the `Delete` key use the same targets as other Browse actions: the grid
 selection when it is non-empty, otherwise the active photograph. After one confirmation,

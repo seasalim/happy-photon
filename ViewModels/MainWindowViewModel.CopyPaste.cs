@@ -23,6 +23,7 @@ public partial class MainWindowViewModel
     private string? _pinnedStatus;
 
     public string? StatusMessage =>
+        ClipboardFailureStatus ??
         PinnedStatus ??
         PreviewSourceFailureStatus ??
         SelectedDecodeFailureStatus ??

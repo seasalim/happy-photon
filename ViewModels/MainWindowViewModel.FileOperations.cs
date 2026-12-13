@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
+using HappyPhoton.Services;
 
 namespace HappyPhoton.ViewModels;
 
@@ -10,20 +11,26 @@ public partial class MainWindowViewModel
     private async Task CopyImagePathsAsync()
     {
         var targets = ResolveActionTargets().Targets;
-        if (targets.Count == 0 || CopyToClipboardAsync == null) return;
+        if (targets.Count == 0) return;
 
-        try
-        {
-            await CopyToClipboardAsync(string.Join(
-                Environment.NewLine,
-                targets.Select(image => image.FilePath)));
-        }
-        catch (Exception exception)
-        {
-            System.Diagnostics.Debug.WriteLine(
-                $"Copy paths failed: {exception.Message}");
-            ShowTransientStatus("Unable to copy file paths");
-        }
+        await CopyTextToClipboardAsync(
+            string.Join(Environment.NewLine, targets.Select(image => image.FilePath)),
+            "Unable to copy file paths");
+    }
+
+    [RelayCommand]
+    private async Task CopyImageFileNamesAsync()
+    {
+        var targets = ResolveActionTargets().Targets;
+        if (targets.Count == 0) return;
+
+        // Versions share their file's name, so each file is listed once, at its first tile.
+        var names = targets
+            .DistinctBy(image => image.FilePath, PathComparison.Comparer)
+            .Select(image => image.FileName);
+        await CopyTextToClipboardAsync(
+            string.Join(Environment.NewLine, names),
+            "Unable to copy filenames");
     }
 
     [RelayCommand]

@@ -99,28 +99,30 @@ public sealed class BrowseSelectionMenuTests
         var menu = tile.ContextMenu!;
         var items = menu.Items.ToArray();
         var copy = Assert.IsType<MenuItem>(items[0]);
-        var reveal = Assert.IsType<MenuItem>(items[1]);
-        var writeXmp = Assert.IsType<MenuItem>(items[2]);
-        Assert.IsType<Separator>(items[3]);
-        var sync = Assert.IsType<MenuItem>(items[4]);
-        Assert.IsType<Separator>(items[5]);
-        var createVersion = Assert.IsType<MenuItem>(items[6]);
-        var renameVersion = Assert.IsType<MenuItem>(items[7]);
-        var deleteVersion = Assert.IsType<MenuItem>(items[8]);
-        Assert.IsType<Separator>(items[9]);
-        var delete = Assert.IsType<MenuItem>(items[10]);
+        var copyFileName = Assert.IsType<MenuItem>(items[1]);
+        var reveal = Assert.IsType<MenuItem>(items[2]);
+        var writeXmp = Assert.IsType<MenuItem>(items[3]);
+        Assert.IsType<Separator>(items[4]);
+        var sync = Assert.IsType<MenuItem>(items[5]);
+        Assert.IsType<Separator>(items[6]);
+        var createVersion = Assert.IsType<MenuItem>(items[7]);
+        var renameVersion = Assert.IsType<MenuItem>(items[8]);
+        var deleteVersion = Assert.IsType<MenuItem>(items[9]);
+        Assert.IsType<Separator>(items[10]);
+        var delete = Assert.IsType<MenuItem>(items[11]);
         Assert.Equal(
-            ["Copy path", "Reveal in File Explorer", "Write XMP sidecars", "Sync settings…", "New version from current",
-                "Rename version label…", "Delete version", "Delete selection…"],
-            new[] { copy, reveal, writeXmp, sync, createVersion, renameVersion, deleteVersion, delete }
+            ["Copy path", "Copy filename", "Reveal in File Explorer", "Write XMP sidecars", "Sync settings…",
+                "New version from current", "Rename version label…", "Delete version", "Delete selection…"],
+            new[] { copy, copyFileName, reveal, writeXmp, sync, createVersion, renameVersion, deleteVersion, delete }
                 .Select(item => item.Header));
         Assert.Equal("Ctrl+Shift+S", sync.InputGesture?.ToString());
         Assert.All(new[]
             {
-                copy, reveal, createVersion, renameVersion, deleteVersion, delete
+                copy, copyFileName, reveal, createVersion, renameVersion, deleteVersion, delete
             }, item => Assert.True(item.IsEnabled));
-        var requests = new int[7];
+        var requests = new int[8];
         control.CopyImagePathsRequested += (_, _) => requests[0]++;
+        control.CopyImageFileNamesRequested += (_, _) => requests[7]++;
         control.RevealImageRequested += (_, _) => requests[1]++;
         control.NewVersionRequested += (_, target) =>
         {
@@ -144,6 +146,7 @@ public sealed class BrowseSelectionMenuTests
         menu.Open();
         Dispatcher.UIThread.RunJobs();
         copy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        copyFileName.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         reveal.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         writeXmp.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         createVersion.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -151,7 +154,7 @@ public sealed class BrowseSelectionMenuTests
         deleteVersion.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         delete.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-        Assert.Equal([1, 1, 1, 1, 1, 1, 1], requests);
+        Assert.Equal([1, 1, 1, 1, 1, 1, 1, 1], requests);
     }
 
     [AvaloniaFact]
@@ -170,7 +173,7 @@ public sealed class BrowseSelectionMenuTests
             border => ReferenceEquals(border.DataContext, previous) &&
                       border.Classes.Contains("thumbnail"));
         var menu = tile.ContextMenu!;
-        var createVersion = Assert.IsType<MenuItem>(menu.Items.ElementAt(6));
+        var createVersion = Assert.IsType<MenuItem>(menu.Items.ElementAt(7));
         control.ApplyRightClickSelection(previous);
         menu.PlacementTarget = tile;
         menu.Open();
@@ -240,7 +243,7 @@ public sealed class BrowseSelectionMenuTests
         menu.PlacementTarget = tile;
         menu.Open();
         Dispatcher.UIThread.RunJobs();
-        Assert.IsType<MenuItem>(menu.Items.ElementAt(8))
+        Assert.IsType<MenuItem>(menu.Items.ElementAt(9))
             .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         await prompted.Task.WaitAsync(TestWaits.Condition);
         Dispatcher.UIThread.RunJobs();

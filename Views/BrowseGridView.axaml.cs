@@ -146,6 +146,9 @@ public partial class BrowseGridView : UserControl
     public event EventHandler? DevelopModeRequested;
     public event EventHandler? DeleteRejectedRequested;
     public event EventHandler? CopyImagePathsRequested;
+
+    public event EventHandler? CopyImageFileNamesRequested;
+
     public event EventHandler? RevealImageRequested;
     public event EventHandler? WriteXmpSidecarsRequested;
     public event EventHandler? DeleteImagesRequested;
@@ -383,6 +386,9 @@ public partial class BrowseGridView : UserControl
 
     private void OnCopyImagePathsClick(object? sender, RoutedEventArgs e) =>
         CopyImagePathsRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnCopyImageFileNamesClick(object? sender, RoutedEventArgs e) =>
+        CopyImageFileNamesRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnWriteXmpSidecarsClick(object? sender, RoutedEventArgs e) =>
         WriteXmpSidecarsRequested?.Invoke(this, EventArgs.Empty);

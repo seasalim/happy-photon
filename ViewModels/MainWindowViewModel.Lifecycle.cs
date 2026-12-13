@@ -92,6 +92,7 @@ public partial class MainWindowViewModel
         CancelRestingPreview(clearParent: true);
         await _fullWork;
         CancelAndDispose(ref _transientStatusCts);
+        CancelAndDispose(ref _clipboardFailureCts);
         CancelAndDispose(ref _assessmentFeedbackCts);
         CancelAndDispose(ref _alignmentGridCts);
         CancelAndDispose(ref _clippingOverlayCts);

@@ -18,7 +18,8 @@
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
-                <TextBlock Grid.Column="1" Text="{Binding ActiveFileName}"
+                <TextBlock x:Name="ActiveFileNameText" Grid.Column="1" Text="{Binding ActiveFileName}"
+                           IsVisible="{Binding ClipboardFailureStatus, Converter={x:Static ObjectConverters.IsNull}}"
                            Foreground="{DynamicResource TextSecondary}" FontFamily="{StaticResource FontBody}"
                            TextTrimming="CharacterEllipsis" MaxWidth="480" Margin="8,0"/>
                 <TextBlock x:Name="StatusText" Grid.Column="2" Text="{Binding StatusMessage}"

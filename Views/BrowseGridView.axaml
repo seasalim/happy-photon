@@ -168,6 +168,8 @@
                                 <ContextMenu Opened="OnThumbnailContextMenuOpened">
                                     <MenuItem Header="Copy path"
                                               Click="OnCopyImagePathsClick"/>
+                                    <MenuItem Header="Copy filename"
+                                              Click="OnCopyImageFileNamesClick"/>
                                     <MenuItem Header="Reveal in File Explorer"
                                               Click="OnRevealImageClick"/>
                                     <MenuItem x:Name="WriteXmpSidecarsMenuItem"
