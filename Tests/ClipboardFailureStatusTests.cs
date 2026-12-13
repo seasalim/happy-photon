@@ -19,11 +19,17 @@ public sealed class ClipboardFailureStatusTests : IDisposable
     [InlineData("paths", "throws")]
     [InlineData("paths", "no clipboard")]
     [InlineData("paths", "no hook")]
+    [InlineData("camera settings", "throws")]
+    [InlineData("camera settings", "no clipboard")]
+    [InlineData("camera settings", "no hook")]
     public async Task FailureShowsOverAnOnlineOnlyPhotoForThreeSeconds(string action, string clipboard)
     {
         using var catalog = await _fx.CreateCatalogAsync();
         await using var vm = CreateViewModel(catalog, SourceAvailability.RequiresHydration);
         var image = new ImageFile(_fx.Path("online.jpg"));
+
+        // Details known from before it went online-only, so the review pane shows its exposure line.
+        image.ApplyMetadata(new ImageMetadata { FocalLength = 85, Iso = 200 });
         vm.Browse.SetImages([image]);
         vm.SelectedImage = image;
         vm.ApplyThumbnailLoadStatus(image, ThumbnailLoadStatus.DeferredForHydration);
@@ -35,9 +41,12 @@ public sealed class ClipboardFailureStatusTests : IDisposable
             "no clipboard" => text => MainWindow.SetClipboardTextAsync(null, text),
             _ => null
         };
-        var (command, expected) = action == "paths"
-            ? (vm.CopyImagePathsCommand, "Unable to copy file paths")
-            : (vm.CopyImageFileNamesCommand, "Unable to copy filenames");
+        var (command, expected) = action switch
+        {
+            "paths" => (vm.CopyImagePathsCommand, "Unable to copy file paths"),
+            "camera settings" => (vm.CopyCameraSettingsCommand, "Unable to copy camera settings"),
+            _ => (vm.CopyImageFileNamesCommand, "Unable to copy filenames")
+        };
 
         await command.ExecuteAsync(null);
 

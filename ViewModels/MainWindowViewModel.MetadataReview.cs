@@ -30,6 +30,14 @@ public partial class MainWindowViewModel
     }
 
     [RelayCommand]
+    private async Task CopyCameraSettingsAsync()
+    {
+        if (SelectedImage?.CameraSettingsText is not { } settings) return;
+
+        await CopyTextToClipboardAsync(settings, "Unable to copy camera settings");
+    }
+
+    [RelayCommand]
     private async Task OpenSelectedImageMapAsync()
     {
         if (LaunchUriAsync == null ||

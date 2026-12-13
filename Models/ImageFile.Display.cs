@@ -168,21 +168,26 @@ public partial class ImageFile
     public bool HasShootingInfo => Iso.HasValue || FocalLength.HasValue ||
         FNumber.HasValue || !string.IsNullOrEmpty(ExposureTime);
 
-    public string? ExposureDisplay
+    public string? ExposureDisplay => JoinExposureParts("  ");
+
+    // The review pane's exposure line as Copy camera settings copies it. The pane
+    // shows that line only once details have loaded, so this is null until then.
+    public string? CameraSettingsText => MetadataLoaded ? JoinExposureParts(" · ") : null;
+
+    private string? JoinExposureParts(string separator)
     {
-        get
+        var parts = new List<string>();
+        if (FocalLength.HasValue) parts.Add($"{FocalLength.Value:F0}mm");
+        if (FNumber.HasValue) parts.Add($"f/{FNumber:F1}");
+        if (!string.IsNullOrEmpty(ExposureTime)) parts.Add($"{ExposureTime}s");
+        if (Iso.HasValue) parts.Add($"ISO {Iso}");
+
+        if (ExposureBias is { } bias && double.IsFinite(bias) && Math.Abs(bias) >= 0.05)
         {
-            var parts = new List<string>();
-            if (FocalLength.HasValue) parts.Add($"{FocalLength.Value:F0}mm");
-            if (FNumber.HasValue) parts.Add($"f/{FNumber:F1}");
-            if (!string.IsNullOrEmpty(ExposureTime)) parts.Add($"{ExposureTime}s");
-            if (Iso.HasValue) parts.Add($"ISO {Iso}");
-            if (ExposureBias is { } bias && double.IsFinite(bias) && Math.Abs(bias) >= 0.05)
-            {
-                parts.Add($"{bias:+0.0;-0.0} EV");
-            }
-            return parts.Count > 0 ? string.Join("  ", parts) : null;
+            parts.Add($"{bias:+0.0;-0.0} EV");
         }
+
+        return parts.Count > 0 ? string.Join(separator, parts) : null;
     }
 
     public string? ExposureTooltip
@@ -255,8 +260,12 @@ public partial class ImageFile
         OnPropertyChanged(nameof(GridToolTip));
     }
 
-    partial void OnMetadataLoadedChanged(bool value) =>
+    partial void OnMetadataLoadedChanged(bool value)
+    {
         OnPropertyChanged(nameof(GridToolTip));
+        OnPropertyChanged(nameof(CameraSettingsText));
+    }
+
     partial void OnFileModifiedDateChanged(DateTime? value)
     {
         OnPropertyChanged(nameof(DisplayDate));
@@ -315,6 +324,7 @@ public partial class ImageFile
         OnPropertyChanged(nameof(ShutterDisplay));
         OnPropertyChanged(nameof(HasShootingInfo));
         OnPropertyChanged(nameof(ExposureDisplay));
+        OnPropertyChanged(nameof(CameraSettingsText));
         OnPropertyChanged(nameof(HasCameraMetadata));
     }
 

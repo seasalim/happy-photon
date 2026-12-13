@@ -66,7 +66,8 @@ that recognize rejects only as negative ratings may not display Happy Photon rej
 Start in **Browse**. Press `G` at any time to return to it.
 
 The review pane shows the active photo's histogram, file, camera and location details.
-Hover its name for the folder, or right-click → Copy details. Coordinates open
+Hover its name for the folder, or right-click → Copy details, or Copy camera settings
+for the exposure line alone (`85mm · f/1.8 · 1/500s · ISO 200`). Coordinates open
 OpenStreetMap only when clicked.
 A muted file-modified date is a display fallback, not capture time.
 

@@ -69,6 +69,10 @@
                                 <MenuItem x:Name="CopyDetailsMenuItem"
                                           Header="Copy details"
                                           Command="{Binding CopyMetadataDetailsCommand}"/>
+                                <MenuItem x:Name="CopyCameraSettingsMenuItem"
+                                          Header="Copy camera settings"
+                                          IsEnabled="{Binding SelectedImage.CameraSettingsText, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                                          Command="{Binding CopyCameraSettingsCommand}"/>
                             </ContextMenu>
                         </StackPanel.ContextMenu>
                         <StackPanel Spacing="4">

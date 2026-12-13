@@ -249,9 +249,11 @@ public sealed class CloudSourceViewTests
                 copiedSignal.TrySetResult();
                 return Task.CompletedTask;
             };
-            var copy = Assert.IsType<MenuItem>(
-                Assert.Single(panel.ContextMenu!.Items));
-            Assert.Equal("Copy details", copy.Header);
+            var items = panel.ContextMenu!.Items.Cast<MenuItem>().ToArray();
+            Assert.Equal(
+                ["Copy details", "Copy camera settings"],
+                items.Select(item => item.Header));
+            var copy = items[0];
             panel.ContextMenu.Open(panel);
             Dispatcher.UIThread.RunJobs();
             copy.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
