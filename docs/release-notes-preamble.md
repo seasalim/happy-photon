@@ -4,21 +4,20 @@ cameras important to your work.
 
 ## Install
 
-- **Windows:** install
+- **Windows x64** — Install
   [Happy Photon from the Microsoft Store](https://apps.microsoft.com/detail/9N45WWF08BP8).
-  The Store build is Microsoft-signed and receives updates through the Store;
-  alternatively, download the `win-x64` ZIP below, extract the complete archive,
-  and run `HappyPhoton.exe`. The ZIP is unsigned and requires manual updates;
-  Windows may warn about it or block it under system policy.
-- **Linux:** download the x86_64 AppImage, make it executable, and run it, or
-  download the `linux-x64` archive, extract it, and run `HappyPhoton`. The
-  AppImage's pinned type-2 runtime is statically linked, so no `libfuse2`
-  package is needed; it mounts itself through the FUSE support current
-  distributions already ship. On a system without FUSE, run it with
-  `--appimage-extract-and-run`.
-- **macOS:** download the `osx-arm64` ZIP on an Apple Silicon Mac running
-  macOS 14 or later. Safari may unpack it automatically; otherwise, open the
-  ZIP once. Open **Happy Photon.app** and optionally move it to Applications.
+  The Microsoft-signed Store package requires Windows 10 build 19041 or later
+  and updates automatically. For manual updates, extract the entire `win-x64`
+  ZIP and run `HappyPhoton.exe`. The ZIP is unsigned, so Windows may warn
+  about it or block it under system policy.
+- **Linux x64** — Both downloads need the GNU OpenMP runtime (`libgomp.so.1`)
+  to open images, including JPEGs. Make the AppImage executable and run it,
+  or extract the `linux-x64` archive and run `HappyPhoton`.
+  The AppImage runtime is statically linked, so no `libfuse2` package is
+  needed. On a system without FUSE, use `--appimage-extract-and-run`.
+- **macOS** — Download the `osx-arm64` ZIP on an Apple Silicon Mac running
+  macOS 14 or later. Open the ZIP if Safari hasn’t unpacked it automatically.
+  Open **Happy Photon.app** and optionally move it to Applications.
   Tagged Mac artifacts are Developer ID signed and notarized.
 
 Checksums remain available in `SHA256SUMS.txt` for people who want to verify a

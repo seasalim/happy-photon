@@ -68,9 +68,11 @@ and gesture also has a visible control, so nothing hides behind a key you have t
 
 ## Supported systems
 
-- Windows x64, from the Microsoft Store or as an unsigned ZIP from
+- Windows x64 via the [Microsoft Store](https://apps.microsoft.com/detail/9N45WWF08BP8)
+  (Windows 10 version 2004, build 19041 or later) or as an unsigned ZIP from
   [GitHub Releases](https://github.com/seasalim/happy-photon/releases)
-- Linux x64
+- Linux x64 with the GNU OpenMP runtime (`libgomp.so.1`) for both the AppImage
+  and the portable archive
 - macOS 14 or newer on Apple Silicon
 
 Standard formats include JPEG, PNG, BMP, GIF, TIFF, and WebP. RAW support

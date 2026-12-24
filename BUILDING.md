@@ -1,5 +1,8 @@
 # Building Happy Photon
 
+On Linux, install the GNU OpenMP runtime (`libgomp.so.1`, provided by `libgomp1`
+on Debian and Ubuntu) to run the image tests and open photos in the app.
+
 Install the .NET 10 SDK, 10.0.405 or later ([`global.json`](global.json) sets the minimum), then run:
 
 ```bash
@@ -33,10 +36,9 @@ must be Developer ID-signed, notarized, and stapled.
 ## RAW decoding native assets
 
 RAW decoding uses `HappyPhoton.LibRaw.Native`, a repo-owned package
-committed under `packages/native/` alongside its provenance file. A fresh
-clone needs no extra setup: the locked restore above resolves that local
-package and lays the per-RID native binaries down automatically. There is
-no separate native build step, and no network fetch of a decoder.
+committed under `packages/native/` alongside its provenance file. The locked
+restore above uses that package to supply the native binaries for each
+target platform. No separate native build or decoder download is required.
 
 Maintainers rebuild the package **only** through the manually dispatched
 `build-libraw` GitHub Actions workflow, which builds all three RIDs from a

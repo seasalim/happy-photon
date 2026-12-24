@@ -52,7 +52,8 @@
 
         <section id="install" aria-labelledby="install-title">
           <p class="eyebrow">INSTALL ON LINUX</p>
-          <h2 id="install-title">Run the x64 AppImage</h2>
+          <h2 id="install-title">Run the AppImage or portable archive</h2>
+          <p>Both downloads need the GNU OpenMP runtime (<code>libgomp.so.1</code>) to open images, including JPEGs. If it’s missing, install it with your distribution’s package manager. On Debian and Ubuntu, the package is <code>libgomp1</code>.</p>
           <ol class="numbered-steps">
             <li><span>01</span><div><h3>Download the AppImage</h3><p>Choose the current x86_64 AppImage from the verified GitHub release linked on the download page, or the <code>linux-x64</code> archive if you prefer a plain folder.</p></div></li>
             <li><span>02</span><div><h3>Verify and make it executable</h3><p>Compare the file with <code>SHA256SUMS.txt</code>, then mark the AppImage executable with <code>chmod +x</code>, or extract the archive to a folder you control.</p></div></li>
@@ -98,7 +99,7 @@
           <h2 id="questions-title">Before you download</h2>
           <div class="faq-list">
             <details><summary>Is Happy Photon open source?</summary><p>Yes. Happy Photon is licensed GPL-3.0-or-later. The repository includes source code, build instructions, dependency notices, and the contribution process.</p></details>
-            <details><summary>Does the Linux release install system packages?</summary><p>No. The AppImage and the portable archive run from wherever you put them; nothing is installed through a package manager.</p></details>
+            <details><summary>Does the Linux release install system packages?</summary><p>No. Both downloads run from the folder you choose. If your system lacks <code>libgomp.so.1</code>, install the GNU OpenMP runtime separately.</p></details>
             <details><summary>Can I report my camera or distribution?</summary><p>Yes. Use the project’s GitHub issue forms for a reproducible compatibility failure and Discussions for broader workflow or packaging feedback.</p></details>
           </div>
         </section>
@@ -115,7 +116,7 @@
       <div class="section-shell">
         <p class="eyebrow">RELATED GUIDES</p>
         <h2 id="related-title">Continue with Happy Photon</h2>
-        <div class="related-guide-links"><a href="{{BASE_PATH}}photo-editor-windows/"><b>Windows guide</b><span>Windows 10 1809+ · x64</span></a><a href="{{BASE_PATH}}photo-editor-macos/"><b>macOS guide</b><span>Apple Silicon · macOS 14+</span></a><a href="{{BASE_PATH}}import-from-lightroom/"><b>Import from Lightroom</b><span>Ratings, flags, and color labels</span></a></div>
+        <div class="related-guide-links"><a href="{{BASE_PATH}}photo-editor-windows/"><b>Windows guide</b><span>Store · Windows 10 2004+ · x64</span></a><a href="{{BASE_PATH}}photo-editor-macos/"><b>macOS guide</b><span>Apple Silicon · macOS 14+</span></a><a href="{{BASE_PATH}}import-from-lightroom/"><b>Import from Lightroom</b><span>Ratings, flags, and color labels</span></a></div>
       </div>
     </section>
   </main>
